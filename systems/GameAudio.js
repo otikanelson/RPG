@@ -1,182 +1,122 @@
-// systems/GameAudio.js
+/**
+ * GameAudio.js - music and sound effects.
+ *
+ * Music files load only when first needed. Sounds the project has no recording for
+ * (hits, blocks, victory...) are made in the browser with Web Audio. To use a real
+ * recording instead, add its path to SFX_FILES under the same name.
+ */
+import { asset } from './VisualAssets.js';
 
-// 1. Centralized Sound Manifest (Decouples paths from your execution logic)
-export const AUDIO_ASSETS = {
-    SFX: {
-        DICE: 'Assets/Audio/dice-roll.mp3',
-        BUTTON_CLICK: 'Assets/Audio/button-click.mp3',
-        ATTACK: 'Assets/Audio/attack-sound.mp3',
-        DEFEND: 'Assets/Audio/defend-sound.mp3',
-        VICTORY: 'Assets/Audio/victory-sound.mp3',
-        DEFEAT: 'Assets/Audio/defeat-sound.mp3'
-    },
-    MUSIC: {
-        SLIMEBEAST: 'Assets/Audio/slime-battle.mp3',
-        SHARDWARDEN: 'Assets/Audio/warden-battle.mp3',
-        SHADOWBEAST: 'Assets/Audio/shadow-battle.mp3',
-        DEFAULT_BATTLE: 'Assets/Audio/default-battle.mp3'
-    }
+const MUSIC = {
+    explore: 'Assets/Audio/exploration-theme.mp3',
+    battle: 'Assets/Audio/battle-theme.mp3'
+};
+const SFX_FILES = {
+    click: 'Assets/Audio/button-click.mp3',
+    dice: 'Assets/Audio/dice-roll.mp3'
+};
+// [wave, start Hz, end Hz, seconds, delay, loudness]
+const SFX_SYNTH = {
+    hit: [['noise', 900, 180, 0.16, 0, 0.9], ['square', 170, 55, 0.14, 0, 0.45]],
+    hurt: [['noise', 420, 90, 0.24, 0, 0.9], ['sawtooth', 130, 45, 0.26, 0, 0.5]],
+    block: [['triangle', 620, 420, 0.18, 0, 0.7], ['square', 1240, 900, 0.07, 0, 0.18]],
+    perfect: [['triangle', 880, 880, 0.12, 0, 0.6], ['triangle', 1320, 1320, 0.22, 0.09, 0.6]],
+    miss: [['noise', 2400, 500, 0.18, 0, 0.35]],
+    magic: [['sine', 240, 920, 0.45, 0, 0.5], ['sine', 362, 1380, 0.45, 0.05, 0.3]],
+    rift: [['sawtooth', 70, 640, 0.4, 0, 0.5], ['noise', 300, 4200, 0.45, 0.05, 0.6], ['square', 110, 36, 0.5, 0.4, 0.5]],
+    heal: [['sine', 520, 520, 0.14, 0, 0.5], ['sine', 660, 660, 0.14, 0.1, 0.5], ['sine', 780, 780, 0.24, 0.2, 0.5]],
+    victory: [['square', 392, 392, 0.15, 0, 0.3], ['square', 523, 523, 0.15, 0.15, 0.3], ['square', 659, 659, 0.15, 0.3, 0.3], ['square', 784, 784, 0.5, 0.45, 0.3]],
+    defeat: [['triangle', 330, 311, 0.35, 0, 0.6], ['triangle', 262, 247, 0.35, 0.35, 0.6], ['triangle', 196, 98, 0.9, 0.7, 0.6]]
 };
 
 class GameAudio {
     constructor() {
-        // Enforce Singleton layout
-        if (GameAudio.instance) {
-            return GameAudio.instance;
-        }
+        this.volume = { music: 0.5, sfx: 0.5 };
+        try { Object.assign(this.volume, JSON.parse(localStorage.getItem('sota_volume')) || {}); } catch { /* defaults */ }
+        this.tracks = {};
+        this.files = {};
+        this.wanted = null;
+        this.unlocked = false;
 
-        this.sounds = new Map();
-        this.currentLocationTheme = null;
-        this.currentCharacterTheme = null;
-        this.currentAmbientSounds = [];
-        this.masterVolume = 0.5;
-        this.musicVolume = 0.5;
-        this.sfxVolume = 0.5;
-
-        // Auto-load all declared configurations safely
-        this.preloadAssets();
-        this.initializeVolumeControls();
-
-        GameAudio.instance = this;
-    }
-
-    /**
-     * Preloads all defined game audio tracking assets to prevent mid-game delays.
-     */
-    preloadAssets() {
-        // Preload SFX
-        Object.entries(AUDIO_ASSETS.SFX).forEach(([key, path]) => {
-            this.loadSound(key.toLowerCase(), path);
-        });
-        // Preload Music tracks
-        Object.entries(AUDIO_ASSETS.MUSIC).forEach(([key, path]) => {
-            this.loadSound(key.toLowerCase(), path);
-        });
-    }
-
-    initializeVolumeControls() {
-        // Use DOMContentLoaded guard to ensure execution if UI mounts late
-        const attachSliders = () => {
-            const musicSlider = document.getElementById('musicSlider');
-            const volumeSlider = document.getElementById('volumeSlider');
-
-            if (musicSlider) {
-                musicSlider.addEventListener('input', (e) => this.setMusicVolume(parseFloat(e.target.value)));
-            }
-            if (volumeSlider) {
-                volumeSlider.addEventListener('input', (e) => this.setSFXVolume(parseFloat(e.target.value)));
-            }
+        // Browsers only allow sound after the player clicks or presses a key.
+        const unlock = () => {
+            if (this.unlocked) return;
+            this.unlocked = true;
+            if (this.wanted) this.playMusic(this.wanted);
         };
+        document.addEventListener('pointerdown', unlock);
+        document.addEventListener('keydown', unlock);
+    }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', attachSliders);
-        } else {
-            attachSliders();
+    setVolume(kind, value) {
+        this.volume[kind] = Math.max(0, Math.min(1, value));
+        if (kind === 'music') Object.values(this.tracks).forEach((t) => { t.volume = this.volume.music; });
+        try { localStorage.setItem('sota_volume', JSON.stringify(this.volume)); } catch { /* not saved */ }
+    }
+
+    playMusic(name) {
+        this.wanted = name;
+        if (!this.unlocked || !MUSIC[name]) return;
+        for (const [key, track] of Object.entries(this.tracks)) if (key !== name) track.pause();
+        if (!this.tracks[name]) {
+            this.tracks[name] = new Audio(asset(MUSIC[name]));
+            this.tracks[name].loop = true;
+        }
+        const track = this.tracks[name];
+        track.volume = this.volume.music;
+        if (track.paused) {
+            if (name === 'battle') track.currentTime = 0;
+            track.play().catch(() => {});
         }
     }
 
-    loadSound(key, path) {
-        const audio = new Audio();
-        audio.src = path;
-        audio.volume = this.sfxVolume * this.masterVolume;
-        
-        // Quietly fail or mock broken paths without breaking the thread execution
-        audio.addEventListener('error', () => console.warn(`Audio source file missing: ${path}`));
-        
-        // Wrap play method safely to prevent browser autoplay blocks from tossing errors
-        const nativePlay = audio.play.bind(audio);
-        audio.play = () => nativePlay().catch(() => /* Autoplay safe fallback */ {});
-
-        this.sounds.set(key, audio);
-    }
-
-    setMasterVolume(volume) {
-        this.masterVolume = Math.max(0, Math.min(1, volume));
-        this.sounds.forEach(sound => {
-            sound.volume = this.masterVolume;
-        });
-        this.updateRunningVolumes();
-    }
-
-    setMusicVolume(volume) {
-        this.musicVolume = Math.max(0, Math.min(1, volume));
-        this.updateRunningVolumes();
-    }
-
-    setSFXVolume(volume) {
-        this.sfxVolume = Math.max(0, Math.min(1, volume));
-        this.updateRunningVolumes();
-    }
-
-    updateRunningVolumes() {
-        const computedMusicVol = this.musicVolume * this.masterVolume;
-        if (this.currentLocationTheme) this.currentLocationTheme.volume = computedMusicVol;
-        if (this.currentCharacterTheme) this.currentCharacterTheme.volume = computedMusicVol;
-
-        const computedSFXVol = this.sfxVolume * this.masterVolume;
-        this.currentAmbientSounds.forEach(sound => sound.volume = computedSFXVol);
-    }
-
-    /**
-     * Plays background tracks dynamically by manifest key (e.g., 'slimebeast').
-     */
-    playMusic(key, loop = true) {
-        const cleanKey = key.toLowerCase().replace(/\s+/g, '');
-        const loadedAudio = this.sounds.get(cleanKey);
-
-        if (this.currentLocationTheme) {
-            this.currentLocationTheme.pause();
-            this.currentLocationTheme.currentTime = 0;
+    play(name) {
+        if (!this.unlocked || this.volume.sfx === 0) return;
+        if (SFX_FILES[name]) {
+            this.files[name] ||= new Audio(asset(SFX_FILES[name]));
+            const clip = this.files[name].cloneNode();
+            clip.volume = this.volume.sfx;
+            clip.play().catch(() => {});
+        } else if (SFX_SYNTH[name]) {
+            this.synth(SFX_SYNTH[name]);
         }
+    }
 
-        if (loadedAudio) {
-            this.currentLocationTheme = loadedAudio;
-            this.currentLocationTheme.volume = this.musicVolume * this.masterVolume;
-            this.currentLocationTheme.loop = loop;
-            this.currentLocationTheme.play();
-        } else {
-            // Fallback to default battle music if a custom key isn't loaded
-            const fallback = this.sounds.get('default_battle');
-            if (fallback) {
-                this.currentLocationTheme = fallback;
-                this.currentLocationTheme.volume = this.musicVolume * this.masterVolume;
-                this.currentLocationTheme.loop = loop;
-                this.currentLocationTheme.play();
+    synth(layers) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        this.ctx ||= new Ctx();
+        this.ctx.resume?.();
+        for (const [wave, from, to, length, delay, loud] of layers) {
+            const start = this.ctx.currentTime + delay;
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(loud * this.volume.sfx * 0.5, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+            gain.connect(this.ctx.destination);
+
+            let source;
+            if (wave === 'noise') {
+                const buffer = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * length), this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+                source = this.ctx.createBufferSource();
+                source.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(from, start);
+                filter.frequency.exponentialRampToValueAtTime(to, start + length);
+                source.connect(filter).connect(gain);
+            } else {
+                source = this.ctx.createOscillator();
+                source.type = wave;
+                source.frequency.setValueAtTime(from, start);
+                source.frequency.exponentialRampToValueAtTime(to, start + length);
+                source.connect(gain);
             }
+            source.start(start);
+            source.stop(start + length);
         }
-    }
-
-    /**
-     * Clean, fire-and-forget SFX playback function using standard clones.
-     */
-    playSFX(key) {
-        const sourceSound = this.sounds.get(key.toLowerCase());
-        if (sourceSound) {
-            const runtimeClone = sourceSound.cloneNode();
-            runtimeClone.volume = this.sfxVolume * this.masterVolume;
-            runtimeClone.play();
-        }
-    }
-
-    stopAll() {
-        if (this.currentLocationTheme) {
-            this.currentLocationTheme.pause();
-            this.currentLocationTheme.currentTime = 0;
-            this.currentLocationTheme = null;
-        }
-        if (this.currentCharacterTheme) {
-            this.currentCharacterTheme.pause();
-            this.currentCharacterTheme.currentTime = 0;
-            this.currentCharacterTheme = null;
-        }
-        this.currentAmbientSounds.forEach(sound => {
-            sound.pause();
-            sound.currentTime = 0;
-        });
-        this.currentAmbientSounds = [];
     }
 }
 
-// Export the shared single execution instance
-const audioEngine = new GameAudio();
-export default audioEngine;
+export default new GameAudio();

@@ -1,214 +1,116 @@
 /**
- * src/systems/DialogueEngine.js
- * Narrative processor that handles script flows, branch choices, and stateful conditions.
- * Tailored directly to run your existing DIALOGUES dataset structures.
+ * DialogueEngine.js - plays the scenes written in data/story/part1.js.
+ *
+ * A scene:
+ *   {
+ *     at: 'TOWN_SQUARE',            place on the map (moves the player there)
+ *     show: 'Sylas',                who to show on the left (leave out, or use 'place', to show the place)
+ *                                   a single line can override it: { show: 'Eliza', content: '...' }
+ *     do: {...},                    effects when the scene starts
+ *     hub: true,                    a free moment: the map can be used to travel
+ *     texts: [ 'line', { content, do, when }, ... ],
+ *     choices: [ { text, next, do, when, battle, action } ],
+ *     next: 'SceneKey'              where to go when there are no choices
+ *   }
+ * content, next, texts and choices may also be functions of the player: (g) => ...
  */
 import gameLogic from '../core/GameLogic.js';
-import gameController, { GAME_STATES } from '../core/GameController.js';
-import { DIALOGUES } from '../managers/DialogueManager.js'; // Points to your story object location
+import gameStorage from '../core/GameStorage.js';
+import textManager from '../ui/TextDesignManager.js';
+import characterManager from '../managers/CharacterManager.js';
+import mapManager from './MapManager.js';
+import gameAudio from './GameAudio.js';
+import { getItem } from '../data/ItemRegistry.js';
+import { notify } from '../ui/Effects.js';
+import { STORY } from '../data/story/part1.js';
+
+const value = (v) => (typeof v === 'function' ? v(gameLogic) : v);
 
 class DialogueEngine {
     constructor() {
-        this.currentDialogueKey = null;
-        this.currentDialogueNode = null;
-        this.textIndex = 0;
-        
-        // Target buttons matched to your framework layout
-        this.buttons = [
-            document.getElementById('button1'),
-            document.getElementById('button2'),
-            document.getElementById('button3')
-        ];
+        this.run = 0;            // goes up each time a new scene starts, so an old one stops
+        this.sceneKey = null;
+        this.inHub = false;
     }
 
-    /**
-     * Boots a dialogue chain context and shifts game mode into CUTSCENE.
-     * @param {string} dialogueKey - The key pointing inside your DIALOGUES master data object
-     */
-    startConversation(dialogueKey) {
-        console.log('DialogueEngine: Starting conversation:', dialogueKey);
-        
-        if (!DIALOGUES[dialogueKey]) {
-            console.error(`Dialogue Engine Error: Key "${dialogueKey}" does not exist.`);
-            return;
-        }
-
-        this.currentDialogueKey = dialogueKey;
-        this.currentDialogueNode = DIALOGUES[dialogueKey];
-        this.textIndex = 0;
-
-        console.log('DialogueEngine: Dialogue node loaded:', this.currentDialogueNode);
-
-        // Notify CharacterManager to update display
-        if (window.characterManager) {
-            window.characterManager.onDialogueChange(this.currentDialogueNode);
-        }
-
-        gameController.transitionTo(GAME_STATES.CUTSCENE);
-        this.renderCurrentText();
-    }
+    /** Stop whatever is playing (loading a save, travelling, quitting). */
+    stop() { this.run += 1; this.inHub = false; }
 
     /**
-     * Alias for startConversation to maintain compatibility with MapManager
+     * Play one scene. Resolves with what should happen next:
+     * { next } | { battle } | { action } | null when interrupted.
      */
-    startDialogue(dialogueKey) {
-        this.startConversation(dialogueKey);
-    }
+    async play(key) {
+        const scene = STORY[key];
+        if (!scene) throw new Error(`Scene "${key}" does not exist.`);
+        const run = ++this.run;
+        const live = () => run === this.run;
+        this.sceneKey = key;
+        this.inHub = false;
 
-    /**
-     * Renders the current step inside the active text content array block.
-     */
-    async renderCurrentText() {
-        const textDataArray = this.currentDialogueNode.texts;
-        const activeTextStep = textDataArray[this.textIndex];
+        if (scene.at) mapManager.arrive(scene.at);
+        this.apply(scene.do);
+        let shown = null;
+        const show = (who) => {
+            if (who === shown) return;
+            shown = who;
+            characterManager.showScene({ show: who, place: scene.place }, gameLogic.map.current);
+        };
+        show(scene.show || 'place');
 
-        console.log('DialogueEngine: Rendering text index', this.textIndex, 'of', textDataArray.length);
-        console.log('DialogueEngine: Active text step:', activeTextStep);
+        const texts = (value(scene.texts) || [])
+            .map((t) => (typeof t === 'object' ? t : { content: t }))
+            .filter((t) => !t.when || t.when(gameLogic));
+        const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(gameLogic));
 
-        if (!activeTextStep) {
-            this.endConversation();
-            return;
-        }
-
-        // Hide buttons by default before routing calculations
-        this.hideAllButtons();
-
-        // 1. Output the dialogue line text with typing effect
-        const hasMoreText = this.textIndex < textDataArray.length - 1 && !activeTextStep.choices;
-        
-        if (window.textManager) {
-            await window.textManager.typeText(activeTextStep.content, hasMoreText);
-        } else {
-            // Fallback to direct text display if TextManager not available
-            const textWrapper = document.getElementById('text');
-            if (textWrapper) {
-                textWrapper.textContent = activeTextStep.content;
-            } else {
-                console.log(`Narration Line: ${activeTextStep.content}`);
+        for (let i = 0; i < texts.length; i++) {
+            const step = texts[i];
+            show(step.show || scene.show || 'place');
+            this.apply(step.do);
+            await textManager.type(value(step.content));
+            if (!live()) return null;
+            const last = i === texts.length - 1;
+            if (!last || !choices.length) {
+                await textManager.continue(scene.end && last ? scene.end : undefined);
+                if (!live()) return null;
             }
         }
+        if (!choices.length) return { next: value(scene.next), action: scene.action };
 
-        // 2. Check if this specific line introduces choices
-        if (activeTextStep.choices && activeTextStep.choices.length > 0) {
-            console.log('DialogueEngine: Showing', activeTextStep.choices.length, 'choices');
-            activeTextStep.choices.forEach((choice, idx) => {
-                if (idx < this.buttons.length && this.buttons[idx]) {
-                    const btn = this.buttons[idx];
-                    btn.textContent = choice.text;
-                    btn.style.display = 'block';
-                    
-                    // Bind interactions cleanly
-                    btn.onclick = () => {
-                        console.log('DialogueEngine: Choice selected:', choice.text);
-                        this.handleChoiceSelection(choice);
-                    };
-                }
-            });
-        } else {
-            // No choices means clicking/progressing advances text array steps forward
-            const proceedBtn = this.buttons[0];
-            if (proceedBtn) {
-                proceedBtn.textContent = this.textIndex < textDataArray.length - 1 ? "Continue..." : "Close";
-                proceedBtn.style.display = 'block';
-                
-                const handleContinue = () => {
-                    if (this.textIndex < textDataArray.length - 1) {
-                        this.textIndex++;
-                        this.renderCurrentText();
-                    } else {
-                        this.endConversation();
-                    }
-                };
-                
-                proceedBtn.onclick = handleContinue;
-                
-                // Store the continue handler so spacebar can trigger it
-                this.currentContinueHandler = handleContinue;
-            }
-        }
+        this.inHub = Boolean(scene.hub);
+        const choice = await textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint) })));
+        if (!live()) return null;
+        this.inHub = false;
+        this.apply(choice.do);
+        return { next: value(choice.next), battle: choice.battle, action: choice.action };
     }
 
-    /**
-     * Processes execution rewards/penalties attached to user action pathways.
-     */
-    async handleChoiceSelection(choice) {
-        // Run game logic modifications if a choice block carries a trigger execution action
-        if (choice.action) {
-            await this.executeActionTrigger(choice.action, choice.params);
+    /** Apply the consequences written next to a line or a choice. */
+    apply(effects) {
+        if (!effects) return;
+        const g = gameLogic;
+        const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound } = effects;
+        if (flags) g.setFlags(flags);
+        if (light) g.tally.light += light;
+        if (shadow) g.tally.shadow += shadow;
+        if (gold) { g.modifyGold(gold); notify(`${gold > 0 ? '+' : ''}${gold} gold`, 'gold'); }
+        if (health) { g.loseHealth(-health, 1); notify(`${health} health`, 'error'); gameAudio.play('hurt'); }
+        if (heal) {
+            const restored = g.heal(heal === 'full' ? Infinity : heal);
+            if (restored) { notify(`+${restored} health`); gameAudio.play('heal'); }
         }
-
-        // Halts narrative progression pipeline completely if battle engine overrides
-        if (choice.action === 'fight') {
-            return;
+        for (const [id, amount = 1] of items || []) {
+            if (g.addItem(id, amount)) notify(`${getItem(id).name}${amount > 1 ? ` x${amount}` : ''} added`, 'gold');
         }
-
-        // Advance layout to destination target dialogue path sequence
-        if (choice.nextDialogue) {
-            this.startConversation(choice.nextDialogue);
-        } else {
-            this.endConversation();
+        if (xp) {
+            notify(`+${xp} experience`);
+            if (g.addExperience(xp)) { notify(`Level ${g.stats.level}! Health restored`); gameAudio.play('victory'); }
         }
-    }
-
-    /**
-     * Decoupled action intercept router running operations via gameLogic configurations
-     */
-    async executeActionTrigger(actionType, params = {}) {
-        console.log(`Executing engine event trigger action: ${actionType}`, params);
-        
-        switch (actionType) {
-            case 'modifyGold':
-                // Handles your standard currency increments/decrements cleanly
-                const goldAmount = params.amount || -20; 
-                gameLogic.modifyGold(goldAmount);
-                break;
-
-            case 'buyWeapon':
-                const weaponToken = params.weapon ? params.weapon.toLowerCase().replace(' ', '_') : 'short_sword';
-                gameLogic.buyWeapon(weaponToken);
-                break;
-
-            case 'fight':
-                // Pass operational shift rules off to your core controller
-                // Claude and you will seamlessly wire your BattleManager straight to this hook target!
-                gameController.transitionTo(GAME_STATES.BATTLE, {
-                    monsterData: this.currentDialogueNode.monster || this.currentDialogueNode.characters
-                });
-                break;
-
-            case 'openShop':
-                const merchantId = params?.merchant || 'MerchantRagnor';
-                if (window.shopModalInstance) {
-                    window.shopModalInstance.open(merchantId);
-                }
-                break;
-
-            default:
-                console.warn(`Action token sequence target "${actionType}" unmapped.`);
-                break;
-        }
-    }
-
-    hideAllButtons() {
-        this.buttons.forEach(btn => {
-            if (btn) btn.style.display = 'none';
-        });
-    }
-
-    /**
-     * Returns focus back cleanly to standard EXPLORATION loop
-     */
-    endConversation() {
-        console.log("Narrative scene tracking cycle resolved safely.");
-        this.currentDialogueKey = null;
-        this.currentDialogueNode = null;
-        this.currentContinueHandler = null;
-        this.hideAllButtons();
-        gameController.transitionTo(GAME_STATES.EXPLORATION);
+        if (discover) mapManager.discover(discover);
+        if (objective) mapManager.setObjective(value(objective));
+        if (sound) gameAudio.play(sound);
+        if (achievement && gameStorage.unlock(achievement)) notify(`Achievement: ${achievement.name}`, 'gold');
     }
 }
 
-// At the bottom of your dialogue engine file
-const dialogueManager = new DialogueEngine(); // Or new DialogueManager()
-window.dialogueManager = dialogueManager;    // <-- CRITICAL: Expose it to the window scope
-export default dialogueManager;
+export default new DialogueEngine();

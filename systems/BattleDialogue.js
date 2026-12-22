@@ -1,287 +1,61 @@
-// Battle Dialogue Manager
-// This file loads and manages monster-specific dialogue from individual data files
-
+/**
+ * BattleDialogue.js - finds the right line of battle text.
+ *
+ * Order of preference: this monster + this weapon -> this monster + any weapon
+ * -> a general line. So a new monster only has to describe its own moves.
+ */
 import { SHADOW_BEAST_DATA } from '../data/shadowBeast.js';
 import { SLIME_BEAST_DATA } from '../data/slimeBeast.js';
 import { SHARD_WARDEN_DATA } from '../data/shardWarden.js';
+import { BLOOD_BEAST_DATA } from '../data/bloodBeast.js';
+import { HELL_HOUNDS_DATA } from '../data/hellHounds.js';
+import { RIFT_TROLL_DATA } from '../data/riftTroll.js';
 
-// Central registry of all available monsters
-// Add new monsters here as they are created
-const MONSTER_DATA_REGISTRY = {
-    'shadowbeast': SHADOW_BEAST_DATA,
-    'shadow beast': SHADOW_BEAST_DATA, // Allow for both formats
-    'slimebeast': SLIME_BEAST_DATA,
-    'slime beast': SLIME_BEAST_DATA,
-    'shardwarden': SHARD_WARDEN_DATA,
-    'shard warden': SHARD_WARDEN_DATA,
+/** Every monster in the game. Add new ones here. */
+export const MONSTERS = Object.fromEntries([
+    SHADOW_BEAST_DATA, SLIME_BEAST_DATA, HELL_HOUNDS_DATA,
+    BLOOD_BEAST_DATA, RIFT_TROLL_DATA, SHARD_WARDEN_DATA
+].map((data) => [data.name, data]));
+
+const GENERAL = {
+    playerAttacks: {
+        sword: ["You find the seam and put the point through it.", "Your blade goes exactly where the guard is not."],
+        axe: ["You put your whole back into it, and the guard simply stops being there.", "The axe bites, sticks, and comes out the hard way."],
+        dagger: ["You are inside its reach before the guard has finished closing.", "One short, mean cut in the one place it forgot to cover."]
+    },
+    playerDefends: {
+        sword: ["You catch it high on the blade and turn it past your shoulder.", "Steel meets it early. The force goes into the ground instead of into you."],
+        axe: ["You take it on the haft with both hands and slide back half a step. Only half.", "The flat of the axe rings like a bell. You are still standing behind it."],
+        dagger: ["You knock it off line with the knife and let it go by.", "A small blade, a small touch, and the blow lands where you were."]
+    },
+    playerDodges: {
+        sword: ["You are already moving. It hits the place you used to be."],
+        axe: ["You throw yourself flat, axe and all, and it passes over you."],
+        dagger: ["You slip under it so close that you feel the air close behind you."]
+    },
+    playerCounters: {
+        sword: ["You let it come, turn your wrist, and send it back with interest."],
+        axe: ["You step into it instead of away. It was not expecting the axe to arrive first."],
+        dagger: ["You ride the blow in and leave the knife where the arm used to be safe."]
+    }
 };
 
-/**
- * Get monster data by ID or name
- * @param {string} monsterId - The ID or name of the monster
- * @returns {Object|null} Monster data object or null if not found
- */
-export function getMonsterData(monsterId) {
-    if (!monsterId) {
-        console.error('No monster ID provided to getMonsterData');
-        return null;
-    }
-    
-    const normalizedId = monsterId.toLowerCase().replace(/\s+/g, '');
-    
-    // Try exact match first
-    if (MONSTER_DATA_REGISTRY[normalizedId]) {
-        return MONSTER_DATA_REGISTRY[normalizedId];
-    }
-    
-    // Try with spaces
-    const idWithSpaces = monsterId.toLowerCase();
-    if (MONSTER_DATA_REGISTRY[idWithSpaces]) {
-        return MONSTER_DATA_REGISTRY[idWithSpaces];
-    }
-    
-    console.error(`Monster data not found for: ${monsterId}`);
-    return null;
+const pick = (list) => (list?.length ? list[Math.floor(Math.random() * list.length)] : '');
+const cap = (word) => word[0].toUpperCase() + word.slice(1);
+
+/** Text for the monster declaring a move. kind: 'attack' | 'defend' | 'magic' */
+export function monsterLine(monster, weaponType, kind, move) {
+    if (kind === 'magic') return monster.magics[move];
+    const table = kind === 'attack' ? monster.attacks : monster.defends;
+    return (table[weaponType] || table.any)?.[move] || table.any?.[move] || `The ${monster.name} readies itself.`;
 }
 
-/**
- * Get a random element from an array
- * @param {Array} array - The array to choose from
- * @returns {*} A random element from the array
- */
-function getRandomElement(array) {
-    if (!array || array.length === 0) return null;
-    return array[Math.floor(Math.random() * array.length)];
+/** Text for the player beating a move. table: playerAttacks | playerDefends | playerDodges | playerCounters */
+export function playerLine(monster, weaponType, table, move) {
+    return monster[table]?.[weaponType]?.[`vs${cap(move)}`] || pick(GENERAL[table][weaponType]);
 }
 
-/**
- * Get a random attack type for a monster
- * @param {string} monsterId - The ID of the monster
- * @returns {string|null} A random attack type or null if not found
- */
-export function getRandomAttackType(monsterId) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.availableAttacks) {
-        console.error(`No available attacks found for monster: ${monsterId}`);
-        return null;
-    }
-    return getRandomElement(monsterData.availableAttacks);
-}
-
-/**
- * Get a random defense type for a monster
- * @param {string} monsterId - The ID of the monster
- * @returns {string|null} A random defense type or null if not found
- */
-export function getRandomDefendType(monsterId) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.availableDefends) {
-        console.error(`No available defends found for monster: ${monsterId}`);
-        return null;
-    }
-    return getRandomElement(monsterData.availableDefends);
-}
-
-/**
- * Get a random magic type for a monster
- * @param {string} monsterId - The ID of the monster
- * @returns {string|null} A random magic type or null if not found
- */
-export function getRandomMagicType(monsterId) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.availableMagics) {
-        console.error(`No available magics found for monster: ${monsterId}`);
-        return null;
-    }
-    return getRandomElement(monsterData.availableMagics);
-}
-
-/**
- * Get attack dialogue for a monster
- * @param {string} monsterId - The ID of the monster
- * @param {string} weaponType - The player's weapon type
- * @param {string} attackType - The type of attack
- * @returns {string|null} The attack dialogue or null if not found
- */
-export function getAttackDialogue(monsterId, weaponType, attackType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.attacks) return null;
-    
-    const weaponAttacks = monsterData.attacks[weaponType];
-    if (!weaponAttacks) {
-        console.warn(`No attacks found for weapon ${weaponType} on monster ${monsterId}`);
-        return null;
-    }
-    
-    return weaponAttacks[attackType] || null;
-}
-
-/**
- * Get defense dialogue for a monster
- * @param {string} monsterId - The ID of the monster
- * @param {string} weaponType - The player's weapon type
- * @param {string} defendType - The type of defense
- * @returns {string|null} The defense dialogue or null if not found
- */
-export function getDefendDialogue(monsterId, weaponType, defendType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.defends) return null;
-    
-    const weaponDefends = monsterData.defends[weaponType];
-    if (!weaponDefends) {
-        console.warn(`No defends found for weapon ${weaponType} on monster ${monsterId}`);
-        return null;
-    }
-    
-    return weaponDefends[defendType] || null;
-}
-
-/**
- * Get magic dialogue for a monster
- * @param {string} monsterId - The ID of the monster
- * @param {string} magicType - The type of magic
- * @returns {string|null} The magic dialogue or null if not found
- */
-export function getMagicDialogue(monsterId, magicType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.magics) return null;
-    
-    return monsterData.magics[magicType] || null;
-}
-
-/**
- * Get player attack dialogue (successful player attacks)
- * @param {string} monsterId - The ID of the monster
- * @param {string} weaponType - The player's weapon type
- * @param {string} defendType - The monster's defense type being overcome
- * @returns {string|null} The player attack dialogue or null if not found
- */
-export function getPlayerAttackDialogue(monsterId, weaponType, defendType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.playerAttacks) return null;
-    
-    const weaponAttacks = monsterData.playerAttacks[weaponType];
-    if (!weaponAttacks) return null;
-    
-    const dialogueKey = `vs${defendType.charAt(0).toUpperCase() + defendType.slice(1)}`;
-    return weaponAttacks[dialogueKey] || null;
-}
-
-/**
- * Get player defend dialogue (successful player defenses)
- * @param {string} monsterId - The ID of the monster
- * @param {string} weaponType - The player's weapon type
- * @param {string} attackType - The monster's attack type being defended
- * @returns {string|null} The player defend dialogue or null if not found
- */
-export function getPlayerDefendDialogue(monsterId, weaponType, attackType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.playerDefends) return null;
-    
-    const weaponDefends = monsterData.playerDefends[weaponType];
-    if (!weaponDefends) return null;
-    
-    const dialogueKey = `vs${attackType.charAt(0).toUpperCase() + attackType.slice(1)}`;
-    return weaponDefends[dialogueKey] || null;
-}
-
-/**
- * Get player counter dialogue (successful player counters)
- * @param {string} monsterId - The ID of the monster
- * @param {string} weaponType - The player's weapon type
- * @param {string} attackType - The monster's attack type being countered
- * @returns {string|null} The player counter dialogue or null if not found
- */
-export function getPlayerCounterDialogue(monsterId, weaponType, attackType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.playerCounters) return null;
-    
-    const weaponCounters = monsterData.playerCounters[weaponType];
-    if (!weaponCounters) return null;
-    
-    const dialogueKey = `vs${attackType.charAt(0).toUpperCase() + attackType.slice(1)}`;
-    return weaponCounters[dialogueKey] || null;
-}
-
-/**
- * Get player dodge dialogue (successful player dodges)
- * @param {string} monsterId - The ID of the monster
- * @param {string} weaponType - The player's weapon type
- * @param {string} attackType - The monster's attack type being dodged
- * @returns {string|null} The player dodge dialogue or null if not found
- */
-export function getPlayerDodgeDialogue(monsterId, weaponType, attackType) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.playerDodges) return null;
-    
-    const weaponDodges = monsterData.playerDodges[weaponType];
-    if (!weaponDodges) return null;
-    
-    const dialogueKey = `vs${attackType.charAt(0).toUpperCase() + attackType.slice(1)}`;
-    return weaponDodges[dialogueKey] || null;
-}
-
-/**
- * Get a random taunt from the monster
- * @param {string} monsterId - The ID of the monster
- * @returns {string|null} A random taunt or null if not found
- */
-export function getRandomTaunt(monsterId) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.taunts) return null;
-    
-    return getRandomElement(monsterData.taunts);
-}
-
-/**
- * Get defeat dialogue (when player defeats monster)
- * @param {string} monsterId - The ID of the monster
- * @returns {string|null} A random defeat dialogue or null if not found
- */
-export function getDefeatDialogue(monsterId) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.defeatDialogue) return null;
-    
-    return getRandomElement(monsterData.defeatDialogue);
-}
-
-/**
- * Get victory dialogue (when monster defeats player)
- * @param {string} monsterId - The ID of the monster
- * @returns {string|null} A random victory dialogue or null if not found
- */
-export function getVictoryDialogue(monsterId) {
-    const monsterData = getMonsterData(monsterId);
-    if (!monsterData || !monsterData.victoryDialogue) return null;
-    
-    return getRandomElement(monsterData.victoryDialogue);
-}
-
-// Legacy support - maintain MONSTER_DIALOGUES export for backward compatibility
-// This allows old code to still work while we transition
-export const MONSTER_DIALOGUES = {
-    get shadowbeast() { return SHADOW_BEAST_DATA; },
-    get 'shadow beast'() { return SHADOW_BEAST_DATA; },
-    get slimebeast() { return SLIME_BEAST_DATA; },
-    get 'slime beast'() { return SLIME_BEAST_DATA; },
-    get shardwarden() { return SHARD_WARDEN_DATA; },
-    get 'shard warden'() { return SHARD_WARDEN_DATA; }
-};
-
-// Export all helper functions
-export default {
-    getMonsterData,
-    getRandomAttackType,
-    getRandomDefendType,
-    getRandomMagicType,
-    getAttackDialogue,
-    getDefendDialogue,
-    getMagicDialogue,
-    getPlayerAttackDialogue,
-    getPlayerDefendDialogue,
-    getPlayerCounterDialogue,
-    getPlayerDodgeDialogue,
-    getRandomTaunt,
-    getDefeatDialogue,
-    getVictoryDialogue
-};
+export const tauntLine = (monster) => pick(monster.taunts);
+export const flavorLine = (monster, mood) => pick(monster.flavorText?.[mood]);
+export const defeatLine = (monster) => pick(monster.defeatDialogue);
+export const victoryLine = (monster) => pick(monster.victoryDialogue);

@@ -222,43 +222,22 @@
 /* Dice Animation */
 .diceRoll {
     position: absolute;
-    bottom: 10px;
-    right: 10px;
+    right: 24px;
+    top: 24px;
     z-index: 10;
+    pointer-events: none;
 }
 
 #dice {
-    width: 60px;
-    height: 60px;
+    width: 96px;
+    height: 96px;
     border-radius: var(--radius-md);
-    display: none;
     opacity: 0;
-    transition: opacity 0.5s ease-in-out;
+    transition: opacity 0.4s ease-in-out;
     filter: drop-shadow(0 0 20px rgba(74, 144, 226, 0.8));
-    background: rgba(0, 0, 0, 0.5);
-    padding: 5px;
 }
 
-#dice.visible {
-    display: block;
-    opacity: 1;
-    animation: diceRoll 0.5s ease-in-out;
-}
-
-@keyframes diceRoll {
-    0%, 100% {
-        transform: rotate(0deg) scale(1);
-    }
-    25% {
-        transform: rotate(90deg) scale(1.2);
-    }
-    50% {
-        transform: rotate(180deg) scale(1);
-    }
-    75% {
-        transform: rotate(270deg) scale(1.2);
-    }
-}
+#dice.visible { opacity: 1; }
 
 /* ========== STORY FUNCTIONS BAR ========== */
 .storyFunctions {

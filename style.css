@@ -14,6 +14,7 @@
 @import url('styles/player-monster.css');
 @import url('styles/map-shop-modals.css');
 @import url('styles/responsive.css');
+@import url('styles/battle.css');
 
 /* 
    All styles are now organized in separate component files:
@@ -27,5 +28,6 @@
    - character-components.css: Character info and location displays
    - player-monster.css: Player stats, health bars, monster stats
    - map-shop-modals.css: World map and shop interfaces
+   - battle.css: Battle bar, battle buttons, preparation window, notices, hit effects
    - responsive.css: Media queries for all screen sizes
 */

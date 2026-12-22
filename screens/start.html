@@ -6,8 +6,6 @@
     <title>S.O.T.A - Main Menu</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="icon" href="../Assets/Images/Витая Бездна.jpg">
-    <script type="module" src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7/dist/ionicons/ionicons.js"></script>
 </head>
 <body>
     <!-- Start Page -->
@@ -27,7 +25,7 @@
         <!-- Settings Sidebar -->
         <aside id="settingsSidebar" class="nav-sidebar nav-sidebar--left">
             <button class="sidebar-close" aria-label="Close settings">
-                <ion-icon name="close"></ion-icon>
+                &times;
             </button>
             <h2>Settings</h2>
             <div class="functions">
@@ -51,7 +49,7 @@
         <!-- About Sidebar -->
         <aside id="aboutSidebar" class="nav-sidebar nav-sidebar--right">
             <button class="sidebar-close" aria-label="Close about">
-                <ion-icon name="close"></ion-icon>
+                &times;
             </button>
             <h2>About</h2>
             <div class="about-content">
@@ -77,69 +75,26 @@
 
         <!-- Start Button -->
         <button id="startButton">Start</button>
+        <button id="continueButton" hidden>Continue</button>
     </div>
 
     <!-- Start Page Scripts -->
     <script type="module" src="../core/GameSettings.js"></script>
     
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const startButton = document.getElementById('startButton');
-            const settingsBtn = document.getElementById('openSettings');
-            const aboutBtn = document.getElementById('openAbout');
-            const overlay = document.getElementById('sidebarOverlay');
-            const settingsSidebar = document.getElementById('settingsSidebar');
-            const aboutSidebar = document.getElementById('aboutSidebar');
-            const closeBtns = document.querySelectorAll('.sidebar-close');
+    <script type="module">
+        import storage from '../core/GameStorage.js';
 
-            // Start game button
-            if (startButton) {
-                startButton.addEventListener('click', function() {
-                    window.location.href = 'game.html';
-                });
-            }
-
-            // Open settings sidebar
-            if (settingsBtn) {
-                settingsBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    settingsSidebar.classList.add('open');
-                    overlay.classList.add('visible');
-                    document.body.classList.add('sidebar-active');
-                });
-            }
-
-            // Open about sidebar
-            if (aboutBtn) {
-                aboutBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    aboutSidebar.classList.add('open');
-                    overlay.classList.add('visible');
-                    document.body.classList.add('sidebar-active');
-                });
-            }
-
-            // Close sidebars
-            closeBtns.forEach(btn => {
-                btn.addEventListener('click', closeSidebars);
-            });
-
-            overlay.addEventListener('click', closeSidebars);
-
-            function closeSidebars() {
-                settingsSidebar.classList.remove('open');
-                aboutSidebar.classList.remove('open');
-                overlay.classList.remove('visible');
-                document.body.classList.remove('sidebar-active');
-            }
-
-            // Escape key to close sidebars
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') {
-                    closeSidebars();
-                }
-            });
+        document.getElementById('startButton').addEventListener('click', () => {
+            window.location.href = 'game.html?new=1';
         });
+
+        // Only offered when there is something to continue.
+        const button = document.getElementById('continueButton');
+        if (storage.latest()) {
+            button.hidden = false;
+            document.getElementById('startButton').textContent = 'New Game';
+            button.addEventListener('click', () => { window.location.href = 'game.html'; });
+        }
     </script>
 </body>
 </html>

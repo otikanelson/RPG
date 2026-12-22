@@ -1,21 +1,20 @@
 // Shadow Beast Battle Data
-// This file contains all battle dialogue, actions, and responses specific to the Shadow Beast
+// Stats, move types and all battle text for this monster.
+
+import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 
 export const SHADOW_BEAST_DATA = {
     id: "shadowbeast",
     name: "Shadow Beast",
+    image: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST,
+    stats: { level: 2, health: 70, power: 17, guard: 0.28, magic: 0.12, gold: 30, xp: 60 },
+
+    // What each move really is. This decides which answer beats it (see BattleCalculations.js).
+    attackTypes: { lunge: 'precise', slash: 'heavy', engulf: 'sweeping', phase: 'sweeping' },
+    defendTypes: { dissipate: 'shifting', absorb: 'shifting', counter: 'angled', reflect: 'hardened' },
     
     // Introduction text when battle begins
     introText: "A nightmarish creature steps from the darkness, its form shifting and wavering as if composed of living shadow. Red eyes pierce through the gloom, tracking your every movement with predatory intent.",
-    
-    // Available attack types for this monster's AI
-    availableAttacks: ["lunge", "slash", "engulf", "phase"],
-    
-    // Available defense types for this monster's AI
-    availableDefends: ["dissipate", "absorb", "counter", "reflect"],
-    
-    // Available magic types for this monster's AI
-    availableMagics: ["selfBuff", "attackBuff", "playerDebuff"],
     
     // Monster attack dialogues (when monster attacks player)
     attacks: {

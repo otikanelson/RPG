@@ -1,726 +1,377 @@
 /**
- * BattleActions.js (Fixed Dialogue Retrieval)
- * Contains all battle action handling using the state machine with PROPER dialogue contexts
+ * BattleActions.js - the fight itself, with no screen attached.
+ *
+ * One round:
+ *   1. begin()   someone takes the lead. If it is the monster, it shows its move first.
+ *   2. act()     the player answers (or opens). Both moves resolve together.
+ *   3. The lead passes to the other side.
+ *
+ * Each call returns { lines, effects, over } so the interface can show it and tests can count it.
  */
+import { ACTIONS, STANCES, RIFT_STRIKES, MAX_FOCUS, BattleCalculations } from './BattleCalculations.js';
+import { monsterLine, playerLine, tauntLine, flavorLine } from './BattleDialogue.js';
+import { getItem } from '../data/ItemRegistry.js';
 
-import { BATTLE_STATE, TURN_ACTOR } from './BattleLogic.js';
-import { getPlayerDefendDialogue, getPlayerAttackDialogue, getDefendDialogue, getAttackDialogue } from './BattleDialogue.js';
+const DEFENSE_TABLE = { Block: 'playerDefends', Parry: 'playerDefends', Dodge: 'playerDodges', Counter: 'playerCounters' };
 
-class BattleActions {
-    constructor(battleManager) {
-        this.battleManager = battleManager;
-    }
-
+export class Fight {
     /**
-     * Handle any player action during battle
-     * @param {string} actionType - Type of action (battleAttack, battleDefend, etc.)
-     * @param {string} actionName - Specific action name (Heavy Slash, Block, etc.)
-     * @returns {Promise<Object>} - Contains text and choices for next step
+     * @param {object} player   GameLogic instance
+     * @param {object} data     entry from MONSTERS
+     * @param {object} options  { stance, brand, ally, startHealth, exposed, losses, rng }
      */
-    async handlePlayerAction(actionType, actionName) {
-        const bm = this.battleManager;
-        
-        console.log("=== PLAYER ACTION ===");
-        console.log("Action Type:", actionType);
-        console.log("Action Name:", actionName);
-        console.log("Current State:", bm.battleState);
-        console.log("Current Actor:", bm.currentActor);
-        
-        // Map action type to actual action category
-        const actionObject = {
-            type: this.getActionCategory(actionType),
-            actionName: actionName,
-            actor: TURN_ACTOR.PLAYER
+    constructor(player, data, options = {}) {
+        this.player = player;
+        this.data = data;
+        this.calc = new BattleCalculations(options.rng);
+        this.stance = options.stance || this.calc.bestStance(player.weapon.weaponType);
+        this.brand = options.brand || 'light';
+        this.ally = options.ally || null;
+
+        const maxHealth = data.stats.health;
+        this.monster = {
+            ...data.stats, name: data.name, maxHealth,
+            health: Math.round(maxHealth * (options.startHealth ?? 1)),
+            exposed: Boolean(options.exposed), buffs: 0, heals: 0, phase: 1
         };
-        
-        console.log("Action Object:", actionObject);
-        
-        // Handle based on current battle state
-        if (bm.battleState === BATTLE_STATE.ACTOR_PHASE && bm.currentActor === TURN_ACTOR.PLAYER) {
-            // Player is declaring their action (going first)
-            console.log("Player DECLARES action (going first)");
-            bm.declaredAction = actionObject;
-            
-            // Monster now responds
-            console.log("Monster will respond...");
-            const monsterAction = bm.determineMonsterAction();
-            monsterAction.actor = TURN_ACTOR.MONSTER;
-            bm.respondingAction = monsterAction;
-            
-            console.log("Monster responds with:", monsterAction);
-            
-            // Resolve both actions
-            return await this.resolveActions();
-            
-        } else if (bm.battleState === BATTLE_STATE.RESPONDER_PHASE) {
-            // Player is responding to monster's declared action
-            console.log("Player RESPONDS to monster's action");
-            console.log("Monster had declared:", bm.declaredAction);
-            bm.respondingAction = actionObject;
-            
-            // Resolve both actions
-            return await this.resolveActions();
-            
-        } else {
-            console.error("Invalid battle state for player action:", bm.battleState);
-            console.error("Current actor:", bm.currentActor);
-            return {
-                text: "Something went wrong with the battle flow. Please try again.",
-                choices: bm.getBattleChoices()
-            };
-        }
-    }
-    
-    /**
-     * Get action category from action type
-     * @param {string} actionType - The action type string
-     * @returns {string} - The category (attack, defend, dodge, counter)
-     */
-    getActionCategory(actionType) {
-        const categoryMap = {
-            'battleAttack': 'attack',
-            'battleDefend': 'defend',
-            'battleDodge': 'dodge',
-            'battleCounter': 'counter'
-        };
-        
-        return categoryMap[actionType] || 'attack';
+        // After a defeat the next attempt is a little kinder: more Focus, softer hits.
+        const losses = options.losses || 0;
+        this.focus = Math.min(MAX_FOCUS, losses);
+        this.monster.power *= 1 - Math.min(0.32, losses * 0.08);
+        this.force = 0;
+        this.weakened = 0;
+        this.round = 0;
+        this.lead = 'player';
+        this.intent = null;
+        this.potionUsed = false;
+        this.stanceSwitched = false;
+        this.recent = [];
     }
 
-    /**
-     * Resolve both declared and responding actions
-     * @returns {Promise<Object>} - Contains text and choices
-     */
-    async resolveActions() {
-        const bm = this.battleManager;
-        
-        console.log("=== RESOLVING ACTIONS ===");
-        console.log("Declared Action:", bm.declaredAction);
-        console.log("Responding Action:", bm.respondingAction);
-        
-        // STATE: RESOLUTION
-        bm.battleState = BATTLE_STATE.RESOLUTION;
-        
-        let battleText = '';
-        
-        // Get weapon type from gameLogic
-        const weaponType = bm.gameLogic.getWeaponType();
-        console.log("Weapon type for dialogue:", weaponType);
-        
-        // Play dice animation for resolution
-        bm.playDiceAnimation();
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        
-        const firstAction = bm.declaredAction;
-        const secondAction = bm.respondingAction;
-        
-        // Validate both actions exist
-        if (!firstAction || !secondAction) {
-            console.error("Missing action in resolution!", { firstAction, secondAction });
-            return {
-                text: "Something went wrong with the battle flow.",
-                choices: bm.getBattleChoices()
-            };
-        }
-        
-        // Determine scenario based on who declared what
-        if (firstAction.actor === TURN_ACTOR.MONSTER && firstAction.type === 'attack') {
-            // SCENARIO 1: Monster attacked, Player responds
-            console.log("SCENARIO: Monster attacked, Player responds");
-            battleText += await this.resolveMonsterAttackScenario(firstAction, secondAction, weaponType);
-            
-        } else if (firstAction.actor === TURN_ACTOR.MONSTER && firstAction.type === 'defend') {
-            // SCENARIO 2: Monster defended, Player responds
-            console.log("SCENARIO: Monster defended, Player responds");
-            battleText += await this.resolveMonsterDefendScenario(firstAction, secondAction, weaponType);
-            
-        } else if (firstAction.actor === TURN_ACTOR.MONSTER && firstAction.type === 'magic') {
-            // SCENARIO 3: Monster used magic, Player responds
-            console.log("SCENARIO: Monster used magic, Player responds");
-            battleText += await this.resolveMagicScenario(firstAction, secondAction, weaponType);
-            
-        } else if (firstAction.actor === TURN_ACTOR.PLAYER && firstAction.type === 'attack') {
-            // SCENARIO 4: Player attacked, Monster responds
-            console.log("SCENARIO: Player attacked, Monster responds");
-            battleText += await this.resolvePlayerAttackScenario(firstAction, secondAction, weaponType);
-            
-        } else if (firstAction.actor === TURN_ACTOR.PLAYER && firstAction.type === 'defend') {
-            // SCENARIO 5: Player defended, Monster responds
-            console.log("SCENARIO: Player defended, Monster responds");
-            battleText += await this.resolvePlayerDefendScenario(firstAction, secondAction, weaponType);
-        }
-        
-        // Check victory/defeat
-        if (bm.currentMonster.health <= 0) {
-            console.log("Monster defeated!");
-            return await bm.handleMonsterDefeat();
-        }
-        if (bm.gameLogic.stats.health <= 0) {
-            console.log("Player defeated!");
-            return await bm.handlePlayerDefeat();
-        }
-        
-        // TURN ALTERNATION: Switch current actor for next turn
-        const previousActor = bm.currentActor;
-        bm.currentActor = bm.currentActor === TURN_ACTOR.PLAYER ? TURN_ACTOR.MONSTER : TURN_ACTOR.PLAYER;
-        console.log(`Turn switching: ${previousActor} -> ${bm.currentActor}`);
-        
-        // Clear actions from this turn
-        bm.declaredAction = null;
-        bm.respondingAction = null;
-        
-        // Set up next turn
-        if (bm.currentActor === TURN_ACTOR.MONSTER) {
-            // Monster's turn to act first
-            console.log("Next turn: Monster acts first");
-            
-            const monsterAction = bm.determineMonsterAction();
-            monsterAction.actor = TURN_ACTOR.MONSTER;
-            bm.declaredAction = monsterAction;
-            
-            console.log("Monster declares:", monsterAction);
-            
-            bm.battleState = BATTLE_STATE.RESPONDER_PHASE;
-            
-            const monsterActionText = bm.getMonsterActionText(monsterAction, weaponType);
-            
-            // Create contextual prompt based on monster's action type
-            let responsePrompt = "";
-            switch(monsterAction.type) {
-                case 'attack':
-                    responsePrompt = "How will you defend yourself?";
-                    break;
-                case 'defend':
-                    responsePrompt = "The enemy is defending. Strike now or prepare?";
-                    break;
-                case 'magic':
-                    responsePrompt = "Will you interrupt the spell or brace yourself?";
-                    break;
-                default:
-                    responsePrompt = "How will you respond?";
-            }
-            
-            battleText += `\n\n${monsterActionText}\n\n${responsePrompt}`;
-            
-            return {
-                text: battleText,
-                choices: bm.getBattleChoices()
-            };
-            
-        } else {
-            // Player's turn to act first
-            console.log("Next turn: Player acts first");
-            
-            bm.battleState = BATTLE_STATE.ACTOR_PHASE;
-            battleText += `\n\nYour turn! What will you do?`;
-            
-            return {
-                text: battleText,
-                choices: bm.getBattleChoices()
-            };
-        }
-    }
-    
-    /**
-     * Get player defense dialogue when responding to monster attack
-     * @param {string} weaponType - Weapon type (sword, axe, dagger)
-     * @param {string} defenseAction - Defense action name
-     * @param {string} attackType - Monster's attack type
-     * @returns {string} - Dialogue text or null
-     */
-    getPlayerDefendDialogue(weaponType, defenseAction, attackType) {
-        const bm = this.battleManager;
-        const monsterKey = bm.currentMonster.name.replace(/\s+/g, '').toLowerCase();
-        
-        // Use the new dialogue system
-        const dialogue = getPlayerDefendDialogue(monsterKey, weaponType, attackType);
-        
-        return dialogue || null;
-    }
-    
-    /**
-     * Get player attack dialogue when responding to monster defense
-     * @param {string} weaponType - Weapon type (sword, axe, dagger)
-     * @param {string} attackAction - Attack action name
-     * @param {string} defendType - Monster's defense type
-     * @returns {string} - Dialogue text or null
-     */
-    getPlayerAttackDialogue(weaponType, attackAction, defendType) {
-        const bm = this.battleManager;
-        const monsterKey = bm.currentMonster.name.replace(/\s+/g, '').toLowerCase();
-        
-        // Use the new dialogue system
-        const dialogue = getPlayerAttackDialogue(monsterKey, weaponType, defendType);
-        
-        return dialogue || null;
-    }
-    
-    /**
-     * SCENARIO 1: Monster attacked first, player responded
-     */
-    async resolveMonsterAttackScenario(monsterAttack, playerResponse, weaponType) {
-        const bm = this.battleManager;
-        let text = '';
-        
-        // Play attack sound
-        bm.battleSounds.attack.play().catch(e => console.warn('Attack sound failed:', e));
-        
-        if (playerResponse.type === 'defend') {
-            // Player chose to defend against the attack
-            const isCorrectDefense = bm.calculations.isCorrectDefenseForAttack(
-                playerResponse.actionName, 
-                monsterAttack.attackType
-            );
-            
-            // Try to get player defense dialogue
-            const defenseDialogue = this.getPlayerDefendDialogue(weaponType, playerResponse.actionName, monsterAttack.attackType);
-            
-            if (isCorrectDefense) {
-                // Perfect counter - use dialogue if available
-                if (defenseDialogue) {
-                    text += `${defenseDialogue}\n`;
-                } else {
-                    text += `Your ${playerResponse.actionName} perfectly counters the ${monsterAttack.attackType}!\n`;
-                }
-                // No damage taken
-            } else {
-                // Wrong defense type - roll for success
-                const defenseSuccess = bm.calculations.calculateDefenseSuccess(playerResponse.actionName);
-                if (defenseSuccess) {
-                    text += `You successfully block the attack!\n`;
-                } else {
-                    const damage = Math.floor(bm.calculations.getMonsterAttackValue() * 0.5);
-                    bm.gameLogic.takeDamage(damage);
-                    text += `Your defense partially fails! You take ${damage} damage.\n`;
-                }
-            }
-            
-        } else if (playerResponse.type === 'dodge') {
-            // Player chose to dodge the attack
-            const dodgeSuccess = bm.calculations.calculateDodgeSuccess();
-            if (dodgeSuccess) {
-                text += `You dodge the attack successfully!\n`;
-            } else {
-                const damage = bm.calculations.getMonsterAttackValue();
-                bm.gameLogic.takeDamage(damage);
-                text += `You fail to dodge and take ${damage} damage!\n`;
-            }
-            
-        } else if (playerResponse.type === 'attack') {
-            // Player chose to attack back - both hit each other
-            const monsterDamage = bm.calculations.getMonsterAttackValue();
-            bm.gameLogic.takeDamage(monsterDamage);
-            text += `You take ${monsterDamage} damage from the monster's attack!\n`;
-            
-            const attackSuccess = bm.calculations.calculateAttackSuccess(playerResponse.actionName);
-            if (attackSuccess) {
-                const playerDamage = bm.calculations.calculateDamage(playerResponse.actionName);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - playerDamage);
-                text += `But your ${playerResponse.actionName} hits back for ${playerDamage} damage!\n`;
-                bm.updateMonsterStats();
-            } else {
-                text += `Your counterattack misses!\n`;
-            }
-            
-        } else if (playerResponse.type === 'counter') {
-            // Player chose to counter
-            const counterSuccess = bm.calculations.calculateCounterSuccess();
-            if (counterSuccess) {
-                const counterDamage = bm.calculations.calculateCounterDamage();
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - counterDamage);
-                text += `You expertly counter the attack for ${counterDamage} damage!\n`;
-                bm.updateMonsterStats();
-            } else {
-                const damage = bm.calculations.getMonsterAttackValue();
-                bm.gameLogic.takeDamage(damage);
-                text += `Your counter fails and you take ${damage} damage!\n`;
-            }
-        }
-        
-        return text;
-    }
-    
-    /**
-     * SCENARIO 2: Monster defended first, player responded
-     */
-    async resolveMonsterDefendScenario(monsterDefend, playerResponse, weaponType) {
-        const bm = this.battleManager;
-        let text = '';
-        
-        // Play defend sound
-        bm.battleSounds.defend.play().catch(e => console.warn('Defend sound failed:', e));
-        
-        if (playerResponse.type === 'attack') {
-            // Player attacks the defending monster
-            const isCorrectAttack = bm.calculations.isCorrectAttackForDefense(
-                playerResponse.actionName,
-                monsterDefend.defendType
-            );
-            
-            // Try to get player attack dialogue
-            const attackDialogue = this.getPlayerAttackDialogue(weaponType, playerResponse.actionName, monsterDefend.defendType);
-            
-            if (isCorrectAttack) {
-                // Perfect counter - breaks defense guaranteed
-                const damage = bm.calculations.calculateDamage(playerResponse.actionName);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                
-                // Use dialogue if available
-                if (attackDialogue) {
-                    text += `${attackDialogue} You deal ${damage} damage!\n`;
-                } else {
-                    text += `Your ${playerResponse.actionName} breaks through the defense for ${damage} damage!\n`;
-                }
-                bm.updateMonsterStats();
-            } else {
-                // Wrong attack type - roll for success
-                const attackSuccess = bm.calculations.calculateAttackSuccess(playerResponse.actionName);
-                if (attackSuccess) {
-                    const damage = Math.floor(bm.calculations.calculateDamage(playerResponse.actionName) * 0.7);
-                    bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                    text += `Your attack partially breaks through for ${damage} damage!\n`;
-                    bm.updateMonsterStats();
-                } else {
-                    text += `The monster's defense blocks your attack completely!\n`;
-                }
-            }
-            
-        } else if (playerResponse.type === 'defend' || playerResponse.type === 'dodge' || playerResponse.type === 'counter') {
-            // Player wasted turn with non-attack action
-            text += `You ${playerResponse.type}, but the monster was only defending. Nothing happens.\n`;
-        }
-        
-        return text;
-    }
-    
-    /**
-     * SCENARIO 3: Monster used magic, player responds
-     * Handles magic spells with interrupt mechanics and proper dialogues
-     */
-    async resolveMagicScenario(monsterMagic, playerResponse, weaponType) {
-        const bm = this.battleManager;
-        const monsterId = bm.currentMonster.name.toLowerCase().replace(/\s+/g, '');
-        let text = '';
-        
-        // Import monster data to get magic dialogues
-        const { getMonsterData } = await import('./BattleDialogue.js');
-        const monsterData = getMonsterData(monsterId);
-        
-        console.log("Resolving magic scenario:", monsterMagic.magicType, "Player response:", playerResponse.type);
-        
-        // Get magic action data
-        const magicActionData = monsterData?.magicActions?.[monsterMagic.magicType];
-        
-        // Show magic description
-        if (magicActionData?.description) {
-            text += `${magicActionData.description}\n\n`;
-        } else {
-            text += `The ${bm.currentMonster.name} casts ${monsterMagic.magicType}!\n\n`;
-        }
-        
-        // Handle player response
-        if (playerResponse.type === 'attack') {
-            // Player tries to INTERRUPT the magic
-            const interruptDialogue = magicActionData?.playerResponses?.attack;
-            
-            if (interruptDialogue?.attempt) {
-                text += `${interruptDialogue.attempt}\n\n`;
-            } else {
-                text += `You strike at the ${bm.currentMonster.name}, attempting to disrupt the spell!\n\n`;
-            }
-            
-            // Roll for interrupt success (50% chance)
-            const interruptSuccess = Math.random() > 0.5;
-            
-            if (interruptSuccess) {
-                // SUCCESSFUL INTERRUPT
-                if (interruptDialogue?.success) {
-                    text += `${interruptDialogue.success}\n`;
-                } else {
-                    text += `Your attack disrupts the spell!\n`;
-                }
-                
-                // Apply reduced magic effect
-                text += this.applyMagicEffectWithInterrupt(monsterMagic.magicType);
-                
-            } else {
-                // FAILED INTERRUPT
-                if (interruptDialogue?.failure) {
-                    text += `${interruptDialogue.failure}\n`;
-                } else {
-                    text += `The spell completes despite your efforts!\n`;
-                }
-                
-                // Apply full magic effect
-                text += this.applyMagicEffect(monsterMagic.magicType);
-            }
-            
-        } else if (playerResponse.type === 'defend') {
-            // Player BRACES for the magic effect
-            const defendDialogue = magicActionData?.playerResponses?.defend;
-            
-            if (defendDialogue?.attempt) {
-                text += `${defendDialogue.attempt}\n\n`;
-            } else {
-                text += `You brace yourself against the magical assault!\n\n`;
-            }
-            
-            if (defendDialogue?.result) {
-                text += `${defendDialogue.result}\n`;
-            } else {
-                text += `The spell takes effect.\n`;
-            }
-            
-            // Apply full magic effect (no reduction for defending)
-            text += this.applyMagicEffect(monsterMagic.magicType);
-            
-        } else {
-            // Other responses (dodge, counter) - treat as defend
-            text += `You ${playerResponse.type}, but cannot fully avoid the magical effect.\n`;
-            text += this.applyMagicEffect(monsterMagic.magicType);
-        }
-        
-        return text;
-    }
-    
-    /**
-     * Apply magic effect with reduced potency (when interrupted)
-     * @param {string} magicType - Type of magic
-     * @returns {string} - Description of effect
-     */
-    applyMagicEffectWithInterrupt(magicType) {
-        const bm = this.battleManager;
-        let text = '';
-        
-        switch(magicType) {
-            case 'selfHeal':
-                // Reduced healing (50% of normal)
-                const reducedHealAmount = Math.floor(bm.currentMonster.maxHealth * 0.1);
-                bm.currentMonster.health = Math.min(
-                    bm.currentMonster.maxHealth, 
-                    bm.currentMonster.health + reducedHealAmount
-                );
-                text += `The interrupted healing only restores ${reducedHealAmount} HP.\n`;
-                bm.updateMonsterStats();
-                break;
-                
-            case 'selfBuff':
-            case 'attackBuff':
-                // Reduced buff (50% effectiveness)
-                const reducedBuff = Math.floor(3 * 0.5);
-                bm.currentMonster.baseAttack += reducedBuff;
-                text += `The disrupted spell only increases attack power by ${reducedBuff}.\n`;
-                break;
-                
-            case 'playerDebuff':
-                // Reduced debuff damage (50% of normal)
-                const reducedDebuffDamage = Math.floor(5 * 0.5);
-                bm.gameLogic.takeDamage(reducedDebuffDamage);
-                text += `The weakened curse only drains ${reducedDebuffDamage} health.\n`;
-                break;
-                
-            default:
-                text += `The spell effect is diminished!\n`;
-        }
-        
-        return text;
-    }
-    
-    /**
-     * SCENARIO 4: Player attacked first, monster responded
-     */
-    async resolvePlayerAttackScenario(playerAttack, monsterResponse, weaponType) {
-        const bm = this.battleManager;
-        let text = '';
-        
-        // Play attack sound
-        bm.battleSounds.attack.play().catch(e => console.warn('Attack sound failed:', e));
-        
-        const attackSuccess = bm.calculations.calculateAttackSuccess(playerAttack.actionName);
-        
-        if (monsterResponse.type === 'attack') {
-            // Both attack each other
-            if (attackSuccess) {
-                const damage = bm.calculations.calculateDamage(playerAttack.actionName);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                text += `Your ${playerAttack.actionName} hits for ${damage} damage!\n`;
-                bm.updateMonsterStats();
-            } else {
-                text += `Your ${playerAttack.actionName} misses!\n`;
-            }
-            
-            const monsterDamage = bm.calculations.getMonsterAttackValue();
-            bm.gameLogic.takeDamage(monsterDamage);
-            text += `The monster attacks back for ${monsterDamage} damage!\n`;
-            
-        } else if (monsterResponse.type === 'defend') {
-            // Monster defends against player attack - use monster defense dialogue
-            const monsterKey = bm.currentMonster.name.replace(/\s+/g, '').toLowerCase();
-            
-            // Get monster defense dialogue using new system
-            const defenseDialogue = getDefendDialogue(monsterKey, weaponType, monsterResponse.defendType);
-            
-            // Show defense dialogue if available
-            if (defenseDialogue) {
-                text += `${defenseDialogue}\n`;
-            }
-            
-            const isCorrectAttack = bm.calculations.isCorrectAttackForDefense(
-                playerAttack.actionName,
-                monsterResponse.defendType
-            );
-            
-            if (isCorrectAttack) {
-                const damage = bm.calculations.calculateDamage(playerAttack.actionName);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                text += `Your ${playerAttack.actionName} breaks the defense for ${damage} damage!\n`;
-                bm.updateMonsterStats();
-            } else if (attackSuccess) {
-                const damage = Math.floor(bm.calculations.calculateDamage(playerAttack.actionName) * 0.7);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                text += `Your attack is partially blocked, dealing ${damage} damage!\n`;
-                bm.updateMonsterStats();
-            } else {
-                text += `The monster's defense blocks your attack completely!\n`;
-            }
-            
-        } else if (monsterResponse.type === 'dodge') {
-            // Monster tries to dodge
-            const monsterDodgeSuccess = bm.calculations.calculateMonsterDodgeSuccess();
-            if (monsterDodgeSuccess) {
-                text += `The monster dodges your ${playerAttack.actionName}!\n`;
-            } else if (attackSuccess) {
-                const damage = bm.calculations.calculateDamage(playerAttack.actionName);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                text += `The monster fails to dodge! Your ${playerAttack.actionName} hits for ${damage} damage!\n`;
-                bm.updateMonsterStats();
-            } else {
-                text += `Your ${playerAttack.actionName} misses!\n`;
-            }
-            
-        } else if (monsterResponse.type === 'magic') {
-            // Monster uses magic while player attacks
-            if (attackSuccess) {
-                const damage = bm.calculations.calculateDamage(playerAttack.actionName);
-                bm.currentMonster.health = Math.max(0, bm.currentMonster.health - damage);
-                text += `Your ${playerAttack.actionName} hits for ${damage} damage!\n`;
-                bm.updateMonsterStats();
-            } else {
-                text += `Your ${playerAttack.actionName} misses!\n`;
-            }
-            
-            // Apply magic effect
-            text += this.applyMagicEffect(monsterResponse.magicType);
-        }
-        
-        return text;
-    }
-    
-    /**
-     * SCENARIO 5: Player defended first, monster responded
-     */
-    async resolvePlayerDefendScenario(playerDefend, monsterResponse, weaponType) {
-        const bm = this.battleManager;
-        let text = '';
-        
-        // Play defend sound
-        bm.battleSounds.defend.play().catch(e => console.warn('Defend sound failed:', e));
-        
-        if (monsterResponse.type === 'attack') {
-            // Monster attacks the defending player - use monster attack dialogue
-            const monsterKey = bm.currentMonster.name.replace(/\s+/g, '').toLowerCase();
-            
-            // Get monster attack dialogue using new system
-            const attackDialogue = getAttackDialogue(monsterKey, weaponType, monsterResponse.attackType);
-            
-            // Show attack dialogue if available
-            if (attackDialogue) {
-                text += `${attackDialogue}\n`;
-            }
-            
-            const isCorrectDefense = bm.calculations.isCorrectDefenseForAttack(
-                playerDefend.actionName,
-                monsterResponse.attackType
-            );
-            
-            if (isCorrectDefense) {
-                // Perfect defense
-                text += `Your ${playerDefend.actionName} perfectly blocks the ${monsterResponse.attackType}!\n`;
-            } else {
-                // Wrong defense - roll for success
-                const defenseSuccess = bm.calculations.calculateDefenseSuccess(playerDefend.actionName);
-                if (defenseSuccess) {
-                    text += `You successfully defend against the attack!\n`;
-                } else {
-                    const damage = Math.floor(bm.calculations.getMonsterAttackValue() * 0.5);
-                    bm.gameLogic.takeDamage(damage);
-                    text += `Your defense partially fails! You take ${damage} damage.\n`;
-                }
-            }
-            
-        } else if (monsterResponse.type === 'defend' || monsterResponse.type === 'dodge') {
-            // Both defending - nothing happens
-            text += `Both you and the monster are on the defensive. Nothing happens.\n`;
-            
-        } else if (monsterResponse.type === 'magic') {
-            // Monster uses magic
-            text += `You raise your defense, but the monster casts a spell!\n`;
-            text += this.applyMagicEffect(monsterResponse.magicType);
-        }
-        
-        return text;
-    }
-    
-    /**
-     * Apply magic effect and return descriptive text
-     * @param {string} magicType - Type of magic
-     * @returns {string} - Description of effect
-     */
-    applyMagicEffect(magicType) {
-        const bm = this.battleManager;
-        let text = '';
-        
-        switch(magicType) {
-            case 'selfHeal':
-                const healAmount = Math.floor(bm.currentMonster.maxHealth * 0.2);
-                bm.currentMonster.health = Math.min(
-                    bm.currentMonster.maxHealth, 
-                    bm.currentMonster.health + healAmount
-                );
-                text += `The monster heals for ${healAmount} HP!\n`;
-                bm.updateMonsterStats();
-                break;
-                
-            case 'attackBuff':
-                bm.currentMonster.baseAttack += 3;
-                text += `The monster's attack power increases!\n`;
-                break;
-                
-            case 'playerDebuff':
-                const debuffDamage = 5;
-                bm.gameLogic.takeDamage(debuffDamage);
-                text += `You feel weakened and lose ${debuffDamage} health!\n`;
-                break;
-                
-            default:
-                text += `The monster casts a spell!\n`;
-        }
-        
-        return text;
+    // ---------- what the player knows ----------
+    isKnown({ kind, move }) { return (this.player.knownMoves[this.data.id] || []).includes(`${kind}:${move}`); }
+    learn({ kind, move }) {
+        const known = (this.player.knownMoves[this.data.id] ||= []);
+        if (!known.includes(`${kind}:${move}`)) known.push(`${kind}:${move}`);
     }
 
-    /**
-     * Handle potion use and continue battle
-     */
-    async continueAfterPotion() {
-        const bm = this.battleManager;
-        
-        // Potion use doesn't change state - just return to current phase
-        return {
-            text: "You used a potion. What will you do?",
-            choices: bm.getBattleChoices()
-        };
+    get over() {
+        if (this.monster.health <= 0) return 'win';
+        if (this.player.stats.health <= 0) return 'lose';
+        return null;
+    }
+
+    // ---------- step 1 ----------
+    begin() {
+        this.round += 1;
+        this.potionUsed = false;
+        this.stanceSwitched = false;
+        this.intent = null;
+        const out = { lines: [], effects: [], over: null };
+
+        if (this.ally && this.round % 3 === 0) {
+            const damage = this.calc.roll(9, 15);
+            this.hurtMonster(out, damage);
+            out.lines.push(`${this.ally} drops out of the dark, cuts once, and is gone again. [[${damage} damage]]`);
+            if (this.over) { out.over = this.over; return out; }
+        }
+
+        if (this.lead === 'monster') {
+            this.intent = this.chooseMove();
+            out.lines.push(monsterLine(this.data, this.player.weapon.weaponType, this.intent.kind, this.intent.move));
+        } else {
+            const low = this.player.stats.health < this.player.stats.maxHealth * 0.3 ? 'playerLowHealth'
+                : this.monster.health < this.monster.maxHealth * 0.3 ? 'lowHealth' : null;
+            out.lines.push((low && this.calc.chance(0.6) && flavorLine(this.data, low)) || tauntLine(this.data));
+        }
+        return out;
+    }
+
+    // ---------- step 2 ----------
+    act(actionName) {
+        const out = { lines: [], effects: [], over: null };
+        const leading = this.lead === 'player';
+
+        if (actionName === 'Rift Strike') {
+            this.riftStrike(out);
+        } else {
+            const action = ACTIONS[actionName];
+            const move = leading ? this.reactTo(action) : this.intent;
+            if (leading && move) this.describeReaction(out, move);
+
+            if (!move) this.strike(out, actionName);                                  // caught in the open
+            else if (move.kind === 'attack') this.versusAttack(out, actionName, move);
+            else if (move.kind === 'defend') this.versusGuard(out, actionName, move);
+            else this.versusMagic(out, actionName, move);
+
+            if (move) this.learn(move);
+        }
+
+        if (this.weakened > 0) this.weakened -= 1;
+        if (!this.over) this.checkPhase(out);
+        this.lead = leading ? 'monster' : 'player';
+        out.over = this.over;
+        return out;
+    }
+
+    // ---------- extras that do not use the turn ----------
+    canSwitchStance() { return !this.stanceSwitched && (this.lead === 'player' || this.focus > 0); }
+
+    switchStance(stance) {
+        if (!STANCES[stance] || stance === this.stance || !this.canSwitchStance()) return false;
+        if (this.lead === 'monster') this.focus -= 1;
+        this.stance = stance;
+        this.stanceSwitched = true;
+        return true;
+    }
+
+    useItem(id) {
+        const out = { lines: [], effects: [], over: null };
+        const item = getItem(id);
+        if (this.potionUsed || !item || this.player.count(id) < 1) return null;
+        if (item.effect.type === 'heal') {
+            const healed = this.player.drink(id);
+            if (!healed) return null;
+            out.lines.push(`You drink the ${item.name}. [[+${healed} health]]`);
+            out.effects.push({ target: 'player', heal: healed });
+        } else {
+            this.player.removeConsumable(id);
+            this.force += item.effect.value;
+            out.lines.push(`The elixir burns all the way down. [[+${item.effect.value} damage]] for the rest of this fight.`);
+            out.effects.push({ sound: 'magic' });
+        }
+        this.potionUsed = true;
+        return out;
+    }
+
+    // ---------- monster decisions ----------
+    chooseMove() {
+        const m = this.monster;
+        const hurt = m.health / m.maxHealth;
+        if (hurt < 0.4 && m.heals < 1 && this.calc.chance(0.45)) return { kind: 'magic', move: 'selfBuff', type: 'magic' };
+
+        const roll = this.calc.rng();
+        if (roll < m.magic) {
+            const spells = [];
+            if (m.buffs < 2) spells.push('attackBuff');
+            if (!this.weakened) spells.push('playerDebuff');
+            if (spells.length) return { kind: 'magic', move: this.choose(spells), type: 'magic' };
+        }
+        // Early guards are common, but a monster that smells blood stops being careful.
+        const guard = this.player.stats.health < this.player.stats.maxHealth * 0.35 ? m.guard * 0.5 : m.guard;
+        return roll > 1 - guard ? this.chooseFrom('defend') : this.chooseFrom('attack');
+    }
+
+    chooseFrom(kind) {
+        const types = kind === 'attack' ? this.data.attackTypes : this.data.defendTypes;
+        const fresh = Object.keys(types).filter((move) => !this.recent.includes(move));
+        const move = this.choose(fresh.length ? fresh : Object.keys(types));
+        this.recent = [move, ...this.recent].slice(0, 2);
+        return { kind, move, type: types[move] };
+    }
+
+    choose(list) { return list[Math.floor(this.calc.rng() * list.length)]; }
+
+    /** The player has opened. How does the monster react? null = it is caught in the open. */
+    reactTo(action) {
+        if (action.kind === 'defend') return this.calc.chance(0.8) ? this.chooseFrom('attack') : this.chooseMove();
+        if (this.monster.exposed) return null;
+        const roll = this.calc.rng();
+        if (roll < this.monster.guard) return this.chooseFrom('defend');
+        if (roll < this.monster.guard + 0.34) return this.chooseFrom('attack');
+        return null;
+    }
+
+    describeReaction(out, move) {
+        out.lines.push(monsterLine(this.data, this.player.weapon.weaponType, move.kind, move.move));
+    }
+
+    // ---------- resolving ----------
+    /** A swing at an unguarded (or attacking) monster. Returns true on a hit. */
+    strike(out, actionName, multiplier = 1, opener = '') {
+        const exposed = this.monster.exposed;
+        if (!exposed && !this.calc.chance(this.calc.hitChance(actionName, this.player, this.stance))) {
+            out.lines.push(`${opener}Your ${actionName} finds only air. [[Miss]]`);
+            out.effects.push({ sound: 'miss', target: 'monster', miss: true });
+            return false;
+        }
+        const damage = this.calc.playerDamage(this.player, this.stance, ACTIONS[actionName].damage * multiplier, this.modifiers());
+        this.monster.exposed = false;
+        this.hurtMonster(out, damage);
+        const gained = actionName === 'Light Slash' && this.gainFocus(out);
+        out.lines.push(`${opener}Your ${actionName} lands${exposed ? ' while it is wide open' : ''}. [[${damage} damage]]${gained ? ' [[+1 Focus]]' : ''}`);
+        return true;
+    }
+
+    versusAttack(out, actionName, { move, type }) {
+        const action = ACTIONS[actionName];
+        const { player, calc, stance } = this;
+        const weapon = player.weapon.weaponType;
+
+        if (action.kind === 'attack') {
+            this.strike(out, actionName, 1, 'You ignore the danger and swing. ');
+            if (this.over) return;
+            this.hurtPlayer(out, calc.monsterDamage(this.monster, player, stance, 1.1), 'It hits you at the same moment.');
+            return;
+        }
+
+        if (actionName === 'Counter') {
+            if (calc.chance(calc.counterChance(player))) {
+                const damage = calc.playerDamage(player, stance, 1.3, this.modifiers());
+                this.monster.exposed = false;
+                this.hurtMonster(out, damage);
+                this.gainFocus(out);
+                out.lines.push(`${playerLine(this.data, weapon, 'playerCounters', move)} [[${damage} damage, +1 Focus]]`);
+            } else {
+                this.hurtPlayer(out, calc.monsterDamage(this.monster, player, stance, 1.1), 'You step into it a heartbeat too early.');
+            }
+            return;
+        }
+
+        if (action.beats === type) {
+            player.tally.perfect += 1;
+            const gained = this.gainFocus(out);
+            out.lines.push(`${playerLine(this.data, weapon, DEFENSE_TABLE[actionName], move)} [[Perfect ${actionName}, no damage${gained ? ', +1 Focus' : ''}]]`);
+            out.effects.push({ sound: 'perfect', target: 'player', perfect: true });
+            if (actionName === 'Parry') {
+                this.monster.exposed = true;
+                out.lines.push(`That throws the ${this.data.name} off balance. Your next hit will do [[50% more]].`);
+            }
+            return;
+        }
+
+        if (actionName === 'Dodge') {
+            if (calc.chance(calc.dodgeChance(player, stance))) {
+                out.lines.push('You scramble clear with nothing to spare. [[No damage]]');
+                out.effects.push({ sound: 'miss', target: 'player', miss: true });
+            } else {
+                this.hurtPlayer(out, calc.monsterDamage(this.monster, player, stance), 'You move, but it moves with you.');
+            }
+        } else {
+            const text = actionName === 'Block'
+                ? 'You get your guard up, but this was not a blow to be met head on.'
+                : 'You reach for the parry, but there is no single point to turn aside.';
+            this.hurtPlayer(out, calc.monsterDamage(this.monster, player, stance, 0.55), text);
+        }
+    }
+
+    versusGuard(out, actionName, { move, type }) {
+        const action = ACTIONS[actionName];
+        if (action.kind === 'defend') {
+            const gained = this.gainFocus(out);
+            out.lines.push(`Neither of you commits. You use the moment to breathe and watch.${gained ? ' [[+1 Focus]]' : ''}`);
+            out.effects.push({ sound: 'block' });
+            return;
+        }
+        if (action.beats === type) {
+            this.player.tally.perfect += 1;
+            const damage = this.calc.playerDamage(this.player, this.stance, action.damage * 1.25, this.modifiers());
+            this.monster.exposed = false;
+            const gained = this.gainFocus(out);
+            this.hurtMonster(out, damage, true);
+            out.lines.push(`${playerLine(this.data, this.player.weapon.weaponType, 'playerAttacks', move)} [[Guard broken, ${damage} damage${gained ? ', +1 Focus' : ''}]]`);
+            return;
+        }
+        const damage = this.calc.playerDamage(this.player, this.stance, action.damage * 0.45, this.modifiers());
+        this.monster.exposed = false;
+        this.hurtMonster(out, damage, false, 'block');
+        out.lines.push(`Your ${actionName} is the wrong tool for that guard. Most of it is wasted. [[${damage} damage]]`);
+    }
+
+    versusMagic(out, actionName, { move }) {
+        const action = ACTIONS[actionName];
+        let strength = 1;
+        if (action.kind === 'attack') {
+            const hit = this.strike(out, actionName, 0.8, 'You go for it before the spell can finish. ');
+            if (this.over) return;
+            if (hit && this.calc.chance(actionName === 'Quick Slice' ? 0.85 : 0.6)) {
+                out.lines.push('The spell comes apart in its hands. [[Interrupted]]');
+                return;
+            }
+        } else {
+            strength = 0.5;
+            out.lines.push('You brace, and the worst of it washes around you.');
+        }
+        this.castSpell(out, move, strength);
+    }
+
+    castSpell(out, spell, strength) {
+        const m = this.monster;
+        out.effects.push({ sound: 'magic' });
+        if (spell === 'selfBuff') {
+            m.heals += 1;
+            const amount = Math.min(m.maxHealth - m.health, Math.round(m.maxHealth * 0.16 * strength));
+            m.health += amount;
+            out.effects.push({ target: 'monster', heal: amount });
+            out.lines.push(`Its wounds close. [[${this.data.name} +${amount} health]]`);
+        } else if (spell === 'attackBuff') {
+            m.buffs += 1;
+            const amount = strength < 1 ? 1 : 2;
+            m.power += amount;
+            out.lines.push(`Its blows will land harder from now on. [[+${amount} power]]`);
+        } else {
+            this.weakened = strength < 1 ? 2 : 3;
+            this.hurtPlayer(out, Math.round(4 * strength) + 1, 'The strength drains out of you. [[Weakened]]');
+        }
+    }
+
+    riftStrike(out) {
+        const { player, calc } = this;
+        const strike = RIFT_STRIKES[this.brand];
+        this.focus = 0;
+        const damage = calc.playerDamage(player, this.stance, strike.damage, this.modifiers());
+        this.monster.exposed = false;
+        out.effects.push({ sound: 'rift' });
+        this.hurtMonster(out, damage, true, null);
+        out.lines.push(this.brand === 'light'
+            ? `The Soulbrand opens like a window at noon. Light goes through the ${this.data.name} and out the other side. [[${damage} damage]]`
+            : `The Soulbrand drinks every shadow in reach and hands them back as one black edge. [[${damage} damage]]`);
+        if (strike.healShare) {
+            const healed = player.heal(player.stats.maxHealth * strike.healShare);
+            if (healed) {
+                out.effects.push({ target: 'player', heal: healed });
+                out.lines.push(`Warmth floods back into your hands. [[+${healed} health]]`);
+            }
+        } else {
+            const cost = Math.round(player.stats.maxHealth * strike.costShare);
+            player.loseHealth(cost, 1);
+            out.lines.push(`It takes its share from you as well. [[-${cost} health]]`);
+        }
+        if (this.intent && !this.over) out.lines.push('Whatever was coming at you a moment ago has been forgotten.');
+    }
+
+    /** Bosses change at half health. */
+    checkPhase(out) {
+        const m = this.monster;
+        if (!m.boss || m.phase === 2 || m.health > m.maxHealth / 2) return;
+        m.phase = 2;
+        m.power += 2;
+        m.guard *= 0.7;
+        out.effects.push({ sound: 'rift', target: 'monster', phase: true });
+        out.lines.push('The cracks in its chest blaze white. Whole plates of crystal slide off and shatter on the floor, and what steps out of them is thinner, faster, and no longer defending anything. [[The Warden is unbound: +2 power, fewer guards]]');
+        if (this.ally) {
+            m.heals = 9; m.exposed = true;
+            out.lines.push(`"There! The bond!" ${this.ally} drives a blade into the glowing seam and twists. [[It can no longer heal, and it is wide open]]`);
+        }
+    }
+
+    // ---------- helpers ----------
+    modifiers() { return { force: this.force, weakened: this.weakened > 0, exposed: this.monster.exposed }; }
+
+    gainFocus() {
+        if (this.focus >= MAX_FOCUS) return false;
+        this.focus += 1;
+        return true;
+    }
+
+    hurtMonster(out, amount, big = false, sound = 'hit') {
+        this.monster.health = Math.max(0, this.monster.health - amount);
+        out.effects.push({ target: 'monster', damage: amount, big, sound });
+    }
+
+    hurtPlayer(out, amount, text) {
+        this.player.loseHealth(amount);
+        out.effects.push({ target: 'player', damage: amount, sound: 'hurt' });
+        out.lines.push(`${text} [[You take ${amount} damage]]`);
     }
 }
-
-export default BattleActions;

@@ -1,251 +1,153 @@
+/**
+ * TextDesignManager.js - types text into the story box and owns the choice buttons.
+ * Nothing else writes to either of them, so they can't fight over the screen.
+ *
+ * Text markup: [[words]] are highlighted. A blank line starts a new paragraph.
+ */
+import gameAudio from '../systems/GameAudio.js';
+
+const CHARS_PER_SECOND = 45;
+
 class TextManager {
-    constructor() {
-        this.textElement = document.getElementById('text');
-        this.typeSpeed = 50;
-        this.isTyping = false;
-        this.skipInstruction = document.createElement('div');
-        this.setupSkipInstruction();
-        this.setupEventListeners();
-        this.hasNextText = false;
+    init() {
+        this.box = document.getElementById('text');
+        this.scroller = this.box.parentElement;
+        this.buttons = document.querySelector('.dialogueBtns');
+        this.hint = document.createElement('div');
+        this.hint.className = 'skip-instruction';
+        document.querySelector('.storyNar').appendChild(this.hint);
 
-        this.buttons = {
-            button1: document.getElementById('button1'),
-            button2: document.getElementById('button2'),
-            button3: document.getElementById('button3')
-        };
-        
-        // Add equipped box reference for visibility control
-        this.equippedBox = document.querySelector('.equipped');
-        console.log('TextManager initialized, equipped box found:', !!this.equippedBox);
-        
-        // Check if text element exists
-        if (!this.textElement) {
-            console.error("Text element not found! Make sure there's an element with id 'text' in your HTML.");
+        this.finishNow = null;
+        this.pickFirst = null;
+
+        this.scroller.addEventListener('click', () => this.advance());
+        document.addEventListener('keydown', (e) => this.onKey(e));
+    }
+
+    modalOpen() {
+        return Boolean(document.querySelector('.map-modal.open, .equipment-modal.active, .battle-prep-modal.open, .shop-modal-overlay.open, .popup.open-popup'));
+    }
+
+    onKey(e) {
+        if (this.modalOpen() || e.target.matches('input, a, .navBar *')) return;
+        if (e.code === 'Space' || e.code === 'Enter') {
+            if (this.finishNow || !e.target.matches('.dialogueBtns button')) {
+                e.preventDefault();
+                this.advance();
+            }
+        } else if (/^[1-6]$/.test(e.key) && !this.finishNow) {
+            this.buttons.children[e.key - 1]?.click();
         }
     }
 
-    /**
-     * Parse text with highlighted sections
-     * @param {string} text - Text to parse
-     * @returns {HTMLElement} - Container with parsed text
-     */
-    parseHighlightedText(text) {
-        // Safety check for text
-        if (!text) {
-            console.warn("Attempting to parse undefined or empty text");
-            return document.createElement('span');
-        }
-        
-        const parts = text.split(/(\[\[.*?\]\])/g);
-        const container = document.createElement('span');
-        
-        parts.forEach(part => {
-            if (part.startsWith('[[') && part.endsWith(']]')) {
-                const highlight = document.createElement('span');
-                highlight.className = 'highlighted-text';
-                highlight.textContent = part.slice(2, -2);
-                container.appendChild(highlight);
+    /** Space, Enter or a click on the text: finish typing, or press "Continue...". */
+    advance() {
+        if (this.finishNow) this.finishNow();
+        else if (this.pickFirst) this.pickFirst();
+    }
+
+    /** Type a passage. Resolves when it is fully on screen. */
+    type(text) {
+        this.finishNow?.();
+        this.clearChoices();
+        this.box.replaceChildren();
+        this.scroller.scrollTop = 0;
+
+        // Build everything at once but hidden, then reveal letter by letter. The box
+        // keeps its final shape, so lines never jump while typing.
+        const letters = [];
+        for (const part of text.split(/(\[\[[\s\S]*?\]\])/)) {
+            const marked = part.startsWith('[[');
+            const holder = document.createElement('span');
+            if (marked) holder.className = 'highlighted-text pending';
+            const plain = marked ? part.slice(2, -2) : part;
+            if (marked) {
+                holder.textContent = plain;
+                letters.push({ show: () => holder.classList.remove('pending'), cost: 4 });
             } else {
-                container.appendChild(document.createTextNode(part));
-            }
-        });
-        
-        return container;
-    }
-    
-    /**
-     * Prepare text for typing animation
-     * @param {string} text - Text to prepare
-     * @returns {Array} - Array of nodes to type
-     */
-    prepareTextForTyping(text) {
-        // Safety check for text
-        if (text === undefined || text === null) {
-            console.warn("Attempted to prepare undefined or null text for typing");
-            return [document.createTextNode("")];
-        }
-        
-        const container = this.parseHighlightedText(text);
-        return Array.from(container.childNodes);
-    }
-
-    /**
-     * Hide all buttons
-     */
-    hideAllButtons() {
-        console.log('hideAllButtons called');
-        Object.values(this.buttons).forEach(button => {
-            if (button) {
-                button.style.display = 'none';
-                button.textContent = ''; // Clear button text
-            }
-        });
-        
-        // Don't hide equipped box - it should always be visible
-        // The equipped box is independent of dialogue buttons
-    }
-
-    /**
-     * Show buttons based on choices
-     * @param {Array} choices - Choice objects to display as buttons
-     */
-    showButtons(choices) {
-        console.log('showButtons called with:', choices);
-        if (!choices) return;
-        
-        choices.forEach((choice, index) => {
-            const button = Object.values(this.buttons)[index];
-            if (button && choice.text) {
-                button.textContent = choice.text;
-                button.style.display = 'block';
-            }
-        });
-        
-        // Equipped box should always be visible, not tied to button visibility
-    }
-    
-    /**
-     * Set up skip instruction element
-     */
-    setupSkipInstruction() {
-        this.skipInstruction.className = 'skip-instruction';
-        this.skipInstruction.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            color: #666;
-            font-size: 14px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        `;
-        document.body.appendChild(this.skipInstruction);
-    }
-
-    /**
-     * Set up event listeners
-     */
-    setupEventListeners() {
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-                e.preventDefault(); // Prevent page scroll
-                
-                if (this.isTyping) {
-                    this.skipTyping();
-                } else {
-                    // Trigger the continue button click if it exists
-                    if (window.dialogueManager?.currentContinueHandler) {
-                        window.dialogueManager.currentContinueHandler();
-                    } else if (this.hasNextText) {
-                        document.dispatchEvent(new CustomEvent('nextText'));
-                    }
+                for (const word of plain.split(/(\s+)/)) {
+                    const el = document.createElement('span');
+                    el.className = 'pending';
+                    el.textContent = word;
+                    holder.appendChild(el);
+                    letters.push({ show: () => el.classList.remove('pending'), cost: word.length });
                 }
             }
-        });
-    }
-
-    /**
-     * Type text with animation
-     * @param {string} text - Text to type
-     * @param {boolean} hasNext - Whether there is next text available
-     * @returns {Promise} - Resolves when typing is complete
-     */
-    typeText(text, hasNext = false) {
-        // Add a safety check for undefined or null text
-        if (text === undefined || text === null) {
-            console.error("Attempted to type undefined or null text");
-            text = ""; // Default to empty string to prevent errors
+            this.box.appendChild(holder);
         }
-        
+
+        this.setHint('SPACE or click to skip');
         return new Promise((resolve) => {
-            this.isTyping = true;
-            this.hasNextText = hasNext;
-            this.textElement.textContent = '';
-            this.showSkipInstruction('Press SPACE to skip');
-            
-            this.hideAllButtons();
-    
-
-            const nodes = this.prepareTextForTyping(text);
-            let currentNode = 0;
-            let currentChar = 0;
-            
-            const type = () => {
-                if (!this.isTyping) {
-                    if (this.textElement) {
-                        this.textElement.innerHTML = this.parseHighlightedText(text).innerHTML;
-                    }
-                    this.finishTyping(resolve);
-                    return;
-                }
-
-                if (currentNode < nodes.length) {
-                    const node = nodes[currentNode];
-                    if (node.nodeType === Node.TEXT_NODE) {
-                        if (currentChar < node.textContent.length) {
-                            if (this.textElement) {
-                                this.textElement.appendChild(document.createTextNode(node.textContent[currentChar]));
-                            }
-                            currentChar++;
-                        } else {
-                            currentNode++;
-                            currentChar = 0;
-                        }
-                    } else {
-                        if (this.textElement && node) {
-                            this.textElement.appendChild(node.cloneNode(true));
-                        }
-                        currentNode++;
-                        currentChar = 0;
-                    }
-                    setTimeout(type, this.typeSpeed);
-                } else {
-                    this.finishTyping(resolve);
-                }
+            let index = 0, budget = 0, last = performance.now(), frame;
+            const done = () => {
+                cancelAnimationFrame(frame);
+                this.finishNow = null;
+                letters.slice(index).forEach((l) => l.show());
+                this.setHint('');
+                resolve();
             };
-
-            type();
+            this.finishNow = done;
+            const step = (now) => {
+                budget += ((now - last) / 1000) * CHARS_PER_SECOND;
+                last = now;
+                while (index < letters.length && budget >= letters[index].cost) {
+                    budget -= letters[index].cost;
+                    letters[index++].show();
+                }
+                if (index >= letters.length) done();
+                else frame = requestAnimationFrame(step);
+            };
+            frame = requestAnimationFrame(step);
         });
     }
 
     /**
-     * Skip typing animation
+     * Show buttons and wait for one. Resolves with the picked choice.
+     * choice: { text, hint?, disabled?, title?, tone? }
+     * layout: 'story' (one column, more when there are many choices) | 'battle' (three columns)
      */
-    skipTyping() {
-        this.isTyping = false;
+    choose(choices, layout = 'story') {
+        this.clearChoices();
+        this.buttons.dataset.layout = layout === 'battle' || choices.length > 4 ? 'battle' : choices.length > 3 ? 'two' : 'one';
+        return new Promise((resolve) => {
+            const pick = (choice) => {
+                gameAudio.play('click');
+                this.clearChoices();
+                resolve(choice);
+            };
+            for (const choice of choices) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.disabled = Boolean(choice.disabled);
+                if (choice.tone) button.classList.add(`tone-${choice.tone}`);
+                if (choice.title) button.title = choice.title;
+                const label = document.createElement('span');
+                label.textContent = choice.text;
+                button.appendChild(label);
+                if (choice.hint) {
+                    const hint = document.createElement('small');
+                    hint.textContent = choice.hint;
+                    button.appendChild(hint);
+                }
+                button.addEventListener('click', () => pick(choice));
+                this.buttons.appendChild(button);
+            }
+            if (choices.length === 1 && !choices[0].disabled) {
+                this.pickFirst = () => pick(choices[0]);
+                this.setHint('SPACE to continue');
+            }
+        });
     }
 
-    /**
-     * Finish typing animation
-     * @param {Function} resolve - Promise resolve function
-     */
-    finishTyping(resolve) {
-        this.isTyping = false;
-        // Note: showButtons() should be called separately with choices when needed
-        if (this.hasNextText) {
-            this.showSkipInstruction('Press SPACE for next');
-        } else {
-            this.hideSkipInstruction();
-        }
-        resolve();
+    continue(label = 'Continue...') { return this.choose([{ text: label }]); }
+
+    clearChoices() {
+        this.pickFirst = null;
+        this.setHint('');
+        this.buttons.replaceChildren();
     }
 
-    /**
-     * Show skip instruction
-     * @param {string} text - Instruction text
-     */
-    showSkipInstruction(text) {
-        this.skipInstruction.textContent = text;
-        this.skipInstruction.style.opacity = '1';
-    }
-
-    /**
-     * Hide skip instruction
-     */
-    hideSkipInstruction() {
-        this.skipInstruction.style.opacity = '0';
-    }
+    setHint(text) { this.hint.textContent = text; }
 }
 
-const textManager = new TextManager();
-window.textManager = textManager;
-export default textManager;
+export default new TextManager();

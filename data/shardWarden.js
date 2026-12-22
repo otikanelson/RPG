@@ -1,21 +1,20 @@
 // Shard Warden Battle Data
-// This file contains all battle dialogue, actions, and responses specific to the Shard Warden
+// Stats, move types and all battle text for this monster.
+
+import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 
 export const SHARD_WARDEN_DATA = {
     id: "shardwarden",
     name: "Shard Warden",
+    image: VISUAL_ASSETS.MONSTERS.SHARD_WARDEN,
+    stats: { level: 5, health: 230, power: 40, guard: 0.28, magic: 0.14, gold: 80, xp: 120, boss: true },
+
+    // What each move really is. This decides which answer beats it (see BattleCalculations.js).
+    attackTypes: { crush: 'heavy', pierce: 'precise', shatter: 'sweeping', resonance: 'heavy' },
+    defendTypes: { crystallize: 'hardened', deflect: 'angled', shatter: 'angled', absorb: 'shifting' },
     
     // Introduction text when battle begins
     introText: "A towering construct of crystalline shards and ancient metal emerges from the shadows, its form crackling with arcane energy. Glowing runes pulse along its surface as it raises weapons forged from the same mystical crystals that comprise its body.",
-    
-    // Available attack types for this monster's AI
-    availableAttacks: ["crush", "pierce", "shatter", "resonance"],
-    
-    // Available defense types for this monster's AI
-    availableDefends: ["crystallize", "deflect", "shatter", "absorb"],
-    
-    // Available magic types for this monster's AI
-    availableMagics: ["selfBuff", "attackBuff", "playerDebuff"],
     
     // Monster attack dialogues (when monster attacks player)
     attacks: {

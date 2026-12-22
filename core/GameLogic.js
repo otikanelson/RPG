@@ -1,297 +1,169 @@
 /**
- * src/core/GameLogic.js
- * Refactored State Core. Manages calculations using flat tokens.
- * Mapped directly to your updated ITEM_REGISTRY structure.
+ * GameLogic.js - the player's live state and the rules for changing it.
+ *
+ * It never touches the page. Anything on screen subscribes with onChange() and
+ * redraws itself, which is why the numbers can no longer drift apart.
  */
-import { ITEM_REGISTRY, getItemFromRegistry } from '../data/ItemRegistry.js';
+import { getItem } from '../data/ItemRegistry.js';
 
-class GameLogic {
+export const XP_PER_LEVEL = 100;
+
+const freshState = () => ({
+    stats: { health: 100, maxHealth: 100, gold: 50, xp: 0, level: 1 },
+    inventory: {
+        weapons: ['rusty_knife'],
+        armor: ['leather_cloak'],
+        consumables: { minor_health: 2 },
+        quest: [],
+        equippedWeapon: 'rusty_knife',
+        equippedArmor: { head: null, chest: 'leather_cloak', accessory: null }
+    },
+    flags: {},                                   // story choices, e.g. { brand: 'light' }
+    map: { current: null, discovered: [], visited: [], objective: '' },
+    knownMoves: {},                              // monster moves you have already seen
+    tally: { light: 0, shadow: 0, fights: 0, perfect: 0, defeats: 0 },
+    playSeconds: 0
+});
+
+export class GameLogic {
     constructor() {
-        // UI Elements Mapping
-        this.healthBar = document.getElementById('healthBarFill');
-        this.sidebarHealthBar = document.getElementById('sidebarHealthBarFill');
-        this.healthText = document.getElementById('healthValue');
-        this.sidebarHealthText = document.getElementById('sidebarHealthValue');
-        this.goldText = document.getElementById('goldValue');
-        this.sidebarGoldText = document.getElementById('sidebarGoldValue');
-        this.potionsText = document.getElementById('potionsText');
-        this.weaponsText = document.getElementById('weaponsText');
-        this.equippedBox = document.querySelector('.equippedBox');
-        this.equippedText = document.getElementById('equippedText');
-
-        if (!this.healthBar || !this.healthText || !this.goldText) {
-            console.error('Required UI elements not found!');
-            // Don't return - continue initialization even if some elements are missing
-        }
-
-        // Live Operational Statistics
-        this.stats = {
-            health: 100,
-            maxHealth: 100,
-            gold: 50,
-            xp: 0,
-            level: 1
-        };
-
-        // Dynamic inventory using your exact registry tokens.
-        // Starts cleanly with ONLY ONE weapon token!
-        this.inventory = {
-            potions: {
-                'minor_health': 2 // Structured dictionary tracking quantity
-            },
-            weapons: ['rusty_knife'], 
-            special_gear: ['leather_cloak'],
-            special_items: [],
-            equippedWeapon: 'rusty_knife',
-            equippedArmor: {
-                chest: 'leather_cloak',
-                head: null,
-                accessory: null
-            }
-        };
-
-        // Track visited locations for map system
-        this.visitedLocations = [];
-
-        this.initializeGameStorage();
-        this.updateUI();
+        this.listeners = new Set();
+        Object.assign(this, freshState());
     }
 
-    async initializeGameStorage() {
-        try {
-            const GameStorage = await import('./GameStorage.js');
-            this.gameStorage = new GameStorage.default();
-            window.gameLogic = this;
-            console.log('GameStorage sub-tier operational.');
-        } catch (error) {
-            console.error('Failed to link internal storage class:', error);
-        }
+    // ---------- lifecycle ----------
+    reset() { this.importState(freshState()); }
+
+    exportState() {
+        const { stats, inventory, flags, map, knownMoves, tally, playSeconds } = this;
+        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, playSeconds }));
     }
 
-    updateUI() {
-        const healthPercent = (this.stats.health / this.stats.maxHealth) * 100;
-        
-        // Update main health bar
-        if (this.healthBar) {
-            this.healthBar.style.width = `${healthPercent}%`;
-            
-            const hue = (healthPercent * 1.2);
-            this.healthBar.style.background = `linear-gradient(
-                to bottom,
-                hsl(${hue}, 90%, 55%) 0%,
-                hsl(${hue}, 90%, 45%) 50%,
-                hsl(${hue}, 90%, 35%) 100%
-            )`;
+    importState(state) {
+        const base = freshState();
+        for (const key of Object.keys(base)) {
+            const saved = state?.[key];
+            this[key] = saved && typeof saved === 'object'
+                ? { ...base[key], ...JSON.parse(JSON.stringify(saved)) }
+                : saved ?? base[key];
         }
-
-        // Update sidebar health bar
-        if (this.sidebarHealthBar) {
-            this.sidebarHealthBar.style.width = `${healthPercent}%`;
-        }
-
-        const xpBar = document.querySelector('.xpBar');
-        if (xpBar) {
-            xpBar.style.width = `${(this.stats.xp / 100) * 100}%`;
-        }
-        
-        // Update text displays
-        if (this.healthText) this.healthText.textContent = this.stats.health.toString();
-        if (this.sidebarHealthText) this.sidebarHealthText.textContent = this.stats.health.toString();
-        if (this.goldText) this.goldText.textContent = this.stats.gold.toString();
-        if (this.sidebarGoldText) this.sidebarGoldText.textContent = this.stats.gold.toString();
-        
-        // Update level displays
-        const levelValue = document.getElementById('levelValue');
-        if (levelValue) {
-            levelValue.textContent = this.stats.level.toString();
-        }
-        const sidebarLevelValue = document.getElementById('sidebarLevelValue');
-        if (sidebarLevelValue) {
-            sidebarLevelValue.textContent = this.stats.level.toString();
-        }
-        
-        if (this.potionsText) {
-            const minorCount = this.inventory.potions['minor_health'] || 0;
-            const majorCount = this.inventory.potions['major_health'] || 0;
-            this.potionsText.textContent = `Potions: Minor (${minorCount}) Major (${majorCount})`;
-        }
-        
-        if (this.weaponsText) {
-            // Uses your new getItemFromRegistry helper dynamically!
-            const weaponNames = this.inventory.weapons.map(id => {
-                const item = getItemFromRegistry(id);
-                return item ? item.name : id;
-            });
-            this.weaponsText.textContent = weaponNames.join(', ');
-        }
-
-        this.updateEquippedWeapon();
-
-        if (window.characterManager?.refreshSidebarStats) {
-            window.characterManager.refreshSidebarStats();
-        }
+        this.changed();
     }
 
-    updateEquippedWeapon() {
-        if (!this.inventory.equippedWeapon) return;
-        const weapon = getItemFromRegistry(this.inventory.equippedWeapon);
-        if (!weapon) return;
-        
-        if (this.equippedBox) {
-            // Fallback UI rendering since image paths aren't hardcoded in the new registry
-            this.equippedBox.innerHTML = weapon.image 
-                ? `<img src="${weapon.image}" alt="${weapon.name}" style="max-width: 100%; max-height: 100%; object-fit: contain;">`
-                : `<span style="font-size: 10px; color: white;">${weapon.name}</span>`;
-        }
-        window.equipmentModalInstance?.updateEquippedDisplay?.();
+    onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+    changed() { this.listeners.forEach((fn) => fn(this)); }
+
+    // ---------- story ----------
+    flag(name) { return this.flags[name]; }
+    setFlags(flags) { Object.assign(this.flags, flags); this.changed(); }
+
+    // ---------- equipment ----------
+    get weapon() { return getItem(this.inventory.equippedWeapon) || getItem('rusty_knife'); }
+
+    get armorPieces() {
+        return Object.values(this.inventory.equippedArmor).filter(Boolean).map(getItem).filter(Boolean);
     }
+    get defense() { return this.armorPieces.reduce((sum, a) => sum + (a.defense || 0), 0); }
+    get evasion() { return this.armorPieces.reduce((sum, a) => sum + (a.evasion || 0), 0); }
 
-    buyWeapon(weaponToken) {
-        const weapon = getItemFromRegistry(weaponToken);
-        // Added a fallback cost calculation since cost isn't in your new registry layout
-        const cost = weapon.cost || 30; 
-
-        if (!weapon || this.inventory.weapons.includes(weaponToken) || !this.canAfford(cost)) {
-            return false;
-        }
-
-        this.modifyGold(-cost);
-        this.addToInventory('weapons', weaponToken);
+    equip(id) {
+        const item = getItem(id);
+        if (!item || !this.has(id)) return false;
+        if (item.type === 'weapon') this.inventory.equippedWeapon = id;
+        else if (item.type === 'armor') this.inventory.equippedArmor[item.slot] = id;
+        else return false;
+        this.changed();
         return true;
     }
 
-    equipWeapon(weaponToken) {
-        if (!this.inventory.weapons.includes(weaponToken)) return false;
-        this.inventory.equippedWeapon = weaponToken;
-        this.updateUI();
-        return true;
+    unequipArmor(slot) {
+        this.inventory.equippedArmor[slot] = null;
+        this.changed();
     }
 
-    getWeaponDamage() {
-        const weapon = getItemFromRegistry(this.inventory.equippedWeapon);
-        return weapon ? weapon.damage : 1;
+    // ---------- inventory ----------
+    has(id) {
+        const { weapons, armor, quest, consumables } = this.inventory;
+        return weapons.includes(id) || armor.includes(id) || quest.includes(id) || (consumables[id] || 0) > 0;
     }
 
-    getWeaponType() {
-        const weapon = getItemFromRegistry(this.inventory.equippedWeapon);
-        return weapon ? weapon.type : 'default';
-    }
+    count(id) { return this.inventory.consumables[id] || 0; }
 
-    addToInventory(category, itemToken, quantity = 1) {
-        if (!this.inventory[category]) {
-            this.inventory[category] = [];
-        }
-
-        if (category === 'potions') {
-            this.inventory.potions[itemToken] = (this.inventory.potions[itemToken] || 0) + quantity;
+    addItem(id, quantity = 1) {
+        const item = getItem(id);
+        if (!item) return false;
+        if (item.type === 'consumable') {
+            this.inventory.consumables[id] = this.count(id) + quantity;
         } else {
-            if (!this.inventory[category].includes(itemToken)) {
-                this.inventory[category].push(itemToken);
-            }
+            const bag = { weapon: 'weapons', armor: 'armor', quest: 'quest' }[item.type];
+            if (this.inventory[bag].includes(id)) return false;
+            this.inventory[bag].push(id);
         }
-        this.updateUI();
-        window.equipmentModalInstance?.updateEquippedDisplay?.();
-    }
-
-    removeFromInventory(category, itemToken, quantity = 1) {
-        if (!this.inventory[category]) return false;
-
-        if (category === 'potions') {
-            if ((this.inventory.potions[itemToken] || 0) >= quantity) {
-                this.inventory.potions[itemToken] -= quantity;
-                this.updateUI();
-                return true;
-            }
-        } else {
-            const idx = this.inventory[category].indexOf(itemToken);
-            if (idx > -1) {
-                this.inventory[category].splice(idx, 1);
-                if (this.inventory.equippedWeapon === itemToken) {
-                    this.inventory.equippedWeapon = this.inventory.weapons[0] || null;
-                }
-                this.updateUI();
-                return true;
-            }
-        }
-        return false;
-    }
-
-    usePotion(potionToken = 'minor_health') {
-        const count = this.inventory.potions[potionToken] || 0;
-        if (count <= 0) return false;
-        
-        const potionConfig = getItemFromRegistry(potionToken);
-        const healValue = potionConfig?.effect?.value || 20;
-
-        this.heal(healValue);
-        this.removeFromInventory('potions', potionToken, 1);
+        this.changed();
         return true;
     }
 
-    getTotalDefense() {
-        let defense = 0;
-        for (const slot in this.inventory.equippedArmor) {
-            const id = this.inventory.equippedArmor[slot];
-            if (id) {
-                const gear = getItemFromRegistry(id);
-                if (gear && gear.defense) defense += gear.defense;
-            }
-        }
-        return defense;
-    }
-
-    hasItem(category, itemToken) {
-        if (category === 'potions') {
-            return (this.inventory.potions[itemToken] || 0) > 0;
-        }
-        return this.inventory[category]?.includes(itemToken) || false;
-    }
-
-    equipArmor(armorToken) {
-        if (!this.inventory.special_gear.includes(armorToken)) return false;
-        const gearData = getItemFromRegistry(armorToken);
-        if (!gearData || !gearData.slot) return false;
-        
-        this.inventory.equippedArmor[gearData.slot] = armorToken;
-        this.updateUI();
+    removeConsumable(id) {
+        if (this.count(id) < 1) return false;
+        this.inventory.consumables[id] -= 1;
+        this.changed();
         return true;
     }
 
-    takeDamage(amount) {
-        const actualDamage = Math.max(1, amount - this.getTotalDefense());
-        this.stats.health = Math.max(0, this.stats.health - actualDamage);
-        this.updateUI();
-        return this.stats.health > 0;
+    /** Drink a healing potion outside or inside battle. Returns HP restored. */
+    drink(id) {
+        const item = getItem(id);
+        if (item?.effect?.type !== 'heal' || this.stats.health >= this.stats.maxHealth) return 0;
+        if (!this.removeConsumable(id)) return 0;
+        return this.heal(item.effect.value);
+    }
+
+    buy(id) {
+        const item = getItem(id);
+        if (!item?.cost) return { success: false, error: 'That is not for sale.' };
+        if (item.type !== 'consumable' && this.has(id)) return { success: false, error: `You already own the ${item.name}.` };
+        if (this.stats.gold < item.cost) {
+            return { success: false, error: `Not enough gold. You need ${item.cost - this.stats.gold} more.` };
+        }
+        this.stats.gold -= item.cost;
+        this.addItem(id);
+        return { success: true, item };
+    }
+
+    // ---------- numbers ----------
+    /** Lose exactly this much health. Armor is already counted by the battle maths. */
+    loseHealth(amount, minimum = 0) {
+        this.stats.health = Math.max(minimum, this.stats.health - Math.round(amount));
+        this.changed();
     }
 
     heal(amount) {
-        this.stats.health = Math.min(this.stats.maxHealth, this.stats.health + amount);
-        this.updateUI();
+        const before = this.stats.health;
+        this.stats.health = Math.min(this.stats.maxHealth, before + Math.round(amount));
+        this.changed();
+        return this.stats.health - before;
     }
 
     modifyGold(amount) {
-        this.stats.gold += amount;
-        this.updateUI();
+        this.stats.gold = Math.max(0, this.stats.gold + amount);
+        this.changed();
     }
 
-    canAfford(cost) { return this.stats.gold >= cost; }
-
+    /** Extra XP carries over. Returns how many levels were gained. */
     addExperience(amount) {
+        let gained = 0;
         this.stats.xp += amount;
-        if (this.stats.xp >= 100) this.levelUp();
-        this.updateUI();
-        return this.stats.level;
-    }
-
-    levelUp() {
-        this.stats.level += 1;
-        this.stats.xp = 0;
-        this.stats.maxHealth += 10;
-        this.stats.health = this.stats.maxHealth;
-        return { newLevel: this.stats.level, maxHealth: this.stats.maxHealth };
+        while (this.stats.xp >= XP_PER_LEVEL) {
+            this.stats.xp -= XP_PER_LEVEL;
+            this.stats.level += 1;
+            this.stats.maxHealth += 10;
+            this.stats.health = this.stats.maxHealth;
+            gained += 1;
+        }
+        this.changed();
+        return gained;
     }
 }
 
 const gameLogic = new GameLogic();
-window.gameLogic = gameLogic;
 export default gameLogic;

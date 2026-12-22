@@ -1,21 +1,20 @@
 // Slime Beast Battle Data
-// This file contains all battle dialogue, actions, and responses specific to the Slime Beast
+// Stats, move types and all battle text for this monster.
+
+import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 
 export const SLIME_BEAST_DATA = {
     id: "slimebeast",
     name: "Slime Beast",
+    image: VISUAL_ASSETS.MONSTERS.SLIME_BEAST,
+    stats: { level: 3, health: 108, power: 25, guard: 0.34, magic: 0.12, gold: 30, xp: 70 },
+
+    // What each move really is. This decides which answer beats it (see BattleCalculations.js).
+    attackTypes: { slam: 'heavy', spit: 'precise', engulf: 'sweeping', bounce: 'heavy' },
+    defendTypes: { absorb: 'shifting', deflect: 'angled', split: 'angled', harden: 'hardened' },
     
     // Introduction text when battle begins
     introText: "A massive, gelatinous creature oozes into view, its translucent green body pulsing with acidic bubbles. Despite its seemingly harmless appearance, the beast's predatory intelligence gleams in its dark core as it prepares to engulf you.",
-    
-    // Available attack types for this monster's AI
-    availableAttacks: ["slam", "spit", "engulf", "bounce"],
-    
-    // Available defense types for this monster's AI
-    availableDefends: ["absorb", "deflect", "split", "harden"],
-    
-    // Available magic types for this monster's AI
-    availableMagics: ["selfBuff", "attackBuff", "playerDebuff"],
     
     // Monster attack dialogues (when monster attacks player)
     attacks: {

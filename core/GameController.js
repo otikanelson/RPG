@@ -1,147 +1,118 @@
 /**
- * src/core/GameController.js
- * The master state machine and traffic controller for the game application lifecycle.
- * Highly scalable for adding future gameplay modes or story phases.
+ * GameController.js - the traffic controller. It decides what happens next:
+ *
+ *     scene -> choice -> next scene
+ *                     -> battle -> win: next scene / lose: try again
+ *                     -> map    -> travel -> the scene for that place
+ *
+ * Systems never start each other directly; they all come back here.
  */
-
-import gameStorage from './GameStorage.js';
 import gameLogic from './GameLogic.js';
+import gameStorage from './GameStorage.js';
+import dialogueEngine from '../systems/DialogueEngine.js';
+import battleManager from '../systems/BattleLogic.js';
+import mapManager from '../systems/MapManager.js';
+import gameAudio from '../systems/GameAudio.js';
+import textManager from '../ui/TextDesignManager.js';
+import shopModal from '../ui/ShopModal.js';
+import { notify } from '../ui/Effects.js';
+import { MAP_LOCATIONS } from '../data/MapData.js';
+import { STORY, FIRST_SCENE } from '../data/story/part1.js';
 
-// Define explicit engine states. Add new ones here as the game grows!
-export const GAME_STATES = {
-    START_MENU: 'START_MENU',
-    CUTSCENE: 'CUTSCENE',
-    EXPLORATION: 'EXPLORATION',
-    BATTLE: 'BATTLE',
-    GAME_OVER: 'GAME_OVER'
-};
+export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
 
 class GameController {
     constructor() {
-        this.currentState = GAME_STATES.START_MENU;
-        this.activeContextData = null; // Holds transient context data (e.g., current enemy id)
-        this.autoSaveTimer = null;
+        this.state = GAME_STATES.MENU;
+        this.checkpoint = null;      // { scene, place, state } from the start of the current scene
+        this.flow = 0;               // goes up when the player loads, travels or restarts
     }
 
-    /**
-     * Initializes the entire game application on startup.
-     */
     init() {
-        console.log("Initializing core game subsystems...");
-        
-        // Try auto-loading an existing save profile via your Storage module
-        if (gameStorage.hasSaveData()) {
-            this.transitionTo(GAME_STATES.START_MENU); // Let them choose to hit "Continue" from the UI
-        } else {
-            this.transitionTo(GAME_STATES.START_MENU);
+        // Count play time only while the page is visible.
+        setInterval(() => { if (!document.hidden && this.state !== GAME_STATES.MENU) gameLogic.playSeconds += 1; }, 1000);
+    }
+
+    newGame() {
+        gameLogic.reset();
+        this.goTo(FIRST_SCENE);
+    }
+
+    loadGame(slot) {
+        const save = slot === 'latest' ? gameStorage.latest() : gameStorage.load(slot);
+        if (!save || !STORY[save.scene]) return false;
+        gameLogic.importState(save.state);
+        this.goTo(save.scene);
+        return true;
+    }
+
+    /** Saves the start of the current scene, so loading never lands in the middle of a fight. */
+    saveGame(slot = 'manual') {
+        if (!this.checkpoint) return false;
+        return gameStorage.save(slot, this.checkpoint);
+    }
+
+    // ---------- the main loop ----------
+    async goTo(key) {
+        const flow = ++this.flow;
+        dialogueEngine.stop();
+        battleManager.stop();
+        while (key && flow === this.flow) key = await this.playScene(key, flow);
+    }
+
+    /** Plays one scene and returns the key of the next one. */
+    async playScene(key, flow) {
+        this.state = GAME_STATES.STORY;
+        this.checkpoint = {
+            scene: key,
+            place: MAP_LOCATIONS[STORY[key].at || gameLogic.map.current]?.name || 'Prologue',
+            state: gameLogic.exportState()
+        };
+        this.saveGame('auto');
+        gameAudio.playMusic('explore');
+
+        const result = await dialogueEngine.play(key);
+        if (!result || flow !== this.flow) return null;
+
+        if (result.battle) return this.fight(result.battle, flow);
+        if (result.action === 'shop') await shopModal.open('MerchantRagnor');
+        if (result.action === 'map') mapManager.open();
+        if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
+        return flow === this.flow ? result.next || key : null;
+    }
+
+    async fight({ monster, win, options }, flow) {
+        const before = gameLogic.exportState();
+        for (let losses = 0; ; losses++) {
+            this.state = GAME_STATES.BATTLE;
+            const outcome = await battleManager.start(monster, { ...options, losses });
+            if (!outcome || flow !== this.flow) return null;
+            if (outcome === 'win') return win;
+
+            // Everything spent in the lost fight comes back. What you learned stays.
+            const { knownMoves, tally, playSeconds } = gameLogic.exportState();
+            tally.defeats += 1;
+            gameLogic.importState({ ...before, knownMoves, tally, playSeconds });
+            const canRetreat = gameLogic.map.discovered.includes('DROWNED_LANTERN') && gameLogic.flag('beastSlain');
+            await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${canRetreat ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
+            if (flow !== this.flow) return null;
+            const choice = await textManager.choose([
+                { text: 'Fight again', hint: `Items restored. Start with ${Math.min(3, losses + 1)} Focus, and it hits softer` },
+                ...(canRetreat ? [{ text: 'Fall back to the Drowned Lantern', hint: 'Rest and prepare', retreat: true }] : [])
+            ]);
+            if (flow !== this.flow) return null;
+            if (choice.retreat) return MAP_LOCATIONS.DROWNED_LANTERN.scene(gameLogic);
+            gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.8) - gameLogic.stats.health));
         }
     }
 
-    /**
-     * Master transition routing handler.
-     * Manages tear-down of the old state and setup of the new state.
-     * @param {string} newState - A valid token from GAME_STATES
-     * @param {Object} contextData - Optional payloads passed forward (like monster configurations)
-     */
-    transitionTo(newState, contextData = null) {
-        if (!GAME_STATES[newState]) {
-            console.error(`State Engine Error: Transition target "${newState}" is invalid.`);
-            return;
-        }
+    // ---------- map ----------
+    canTravel() { return this.state === GAME_STATES.STORY && dialogueEngine.inHub; }
 
-        console.log(`Game shifting state: [${this.currentState}] ===> [${newState}]`);
-        
-        // 1. EXIT LOGIC FOR PREVIOUS STATE
-        this._exitStateCleanup(this.currentState);
-
-        // Update state pointers
-        this.currentState = newState;
-        this.activeContextData = contextData;
-
-        // 2. ENTER LOGIC FOR NEW STATE
-        this._enterStateSetup(newState, contextData);
-
-        // 3. UI SYNC TRIGGER
-        this.syncUI();
-    }
-
-    /**
-     * Handles cleanup routines before abandoning a state mode
-     */
-    _exitStateCleanup(state) {
-        switch (state) {
-            case GAME_STATES.EXPLORATION:
-                this.stopAutoSaveWorker(); // Stop auto-saving when leaving peaceful exploration
-                break;
-        }
-    }
-
-    /**
-     * Bootstraps configurations required for entering a new gameplay state
-     */
-    _enterStateSetup(state, context) {
-        switch (state) {
-            case GAME_STATES.START_MENU:
-                this.stopAutoSaveWorker();
-                break;
-
-            case GAME_STATES.EXPLORATION:
-                // Safely engage automatic background saves every 5 minutes during general travel (300,000 ms)
-                this.startAutoSaveWorker(300000);
-                break;
-
-            case GAME_STATES.BATTLE:
-                // Stop background auto-saves during combat to prevent midway save state corruption
-                this.stopAutoSaveWorker();
-                console.log(`Engaging battle loop context with target enemy:`, context);
-                break;
-
-            case GAME_STATES.CUTSCENE:
-                this.stopAutoSaveWorker();
-                break;
-
-            case GAME_STATES.GAME_OVER:
-                this.stopAutoSaveWorker();
-                console.log("Player defeated. Halting update tasks.");
-                break;
-        }
-    }
-
-    /**
-     * Centralized UI Synchronization Router.
-     * Keeps your logic completely detached from HTML elements. 
-     * When the state changes, it hides/reveals the correct sections.
-     */
-    syncUI() {
-        console.log(`UI synchronization update dispatched for state: ${this.currentState}`);
-        // Your UI manager file can hook into this.currentState to toggle display layouts
-    }
-
-    /**
-     * Timed background worker helper to auto-commit progress using your GameStorage module
-     */
-    startAutoSaveWorker(intervalMs) {
-        this.stopAutoSaveWorker();
-        this.autoSaveTimer = setInterval(() => {
-            console.log("Executing scheduled background auto-save operations...");
-            gameStorage.saveGame();
-        }, intervalMs);
-    }
-
-    stopAutoSaveWorker() {
-        if (this.autoSaveTimer) {
-            clearInterval(this.autoSaveTimer);
-            this.autoSaveTimer = null;
-        }
-    }
-
-    /**
-     * Global Trigger for player defeat
-     */
-    handlePlayerDefeat() {
-        this.transitionTo(GAME_STATES.GAME_OVER);
+    travelTo(id) {
+        if (!this.canTravel()) { notify('Finish this scene first', 'error'); return; }
+        this.goTo(MAP_LOCATIONS[id].scene(gameLogic));
     }
 }
 
-const gameController = new GameController();
-export default gameController;
+export default new GameController();

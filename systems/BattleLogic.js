@@ -1,957 +1,242 @@
-import { 
-    getMonsterData, 
-    getRandomAttackType, 
-    getRandomDefendType, 
-    getRandomMagicType,
-    getAttackDialogue,
-    getDefendDialogue,
-    getMagicDialogue
-} from './BattleDialogue.js';
+/**
+ * BattleLogic.js - runs a battle on screen. The rules live in BattleActions.js; this file
+ * shows them: intro, preparation, dice, rounds, buttons, health bars, rewards.
+ */
 import gameLogic from '../core/GameLogic.js';
-import CharacterManager from '../managers/CharacterManager.js';
-import BattleCalculations from './BattleCalculations.js';
-import BattleActions from './BattleActions.js';
-import BattlePreparationManager from './BattlePreparation.js';
-import gameAudio, { AUDIO_ASSETS } from './GameAudio.js';
+import textManager from '../ui/TextDesignManager.js';
+import characterManager from '../managers/CharacterManager.js';
+import statsPanel from '../ui/StatsPanel.js';
+import battlePreparation from './BattlePreparation.js';
+import gameAudio from './GameAudio.js';
+import { Fight } from './BattleActions.js';
+import { MONSTERS, defeatLine, victoryLine } from './BattleDialogue.js';
+import { BattleCalculations, STANCES, ACTIONS, RIFT_STRIKES, TYPE_NAMES, MAX_FOCUS } from './BattleCalculations.js';
+import { getItem } from '../data/ItemRegistry.js';
+import { floatText } from '../ui/Effects.js';
+import { asset } from './VisualAssets.js';
 
-// Battle State Machine Constants
-const BATTLE_STATE = {
-    NOT_STARTED: 'NOT_STARTED',
-    PREPARATION: 'PREPARATION',
-    FIRST_TURN: 'FIRST_TURN',
-    ACTOR_PHASE: 'ACTOR_PHASE',      // Current actor declares their action
-    RESPONDER_PHASE: 'RESPONDER_PHASE', // Other actor responds to declared action
-    RESOLUTION: 'RESOLUTION',         // Resolve both actions
-    VICTORY: 'VICTORY',
-    DEFEAT: 'DEFEAT'
-};
-
-const TURN_ACTOR = {
-    PLAYER: 'PLAYER',
-    MONSTER: 'MONSTER'
-};
+const $ = (id) => document.getElementById(id);
 
 class BattleManager {
-    constructor(gameLogic, textManager) {
-        this.gameLogic = gameLogic;
-        this.textManager = textManager;
-        this.monsterStats = document.getElementById('monsterStats');
-        this.monsterName = document.getElementById('monsterName');
-        this.monsterHealth = document.getElementById('monsterHealth');
-        this.monsterLevel = document.getElementById('monsterLevel');
-        this.monsterHealthBar = document.querySelector('.monsterHealthBar');
-        this.diceElement = document.getElementById('dice');
-         
-        // Use centralized audio system instead of creating individual audio elements
-        this.gameAudio = gameAudio;
-        
-        // Monster definitions
-        this.monsters = {
-            'Shard Warden': {
-                name: 'Shard Warden',
-                health: 100,
-                maxHealth: 100,
-                level: 5,
-                baseAttack: 10,
-                defenseChance: 0.4
-            },            
-            'Shadow Beast': {
-                name: 'Shadow Beast',
-                health: 80,
-                maxHealth: 80,
-                level: 3,
-                baseAttack: 8,
-                defenseChance: 0.3,
-                specialAbility: 'phase'
-            },
-            'Slime Beast': {
-                name: 'Slime Beast',
-                health: 120,
-                maxHealth: 120,
-                level: 4,
-                baseAttack: 7,
-                defenseChance: 0.5
-            }
-        };
-        
-        // Stance definitions
-        this.stances = {
-            offensive: {
-                name: "Offensive",
-                actions: ["Heavy Slash", "Deep Thrust", "Block"],
-                damageMultiplier: 1.5,
-                hitRateModifier: -0.1
-            },
-            defensive: {
-                name: "Defensive",
-                actions: ["Quick Slice", "Dodge", "Parry"],
-                damageMultiplier: 0.8,
-                hitRateModifier: 0.2
-            },
-            balanced: {
-                name: "Balanced",
-                actions: ["Light Slash", "Dodge", "Counter"],
-                damageMultiplier: 1.0,
-                hitRateModifier: 0.1
-            }
-        };
-        
-        // Weapon effectiveness by stance
-        this.weaponStanceEffectiveness = {
-            'Rusty Knife': {
-                offensive: 0.7,
-                defensive: 0.8,
-                balanced: 1.2
-            },
-            'Short Sword': {
-                offensive: 1.0,
-                defensive: 1.0,
-                balanced: 1.1
-            },
-            'Steel Axe': {
-                offensive: 1.3,
-                defensive: 0.7,
-                balanced: 0.9
-            }
-        };
-        
-        // Battle state
-        this.battleState = BATTLE_STATE.NOT_STARTED;
-        this.currentActor = null;
-        this.currentMonster = null;
-        this.selectedStance = null;
-        this.currentBattleMusic = null;
-        this.inBattle = false; // Legacy flag for ProgressManager compatibility
-        
-        // Action tracking for state machine
-        this.declaredAction = null;   // The action declared by the first actor
-        this.respondingAction = null; // The action declared by the responding actor
-        
-        // Initialize helper classes
-        this.calculations = new BattleCalculations(this);
-        this.actions = new BattleActions(this);
-        this.battlePrepManager = new BattlePreparationManager(gameLogic, this);
+    init() {
+        this.hud = $('monsterStats');
+        this.dice = $('dice');
+        this.dice.src = asset('Assets/Images/dice-roll.mp4');
+        this.fight = null;
+        this.run = 0;
+    }
+
+    /** Leave the battle without a result (loading a save). */
+    stop() { this.run += 1; this.close(); }
+
+    close() {
+        this.fight = null;
+        this.hud.classList.remove('open');
+        document.body.classList.remove('in-battle');
+        this.dice.classList.remove('visible');
+        statsPanel.show(false);
+        gameAudio.playMusic('explore');
     }
 
     /**
-     * Play battle sound effect using centralized audio system
-     * @param {string} soundKey - Key from AUDIO_ASSETS.SFX
+     * @param {string} name     a key of MONSTERS
+     * @param {object} options  { ally, startHealth, exposed, goldBonus }
+     * @returns {Promise<'win'|'lose'|null>} null if the battle was interrupted
      */
-    playSoundEffect(soundKey) {
-        this.gameAudio.playSFX(soundKey);
+    async start(name, options = {}) {
+        const run = ++this.run;
+        const live = () => run === this.run;
+        const data = MONSTERS[name];
+        const calc = new BattleCalculations();
+
+        gameAudio.playMusic('battle');
+        characterManager.showMonster(data);
+        document.body.classList.add('in-battle');
+        statsPanel.show(true);
+        await textManager.type(data.introText);
+        if (!live()) return null;
+        await textManager.continue('Prepare for battle');
+        if (!live()) return null;
+
+        const stance = await battlePreparation.open(calc);
+        if (!live()) return null;
+        this.fight = new Fight(gameLogic, data, { ...options, stance, brand: gameLogic.flag('brand') });
+        this.hud.classList.add('open');
+        this.renderHud();
+
+        // A die roll decides who leads the first round. (The clip always lands on the same
+        // face, so the text says who won instead of naming a number.)
+        this.fight.lead = options.exposed || calc.chance(0.58) ? 'player' : 'monster';
+        this.rollDice();
+        const opening = options.exposed ? 'Sylas whistles from the far side of the hall. The Warden turns its back on you. [[You strike first]]'
+            : `The die skips across the stones. ${this.fight.lead === 'player' ? '[[You strike first!]]' : `[[The first blow belongs to the ${data.name}!]]`}`;
+
+        const over = await this.rounds(live, opening);
+        if (!live()) return null;
+        gameLogic.tally.fights += 1;
+        if (over === 'win') await this.victory(data, options, live);
+        else await this.defeat(data, live);
+        if (!live()) return null;
+        this.close();
+        return over;
     }
 
-    /**
-     * Validate state transitions to prevent invalid battle states
-     * @param {string} fromState - Current state
-     * @param {string} toState - Target state
-     * @returns {boolean} - True if transition is valid
-     */
-    isValidStateTransition(fromState, toState) {
-        const validTransitions = {
-            [BATTLE_STATE.NOT_STARTED]: [BATTLE_STATE.PREPARATION],
-            [BATTLE_STATE.PREPARATION]: [BATTLE_STATE.FIRST_TURN, BATTLE_STATE.NOT_STARTED],
-            [BATTLE_STATE.FIRST_TURN]: [BATTLE_STATE.ACTOR_PHASE, BATTLE_STATE.DEFEAT, BATTLE_STATE.VICTORY],
-            [BATTLE_STATE.ACTOR_PHASE]: [BATTLE_STATE.RESPONDER_PHASE, BATTLE_STATE.DEFEAT, BATTLE_STATE.VICTORY],
-            [BATTLE_STATE.RESPONDER_PHASE]: [BATTLE_STATE.RESOLUTION, BATTLE_STATE.DEFEAT, BATTLE_STATE.VICTORY],
-            [BATTLE_STATE.RESOLUTION]: [BATTLE_STATE.ACTOR_PHASE, BATTLE_STATE.DEFEAT, BATTLE_STATE.VICTORY],
-            [BATTLE_STATE.VICTORY]: [BATTLE_STATE.NOT_STARTED],
-            [BATTLE_STATE.DEFEAT]: [BATTLE_STATE.NOT_STARTED]
-        };
+    async rounds(live, opening) {
+        const fight = this.fight;
+        let carry = [opening];
+        for (;;) {
+            const start = fight.begin();
+            this.showEffects(start.effects);
+            this.renderHud();
+            await textManager.type([...carry, ...start.lines].join('\n\n'));
+            if (!live()) return null;
+            if (start.over) { await textManager.continue(); return live() ? start.over : null; }
 
-        return validTransitions[fromState]?.includes(toState) || false;
-    }
-
-    /**
-     * Safely transition to a new battle state with validation
-     * @param {string} newState - The state to transition to
-     * @returns {boolean} - True if transition was successful
-     */
-    transitionToState(newState) {
-        if (!this.isValidStateTransition(this.battleState, newState)) {
-            console.error(`Invalid state transition from ${this.battleState} to ${newState}`);
-            return false;
-        }
-
-        console.log(`Battle state: ${this.battleState} -> ${newState}`);
-        this.battleState = newState;
-        return true;
-    }
-
-    /**
-     * Validate that required data exists for current battle state
-     * @returns {boolean} - True if state is valid
-     */
-    validateCurrentState() {
-        switch (this.battleState) {
-            case BATTLE_STATE.NOT_STARTED:
-                return true;
-                
-            case BATTLE_STATE.PREPARATION:
-                return this.currentMonster !== null;
-                
-            case BATTLE_STATE.FIRST_TURN:
-            case BATTLE_STATE.ACTOR_PHASE:
-            case BATTLE_STATE.RESPONDER_PHASE:
-            case BATTLE_STATE.RESOLUTION:
-                return this.currentMonster !== null && 
-                       this.currentActor !== null &&
-                       this.selectedStance !== null;
-                       
-            case BATTLE_STATE.VICTORY:
-            case BATTLE_STATE.DEFEAT:
-                return this.currentMonster !== null;
-                
-            default:
-                return false;
-        }
-    }
-
-    /**
-     * Reset battle state and clear all battle data
-     */
-    resetBattleState() {
-        this.battleState = BATTLE_STATE.NOT_STARTED;
-        this.currentActor = null;
-        this.currentMonster = null;
-        this.selectedStance = null;
-        this.declaredAction = null;
-        this.respondingAction = null;
-        this.inBattle = false;
-        
-        // Stop any playing music
-        this.gameAudio.stopAll();
-        
-        // Hide monster stats UI
-        if (this.monsterStats) {
-            this.monsterStats.style.display = 'none';
-        }
-    }
-
-    /**
-     * Start the battle sequence
-     * @param {string} monsterName - The name of the monster to battle
-     * @returns {Promise} - Resolves when battle prep is complete
-     */
-    async startBattle(monsterName) {
-        console.log(`BattleManager.startBattle called with monster: ${monsterName}`);
-        
-        if (!this.transitionToState(BATTLE_STATE.PREPARATION)) {
-            console.warn("Cannot start battle - invalid state transition");
-            return;
-        }
-        
-        if (!this.monsters[monsterName]) {
-            console.error(`Monster "${monsterName}" not found!`);
-            this.resetBattleState();
-            return;
-        }
-        
-        // Initialize monster stats
-        this.currentMonster = {
-            ...this.monsters[monsterName],
-            health: this.monsters[monsterName].maxHealth
-        };
-        
-        this.battleState = BATTLE_STATE.PREPARATION;
-        this.inBattle = true; // Set legacy flag for ProgressManager compatibility
-        this.updateMonsterStats();
-        
-        // Show monster stats UI
-        if (this.monsterStats) {
-            this.monsterStats.style.display = 'block';
-        }
-        
-        // Start battle music using centralized audio system
-        try {
-            const monsterKey = monsterName.toLowerCase().replace(/\s+/g, '');
-            this.gameAudio.playMusic(monsterKey);
-        } catch (error) {
-            console.warn("Failed to play battle music:", error);
-        }
-        
-        // Get monster intro text
-        const introText = this.getMonsterIntroText(monsterName);
-        
-        if (introText && this.textManager) {
-            try {
-                await this.textManager.typeText(introText);
-            } catch (error) {
-                console.error("Error displaying intro text:", error);
+            const actionName = await this.askPlayer(live);
+            if (!live()) return null;
+            const result = fight.act(actionName);
+            this.showEffects(result.effects);
+            this.renderHud();
+            carry = [result.lines.join('\n')];
+            if (result.over) {
+                await textManager.type(carry[0]);
+                if (!live()) return null;
+                await textManager.continue();
+                return live() ? result.over : null;
             }
         }
-        
-        // INTEGRATION: Open equipment modal before battle preparation
-        try {
-            console.log("Opening equipment modal for battle preparation...");
-            
-            // Check if equipment modal exists and open it
-            if (window.equipmentModalInstance) {
-                await window.equipmentModalInstance.openForBattle('battle');
-                console.log("Equipment modal closed, continuing with battle preparation");
+    }
+
+    /** Loop over the free extras (potion, stance) until a real action is picked. */
+    async askPlayer(live) {
+        const fight = this.fight;
+        for (;;) {
+            const actions = STANCES[fight.stance].actions.map((name) => ({ text: name, hint: ACTIONS[name].hint, action: name }));
+            const items = this.usableItems();
+            const strike = RIFT_STRIKES[fight.brand];
+            const free = fight.lead === 'player';
+            const choice = await textManager.choose([
+                ...actions,
+                { text: 'Use Item', hint: fight.potionUsed ? 'One per round' : items.length ? `${items.reduce((n, i) => n + gameLogic.count(i.id), 0)} ready` : 'Nothing to use', disabled: fight.potionUsed || !items.length, tone: 'item', open: 'items' },
+                { text: 'Change Stance', hint: fight.stanceSwitched ? 'Once per round' : free ? 'Free' : 'Costs 1 Focus', disabled: !fight.canSwitchStance(), tone: 'stance', open: 'stance' },
+                { text: strike.name, hint: fight.focus < MAX_FOCUS ? `Needs ${MAX_FOCUS} Focus` : strike.hint, disabled: fight.focus < MAX_FOCUS, tone: 'rift', action: 'Rift Strike' }
+            ], 'battle');
+            if (!live()) return null;
+            if (choice.action) return choice.action;
+
+            if (choice.open === 'items') {
+                const picked = await textManager.choose([
+                    ...items.map((i) => ({ text: `${i.name} x${gameLogic.count(i.id)}`, hint: i.effect.type === 'heal' ? `+${i.effect.value} health` : `+${i.effect.value} damage this fight`, id: i.id })),
+                    { text: 'Back' }
+                ], 'battle');
+                if (!live()) return null;
+                if (picked.id) this.showExtra(fight.useItem(picked.id));
             } else {
-                console.warn("Equipment modal not found, skipping equipment preparation");
+                const picked = await textManager.choose([
+                    ...Object.entries(STANCES).map(([key, s]) => ({ text: s.name, hint: s.actions.join(', '), disabled: key === fight.stance, key })),
+                    { text: 'Back' }
+                ], 'battle');
+                if (!live()) return null;
+                if (picked.key && fight.switchStance(picked.key)) { gameAudio.play('block'); this.renderHud(); }
             }
-            
-            // Show weapon/potion/stance selection
-            return this.battlePrepManager.show();
-        } catch (error) {
-            console.error("Error in battle preparation:", error);
-            this.battleState = BATTLE_STATE.NOT_STARTED;
-            if (this.textManager) {
-                await this.textManager.typeText("Failed to prepare for battle. Try again.");
-            }
-            return Promise.reject(error);
-        }
-    }
-    
-    /**
-     * Get the monster's introduction text from dialogue file
-     * @param {string} monsterName - The name of the monster
-     * @returns {string} - The intro text or a default message
-     */
-    getMonsterIntroText(monsterName) {
-        const monsterId = monsterName.toLowerCase().replace(/\s+/g, '');
-        const monsterData = getMonsterData(monsterId);
-        
-        if (monsterData && monsterData.introText) {
-            return monsterData.introText;
-        }
-        
-        return `A ${monsterName} appears before you!`;
-    }
-    
-    /**
-     * Update the monster stats display
-     */
-    updateMonsterStats() {
-        if (this.currentMonster && this.monsterStats) {
-            this.monsterName.textContent = this.currentMonster.name;
-            this.monsterHealth.textContent = this.currentMonster.health;
-            this.monsterLevel.textContent = this.currentMonster.level;
-
-            // Update health bar
-            if (this.monsterHealthBar) {
-                const healthPercent = (this.currentMonster.health / this.currentMonster.maxHealth) * 100;
-                this.monsterHealthBar.style.width = `${healthPercent}%`;
-
-                // Color based on health percentage
-                const hue = healthPercent * 1.2;
-                const saturation = 90;
-                const lightness = 45;
-        
-                this.monsterHealthBar.style.background = `linear-gradient(
-                    to bottom,
-                    hsl(${hue}, ${saturation}%, ${lightness + 10}%) 0%,
-                    hsl(${hue}, ${saturation}%, ${lightness}%) 50%,
-                    hsl(${hue}, ${saturation}%, ${lightness - 10}%) 100%
-                )`;
-            }
-        }
-    }
-    
-    /**
-     * Play battle music for the monster using centralized audio system
-     * @param {string} monsterType - The type of monster (normalized)
-     */
-    playBattleMusic(monsterType) {
-        this.gameAudio.playMusic(monsterType);
-    }
-    
-    /**
-     * Set the player's stance for battle
-     * @param {string} stanceName - The name of the stance (offensive, defensive, balanced)
-     */
-    setStance(stanceName) {
-        this.selectedStance = stanceName;
-        return this.stances[stanceName];
-    }
-    
-    /**
-     * Get battle action choices based on current battle state
-     * @returns {Array} - Array of action choice objects
-     */
-    /**
-     * Get valid response actions based on what the monster did
-     * This enforces the core combat rule: respond appropriately to monster's action
-     * @returns {Array<string>} - Array of valid action names
-     */
-    getValidResponseActions() {
-        if (!this.selectedStance || !this.declaredAction) {
-            // If no declared action yet, return all stance actions
-            return this.stances[this.selectedStance]?.actions || [];
-        }
-        
-        const monsterActionType = this.declaredAction.type;
-        const stance = this.stances[this.selectedStance];
-        
-        // RULE 1: If monster ATTACKS, player can only DEFEND, DODGE, or COUNTER
-        if (monsterActionType === 'attack') {
-            return stance.actions.filter(action => {
-                const actionType = this.getActionTypeFromName(action);
-                return actionType === 'battleDefend' || 
-                       actionType === 'battleDodge' || 
-                       actionType === 'battleCounter';
-            });
-        }
-        
-        // RULE 2: If monster DEFENDS, player can only ATTACK
-        if (monsterActionType === 'defend') {
-            return stance.actions.filter(action => {
-                const actionType = this.getActionTypeFromName(action);
-                return actionType === 'battleAttack';
-            });
-        }
-        
-        // RULE 3: If monster uses MAGIC, player can ATTACK (interrupt) or DEFEND (brace)
-        if (monsterActionType === 'magic') {
-            return stance.actions.filter(action => {
-                const actionType = this.getActionTypeFromName(action);
-                return actionType === 'battleAttack' || actionType === 'battleDefend';
-            });
-        }
-        
-        // Default: all actions available
-        return stance.actions;
-    }
-    
-    getBattleChoices() {
-        if (!this.selectedStance) {
-            return [
-                { text: "Attack", action: 'battleAttack' },
-                { text: "Defend", action: 'battleDefend' },
-                { text: "Use Potion", action: 'useHealth' }
-            ];
-        }
-        
-        const stance = this.stances[this.selectedStance];
-        if (!stance) {
-            console.error(`Stance "${this.selectedStance}" not found!`);
-            return [];
-        }
-        
-        // ACTOR_PHASE: Player declares their action (going first)
-        if (this.battleState === BATTLE_STATE.ACTOR_PHASE && this.currentActor === TURN_ACTOR.PLAYER) {
-            // Only show attack and defense actions - player declares intent
-            const choices = stance.actions.map(action => ({
-                text: action,
-                action: this.getActionTypeFromName(action),
-                params: { actionName: action }
-            }));
-            
-            choices.push({ text: "Use Potion", action: 'useHealth' });
-            return choices;
-        }
-        
-        // RESPONDER_PHASE: Player responds to monster's declared action
-        if (this.battleState === BATTLE_STATE.RESPONDER_PHASE) {
-            // CRITICAL FIX: Filter actions based on what monster did
-            const validActions = this.getValidResponseActions();
-            
-            const choices = validActions.map(action => ({
-                text: action,
-                action: this.getActionTypeFromName(action),
-                params: { actionName: action }
-            }));
-            
-            choices.push({ text: "Use Potion", action: 'useHealth' });
-            return choices;
-        }
-        
-        // Default: show all actions
-        const choices = stance.actions.map(action => ({
-            text: action,
-            action: this.getActionTypeFromName(action),
-            params: { actionName: action }
-        }));
-        
-        choices.push({ text: "Use Potion", action: 'useHealth' });
-        return choices;
-    }
-    
-    /**
-     * Map action name to action type
-     * @param {string} actionName - The name of the action
-     * @returns {string} - The action type for the handler
-     */
-    getActionTypeFromName(actionName) {
-        const actionMap = {
-            // Offensive stance actions
-            'Heavy Slash': 'battleAttack',
-            'Deep Thrust': 'battleAttack',
-            'Block': 'battleDefend',
-            
-            // Defensive stance actions
-            'Quick Slice': 'battleAttack',
-            'Dodge': 'battleDodge',
-            'Parry': 'battleDefend',
-            
-            // Balanced stance actions
-            'Light Slash': 'battleAttack',
-            'Counter': 'battleCounter',
-            
-            // Generic actions
-            'Attack': 'battleAttack',
-            'Defend': 'battleDefend'
-        };
-        
-        return actionMap[actionName] || 'battleAttack';
-    }
-    
-    /**
-     * Roll the dice to determine first turn and display animation
-     * @returns {Promise<Object>} - Resolves with roll results
-     */
-    async rollForFirstTurn() {
-        console.log("Rolling for first turn...");
-        
-        // Show dice animation
-        if (this.diceElement) {
-            this.diceElement.style.display = 'block';
-            this.diceElement.style.opacity = '1';
-            this.diceElement.play();
-            
-            // Play dice sound using centralized audio system
-            this.gameAudio.playSFX('dice');
-        }
-        
-        // Wait for dice animation
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
-        // Roll dice for both (1-6)
-        const playerRoll = Math.floor(Math.random() * 6) + 1;
-        const monsterRoll = Math.floor(Math.random() * 6) + 1;
-        
-        console.log(`Player rolled: ${playerRoll}, Monster rolled: ${monsterRoll}`);
-        
-        // Hide dice
-        if (this.diceElement) {
-            this.diceElement.style.opacity = '0';
-            setTimeout(() => {
-                this.diceElement.style.display = 'none';
-                this.diceElement.pause();
-            }, 500);
-        }
-        
-        // Determine who goes first (player wins ties)
-        const playerFirst = playerRoll >= monsterRoll;
-        
-        console.log(`${playerFirst ? 'Player' : 'Monster'} goes first!`);
-        
-        return {
-            playerRoll,
-            monsterRoll,
-            playerFirst
-        };
-    }
-    
-    /**
-     * Begin the battle phase after preparation
-     * @returns {Promise<Object>} - Contains text and choices for the next step
-     */
-    async beginBattlePhase() {
-        try {
-            console.log("=== BEGIN BATTLE PHASE ===");
-            
-            // STATE: FIRST_TURN - Roll dice to determine who acts first
-            this.battleState = BATTLE_STATE.FIRST_TURN;
-            
-            const rollResult = await this.rollForFirstTurn();
-            
-            // Don't show roll numbers - just who goes first
-            const firstTurnText = rollResult.playerFirst ? 
-                "You strike first!" : 
-                `The ${this.currentMonster.name} strikes first!`;
-            
-            // Set the current actor based on roll result
-            this.currentActor = rollResult.playerFirst ? TURN_ACTOR.PLAYER : TURN_ACTOR.MONSTER;
-            console.log(`Current actor: ${this.currentActor}`);
-            
-            // Clear any previous actions
-            this.declaredAction = null;
-            this.respondingAction = null;
-            
-            if (this.currentActor === TURN_ACTOR.PLAYER) {
-                // Player acts first - show attack/defense options only on first turn
-                this.battleState = BATTLE_STATE.ACTOR_PHASE;
-                console.log("Player is ACTOR - can declare action");
-                
-                return {
-                    text: `${firstTurnText}\n\nYou face the ${this.currentMonster.name}. Choose your opening move!`,
-                    choices: this.getBattleChoices()
-                };
-                
-            } else {
-                // Monster acts first - determine and declare monster's action
-                console.log("Monster is ACTOR - declaring action");
-                
-                const monsterAction = this.determineMonsterAction();
-                monsterAction.actor = TURN_ACTOR.MONSTER;
-                this.declaredAction = monsterAction;
-                
-                console.log("Monster declared:", monsterAction);
-                
-                // Get weapon type from gameLogic
-                const weaponType = this.gameLogic.getWeaponType();
-                const monsterActionText = this.getMonsterActionText(monsterAction, weaponType);
-                
-                // Player must now respond
-                this.battleState = BATTLE_STATE.RESPONDER_PHASE;
-                console.log("Player is RESPONDER - must respond to monster action");
-                
-                // Create contextual prompt based on monster's action type
-                let responsePrompt = "";
-                switch(monsterAction.type) {
-                    case 'attack':
-                        responsePrompt = "How will you defend yourself?";
-                        break;
-                    case 'defend':
-                        responsePrompt = "The enemy is defending. Strike now or prepare?";
-                        break;
-                    case 'magic':
-                        responsePrompt = "Will you interrupt the spell or brace yourself?";
-                        break;
-                    default:
-                        responsePrompt = "How will you respond?";
-                }
-                
-                return {
-                    text: `${firstTurnText}\n\n${monsterActionText}\n\n${responsePrompt}`,
-                    choices: this.getBattleChoices()
-                };
-            }
-        } catch (error) {
-            console.error("Error in beginBattlePhase:", error);
-            // Fallback - player goes first
-            this.battleState = BATTLE_STATE.ACTOR_PHASE;
-            this.currentActor = TURN_ACTOR.PLAYER;
-            return {
-                text: `You face the ${this.currentMonster.name} in combat.`,
-                choices: this.getBattleChoices()
-            };
+            if (!live()) return null;
         }
     }
 
-    /**
-     * Play dice animation for calculations
-     */
-    playDiceAnimation() {
-        if (this.diceElement) {
-            this.diceElement.style.display = 'block';
-            this.diceElement.style.opacity = '1';
-            this.diceElement.play();
-            
-            this.gameAudio.playSFX('dice');
-            
-            setTimeout(() => {
-                this.diceElement.style.opacity = '0';
-                setTimeout(() => {
-                    this.diceElement.style.display = 'none';
-                    this.diceElement.pause();
-                }, 500);
-            }, 2000);
-        }
+    usableItems() {
+        return Object.keys(gameLogic.inventory.consumables).filter((id) => gameLogic.count(id) > 0).map(getItem)
+            .filter((i) => i.effect.type !== 'heal' || gameLogic.stats.health < gameLogic.stats.maxHealth);
     }
 
-    /**
-     * Handle monster defeat
-     * @returns {Object} - Contains text and nextDialogue
-     */
-    async handleMonsterDefeat() {
-        this.battleState = BATTLE_STATE.VICTORY;
-        this.inBattle = false; // Clear legacy flag
-        
-        // Play victory sound using centralized audio system
-        this.gameAudio.playSFX('victory');
-        
-        // Stop battle music
-        this.gameAudio.stopAll();
-        
-        // Calculate rewards based on difficulty
-        const levelDifference = this.currentMonster.level - this.gameLogic.stats.level;
-        const difficultyMultiplier = Math.max(1, 1 + (levelDifference * 0.2));
-        
-        const baseGold = this.currentMonster.level * 10;
-        const baseXp = this.currentMonster.level * 15;
-        
-        const goldReward = Math.floor(baseGold * difficultyMultiplier);
-        const xpReward = Math.floor(baseXp * difficultyMultiplier);
-        
-        // Grant rewards
-        this.gameLogic.modifyGold(goldReward);
-        const newLevel = this.gameLogic.addExperience(xpReward);
-        
-        // Hide monster stats UI
-        if (this.monsterStats) {
-            this.monsterStats.style.display = 'none';
-        }
-
-        let rewardText = `You defeated the ${this.currentMonster.name}! You gain ${goldReward} gold and ${xpReward} experience!`;
-        
-        if (newLevel > this.gameLogic.stats.level - 1) {
-            rewardText += `\nCongratulations! You reached level ${newLevel}!`;
-        }
-
-        // Determine next dialogue based on monster
-        let nextDialogue = 'Victory';
-        
-        switch(this.currentMonster.name) {
-            case 'Shadow Beast':
-                nextDialogue = 'ShadowBeastDefeated';
-                break;
-            case 'Shard Warden':
-                nextDialogue = 'DefeatWarden';
-                break;
-            case 'Slime Beast':
-                nextDialogue = 'SlimeBeastDefeated';
-                break;
-        }
-
-        // Reset battle state
-        this.battleState = BATTLE_STATE.NOT_STARTED;
-
-        return {
-            text: rewardText,
-            nextDialogue: nextDialogue
-        };
+    showExtra(result) {
+        if (!result) return;
+        this.showEffects(result.effects);
+        this.renderHud();
     }
 
-    /**
-     * Handle player defeat
-     * @returns {Object} - Contains text and nextDialogue
-     */
-    async handlePlayerDefeat() {
-        this.battleState = BATTLE_STATE.DEFEAT;
-        this.inBattle = false; // Clear legacy flag
-        
-        // Play defeat sound using centralized audio system
-        this.gameAudio.playSFX('defeat');
-        
-        // Stop battle music
-        this.gameAudio.stopAll();
-        
-        // Hide monster stats UI
-        if (this.monsterStats) {
-            this.monsterStats.style.display = 'none';
-        }
-        
-        // Reset battle state
-        this.battleState = BATTLE_STATE.NOT_STARTED;
-        
-        return {
-            text: `You have been defeated by the ${this.currentMonster.name}...`,
-            nextDialogue: 'GameOver'
-        };
+    // ---------- what it looks like ----------
+    rollDice() {
+        gameAudio.play('dice');
+        this.dice.classList.add('visible');
+        this.dice.currentTime = 0;
+        this.dice.play().catch(() => {});
+        setTimeout(() => this.dice.classList.remove('visible'), 2200);
     }
 
-    /**
-     * Utility function to capitalize first letter
-     * @param {string} string - Input string
-     * @returns {string} - String with first letter capitalized
-     */
-    capitalizeFirstLetter(string) {
-        return string.charAt(0).toUpperCase() + string.slice(1);
-    }
-    
-    /**
-     * Determine monster's action using intelligent AI
-     * @returns {Object} - Contains action type and details
-     */
-    determineMonsterAction() {
-        const monster = this.currentMonster;
-        const playerHealth = this.gameLogic.stats.health;
-        const playerMaxHealth = this.gameLogic.stats.maxHealth;
-        const monsterHealthPercent = (monster.health / monster.maxHealth) * 100;
-        const playerHealthPercent = (playerHealth / playerMaxHealth) * 100;
-        
-        // CRITICAL: Heal if very low health (< 30%)
-        if (monsterHealthPercent < 30 && Math.random() < 0.7) {
-            return {
-                type: 'magic',
-                magicType: 'selfHeal'
-            };
-        }
-        
-        // AGGRESSIVE: Attack if player is low health (< 40%)
-        if (playerHealthPercent < 40 && Math.random() < 0.8) {
-            return this.chooseMonsterAttack();
-        }
-        
-        // DEFENSIVE: Defend if monster is low health (< 50%)
-        if (monsterHealthPercent < 50 && Math.random() < 0.5) {
-            return this.chooseMonsterDefense();
-        }
-        
-        // BUFF: Use attack buff if healthy and hasn't buffed yet
-        if (monsterHealthPercent > 70 && !monster.hasAttackBuff && Math.random() < 0.2) {
-            monster.hasAttackBuff = true;
-            return {
-                type: 'magic',
-                magicType: 'attackBuff'
-            };
-        }
-        
-        // DEBUFF: Weaken player if they're strong
-        if (playerHealthPercent > 70 && Math.random() < 0.15) {
-            return {
-                type: 'magic',
-                magicType: 'playerDebuff'
-            };
-        }
-        
-        // DEFAULT: Weighted random decision (60% attack, 30% defend, 10% magic)
-        const roll = Math.random();
-        if (roll < 0.6) {
-            return this.chooseMonsterAttack();
-        } else if (roll < 0.9) {
-            return this.chooseMonsterDefense();
-        } else {
-            return this.chooseMonsterMagic();
-        }
-    }
-    
-    /**
-     * Choose attack for monster based on monster type
-     * @returns {Object} - Attack action
-     */
-    chooseMonsterAttack() {
-        // Get monster ID from name
-        const monsterId = this.currentMonster.name.toLowerCase().replace(/\s+/g, '');
-        
-        // Use the new dialogue system to get random attack type
-        const attackType = getRandomAttackType(monsterId);
-        
-        if (!attackType) {
-            console.warn(`No attack types found for ${monsterId}, using default`);
-            return { type: 'attack', attackType: 'slam' };
-        }
-        
-        return { type: 'attack', attackType };
-    }
-    
-    /**
-     * Choose defense for monster based on monster type
-     * @returns {Object} - Defense action
-     */
-    chooseMonsterDefense() {
-        // Get monster ID from name
-        const monsterId = this.currentMonster.name.toLowerCase().replace(/\s+/g, '');
-        
-        // Use the new dialogue system to get random defend type
-        const defendType = getRandomDefendType(monsterId);
-        
-        if (!defendType) {
-            console.warn(`No defend types found for ${monsterId}, using default`);
-            return { type: 'defend', defendType: 'absorb' };
-        }
-        
-        return { type: 'defend', defendType };
-    }
-    
-    /**
-     * Choose magic for monster
-     * @returns {Object} - Magic action
-     */
-    chooseMonsterMagic() {
-        // Get monster ID from name
-        const monsterId = this.currentMonster.name.toLowerCase().replace(/\s+/g, '');
-        
-        // Use the new dialogue system to get random magic type
-        const magicType = getRandomMagicType(monsterId);
-        
-        if (!magicType) {
-            console.warn(`No magic types found for ${monsterId}, using default`);
-            return { type: 'magic', magicType: 'selfBuff' };
-        }
-        
-        return { type: 'magic', magicType };
-    }
-    
-    /**
-     * Get appropriate text for monster's action
-     * @param {Object} action - The monster's action
-     * @param {string} weaponType - The player's weapon type (sword, axe, dagger)
-     * @returns {string} - Text describing the monster's action
-     */
-    getMonsterActionText(action, weaponType) {
-        const monsterId = this.currentMonster.name.toLowerCase().replace(/\s+/g, '');
-        
-        console.log(`Getting action text for ${monsterId}, weapon: ${weaponType}, action:`, action);
-        
-        let actionText = null;
-        
-        switch (action.type) {
-            case 'attack':
-                actionText = getAttackDialogue(monsterId, weaponType, action.attackType);
-                
-                if (!actionText) {
-                    console.warn(`No attack dialogue for ${weaponType}.${action.attackType}`);
-                    return `The ${this.currentMonster.name} attacks with ${action.attackType}!`;
-                }
-                return actionText;
-                
-            case 'defend':
-                actionText = getDefendDialogue(monsterId, weaponType, action.defendType);
-                
-                if (!actionText) {
-                    console.warn(`No defend dialogue for ${weaponType}.${action.defendType}`);
-                    return `The ${this.currentMonster.name} prepares to defend with ${action.defendType}!`;
-                }
-                return actionText;
-                
-            case 'magic':
-                actionText = getMagicDialogue(monsterId, action.magicType);
-                
-                if (!actionText) {
-                    console.warn(`No magic dialogue for ${action.magicType}`);
-                    return `The ${this.currentMonster.name} casts a spell!`;
-                }
-                return actionText;
-                
-            default:
-                return `The ${this.currentMonster.name} makes a move!`;
-        }
-    }
-    
-    /**
-     * Called when battle preparation is complete
-     * @returns {Promise<Object>} - Battle phase result with text and choices
-     */
-    async onBattleReady() {
-        try {
-            console.log("Battle phase starting after preparation");
-            
-            const result = await this.beginBattlePhase();
-            
-            if (!result || !result.text) {
-                console.error("Invalid battle phase result:", result);
-                return { 
-                    text: `You face the ${this.currentMonster.name}. What will you do?`,
-                    choices: this.getBattleChoices()
-                };
-            }
-            
-            console.log("Battle phase ready result:", result);
-            return result;
-            
-        } catch (error) {
-            console.error("Error in onBattleReady:", error);
-            
-            return {
-                text: `Battle with ${this.currentMonster.name} begins. What will you do?`,
-                choices: this.getBattleChoices()
-            };
-        }
+    showEffects(effects) {
+        effects.forEach((fx, i) => setTimeout(() => this.showEffect(fx), i * 260));
     }
 
-    // Delegate action methods to BattleActions
-    async handlePlayerAction(actionType, actionName) {
-        return this.actions.handlePlayerAction(actionType, actionName);
+    showEffect(fx) {
+        if (fx.sound) gameAudio.play(fx.sound);
+        const card = characterManager.current;
+        const host = fx.target === 'player' ? $('playerStatsContainer') : card?.imageBox;
+        if (fx.damage) {
+            floatText(host, `-${fx.damage}`, fx.target === 'player' ? 'hurt' : fx.big ? 'big' : 'hit');
+            if (fx.target === 'player') this.flashScreen();
+            else card?.animate(fx.big ? 'hit-big' : 'hit');
+        } else if (fx.heal) {
+            floatText(host, `+${fx.heal}`, 'heal');
+            gameAudio.play('heal');
+        } else if (fx.miss) floatText(host, 'Miss', 'miss');
+        else if (fx.perfect) floatText(host, 'Perfect!', 'perfect');
+        if (fx.phase) card?.animate('phase-shift');
     }
 
-    async continueAfterPotion() {
-        return this.actions.continueAfterPotion();
+    flashScreen() {
+        const game = $('Game');
+        game.classList.remove('player-hit');
+        void game.offsetWidth;
+        game.classList.add('player-hit');
+    }
+
+    renderHud() {
+        const { monster, intent, focus, stance, round, weakened, force, lead } = this.fight;
+        const percent = (monster.health / monster.maxHealth) * 100;
+        const hue = percent * 1.2;
+        $('monsterName').textContent = monster.name;
+        $('monsterHealth').textContent = `${monster.health} / ${monster.maxHealth}`;
+        $('monsterLevel').textContent = monster.level;
+        const bar = this.hud.querySelector('.monsterHealthBar');
+        bar.style.width = `${percent}%`;
+        bar.style.background = `linear-gradient(to bottom, hsl(${hue}, 90%, 55%) 0%, hsl(${hue}, 90%, 45%) 50%, hsl(${hue}, 90%, 35%) 100%)`;
+        characterManager.current?.setHealth(monster.health, monster.maxHealth);
+
+        let tell = 'Your lead. Open the round.';
+        if (lead === 'monster') {
+            tell = !intent ? '' : this.fight.isKnown(intent) || intent.kind === 'magic'
+                ? TYPE_NAMES[intent.type]
+                : `New ${intent.kind === 'attack' ? 'attack' : 'guard'}. Read how it moves.`;
+        }
+        $('battleIntent').textContent = tell;
+        $('battleIntent').dataset.kind = lead === 'monster' ? intent?.kind || '' : 'lead';
+
+        const notes = [`Round ${Math.max(1, round)}`, `${STANCES[stance].name} stance`];
+        if (weakened) notes.push('Weakened');
+        if (force) notes.push(`Force +${force}`);
+        if (monster.exposed) notes.push('Enemy exposed');
+        $('battleNotes').textContent = notes.join('  ·  ');
+        $('battleFocus').innerHTML = Array.from({ length: MAX_FOCUS }, (_, i) => `<i class="${i < focus ? 'full' : ''}"></i>`).join('');
+        $('battleFocus').setAttribute('aria-label', `Focus ${focus} of ${MAX_FOCUS}`);
+    }
+
+    // ---------- endings ----------
+    async victory(data, options, live) {
+        gameAudio.play('victory');
+        const gold = Math.round(data.stats.gold * (options.goldBonus || 1));
+        gameLogic.modifyGold(gold);
+        const levels = gameLogic.addExperience(data.stats.xp);
+        const lines = [defeatLine(data), `[[Victory!]] You gain [[${gold} gold]] and [[${data.stats.xp} experience]].`];
+        if (levels) lines.push(`You reached [[level ${gameLogic.stats.level}]]. You hit harder, your maximum health is now ${gameLogic.stats.maxHealth}, and your wounds have closed.`);
+        await textManager.type(lines.join('\n\n'));
+        if (live()) await textManager.continue();
+    }
+
+    async defeat(data, live) {
+        gameAudio.play('defeat');
+        await textManager.type(`${victoryLine(data)}\n\n[[You have been defeated.]]`);
+        if (live()) await textManager.continue();
     }
 }
 
-export { BattleManager, BattlePreparationManager, BATTLE_STATE, TURN_ACTOR };
+export default new BattleManager();
