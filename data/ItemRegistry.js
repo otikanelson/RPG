@@ -4,6 +4,7 @@
  *
  * type:   weapon | armor | consumable | quest
  * cost:   price in the shop (leave out if it can't be bought)
+ * withheld: who refuses to sell it once they are annoyed enough, and what you are told
  */
 import { VISUAL_ASSETS as A } from '../systems/VisualAssets.js';
 
@@ -19,6 +20,7 @@ export const ITEM_REGISTRY = {
     },
     steel_axe: {
         name: 'Steel Axe', type: 'weapon', weaponType: 'axe', damage: 14, cost: 50,
+        withheld: { by: 'Ragnor', from: 2, reason: '"Sold," says Ragnor.' },
         description: 'Heavy and demanding, built to split shields. Slow to dodge with.', image: A.WEAPONS.STEEL_AXE
     },
     void_reaver: {
@@ -50,7 +52,8 @@ export const ITEM_REGISTRY = {
         description: 'Restores 25 HP.', image: A.CONSUMABLES.HEALTH_POTION
     },
     major_health: {
-        name: 'Major Health Potion', type: 'consumable', cost: 25, effect: { type: 'heal', value: 60 },
+        name: 'Major Health Potion', type: 'consumable', cost: 25,
+        withheld: { by: 'Eliza', from: 2, reason: 'Eliza has moved these to a high shelf.' }, effect: { type: 'heal', value: 60 },
         description: 'Restores 60 HP.', image: A.CONSUMABLES.HEALTH_POTION
     },
     elixir_of_force: {
@@ -92,7 +95,10 @@ export function itemArt(item, className) {
 export const MERCHANT_STOCK = {
     MerchantRagnor: {
         name: 'Merchant Ragnor',
-        greeting: 'Ah, a curious soul! What might you be in search for, young traveler?',
+        /** What he says depends on how tired of you he is. */
+        greeting: (g) => (g.annoyed.Ragnor >= 2 ? 'Be quick.'
+            : g.annoyed.Ragnor === 1 ? 'You know where everything is. You have looked at it enough.'
+            : 'Mind the third step. Mind the bottles. Mind me, if you like.'),
         items: ['short_sword', 'steel_axe', 'leather_vest', 'iron_helm', 'minor_health', 'major_health', 'elixir_of_force']
     }
 };

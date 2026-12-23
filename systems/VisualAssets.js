@@ -38,31 +38,46 @@ export const VISUAL_ASSETS = {
     CHARACTERS: {
         ELIZA: img('Characters/Eliza.webp'),
         VIAL_IMDALL: img('Characters/ImdallPipe.webp'),
-        MERCHANT_RAGNOR: img('Characters/MerchantRagnor.webp'),
+        MERCHANT_RAGNOR: img('Characters/Ragnor.webp'),
+        RAGNOR_SMIRK: img('Characters/RagnorSmirk.webp'),
         SYLAS: img('Characters/Sylas.webp'),
         ERASMUS: img('Characters/Erasmus.webp')
     },
     /** Small faces for the box in the corner of the picture. */
     FACES: {
-        "V'ial Imdall": img('Characters/Faces/FaceImdall.webp')
+        "V'ial Imdall": img('Characters/Faces/FaceImdall.webp'),
+        Ragnor: img('Characters/Faces/FaceRagnor.webp'),
+        Eliza: img('Characters/Faces/FaceEliza.webp'),
+        'The armoured man': img('Characters/Faces/FaceArmouredMan.webp')
     },
     /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
     SCENES: {
-        BOOK_SHOP: img('Locations/BookStore.webp'),
         SHOP_STREET: img('Locations/ShopStreet.webp'),
         SHOP_DOOR: img('Locations/ShopDoor.webp'),
         SHOP_INSIDE: img('Locations/ShopInside.webp'),
         SHOP_COUNTER: img('Locations/ShopCounter.webp'),
+        SHOP_SHELVES: img('Locations/ShopShelves.webp'),
         SHOP_DESK: img('Locations/ShopDesk.webp'),
         NIGHT_BUS: img('Scenes/NightBus.webp'),
+        RAGNOR_STEPS: img('Locations/RagnorSteps.webp'),
+        RAGNOR_CELLAR: img('Locations/RagnorCellar.webp'),
+        RAGNOR_BACKROOM: img('Locations/RagnorBackroom.webp'),
+        ELIZA_STANDING: img('Characters/ElizaStanding.webp'),
+        ELIZA_GRIEF: img('Characters/ElizaGrief.webp'),
+        ARMOURED_MAN: img('Characters/ArmouredMan.webp'),
+        EMPTY_CHAIR: img('Scenes/EmptyChair.webp'),
+        HERBS: img('Scenes/Herbs.webp'),
+        COINS: img('Scenes/Coins.webp'),
+        AMULET: img('Scenes/Amulet.webp'),
         BAZAAR_CROWD: img('Locations/BazaarCrowd.webp'),
         BAZAAR_MARKET: img('Locations/BazaarMarket.webp'),
         BAZAAR_LANTERNS: img('Locations/BazaarLanterns.webp'),
         VOID: img('Scenes/void.webp'),
-        BOOK_CLOSED: img('Scenes/BookClosed.webp'),
-        BOOK_OPEN: img('Scenes/BookOpen.webp'),
+        BOOK_CLOSED: img('Scenes/DeskBookClosed.webp'),
+        BOOK_OPEN: img('Scenes/DeskBookOpen.webp'),
         BOOK_CROSSED: img('Scenes/BookCrossed.webp'),
-        BOOK_GLOWING: img('Scenes/ArcaneBook.webp'),
+        BOOK_GLOWING: img('Scenes/DeskBookGlowing.webp'),
+        DESK_GLOWING: img('Scenes/DeskGlowing.webp'),
         HANDS: img('Scenes/Hands.webp'),
         HANDS_ASH: img('Scenes/HandsAsh.webp'),
         HAND_BLACK: img('Scenes/HandBlack.webp'),
@@ -74,6 +89,15 @@ export const VISUAL_ASSETS = {
         STREET_SNOW_RIFT: img('Locations/StreetSnowRift.webp'),
         STREET_RUINS: img('Locations/StreetRuins.webp')
     },
+    /**
+     * Small screens show only a strip of the picture. This says how far down that strip sits
+     * (0% top, 100% bottom), for pictures whose subject is low in the frame.
+     */
+    FOCUS: {
+        BOOK_CLOSED: '80%', BOOK_OPEN: '42%', BOOK_GLOWING: '42%', DESK_GLOWING: '55%',
+        SHOP_COUNTER: '58%', SHOP_DESK: '82%', NIGHT_BUS: '55%',
+        ELIZA_GRIEF: '78%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
+    },
     MONSTERS: {
         SHADOW_BEAST: img('Monsters/ShadowBeast.webp'),
         SLIME_BEAST: img('Monsters/SlimeBeast.webp'),
@@ -83,11 +107,11 @@ export const VISUAL_ASSETS = {
         SHARD_WARDEN: img('Monsters/ShardWarden.webp')
     },
     LOCATIONS: {
-        BOOKSHOP: img('Locations/BookStore.webp'),
+        BOOKSHOP: img('Locations/ShopInside.webp'),
         TOWN_SQUARE: img('Locations/BazaarStreets.webp'),
         BURNING_SQUARE: img('Locations/SquareBurning.webp'),
         JOURNEY: img('Locations/Journey.webp'),
-        MERCHANT_SHOP: img('Characters/MerchantRagnor.webp'),
+        MERCHANT_SHOP: img('Locations/RagnorCellar.webp'),
         TAVERN: img('Locations/Tavern.webp'),
         BAZAAR_STREETS: img('Locations/BazaarCrowd.webp'),
         BUTCHERS_ROW: img('Locations/BazaarLanterns.webp'),

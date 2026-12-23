@@ -17,13 +17,13 @@ const CHARACTERS = {
     },
     Eliza: {
         name: 'Eliza', image: C.ELIZA, rank: 'Healer',
-        description: "Ragnor's daughter. Hair the color of autumn leaves and hands that smell of healing herbs. She pulls strangers off the street and then argues with her father about the bill.",
+        description: "Ragnor's daughter. Hair the color of autumn leaves, and hands that smell of herbs. She pulls strangers out of the road, and she does not sleep much.",
         bio: 'Her brother Tobin went to the bazaar for bread the day the clocks stopped.'
     },
     MerchantRagnor: {
         name: 'Merchant Ragnor', image: C.MERCHANT_RAGNOR, rank: 'Common',
-        description: "A cunning merchant whose wretched appearance conceals his sharp business sense. Despite his diminutive stature, Ragnor's presence fills any room he occupies, and so does his voice.",
-        bio: 'A shrewd dealer in weapons and potions. Refunds are a myth.'
+        description: "Not tall, but wide, with an axe within reach of either hand. He counts everything twice and jokes about most of it.",
+        bio: 'He locks the door at night from the inside, and keeps the key.'
     },
     Sylas: {
         name: 'Sylas', image: C.SYLAS, rank: 'Rare',
@@ -36,6 +36,9 @@ const CHARACTERS = {
         bio: 'He never touches his drink.'
     }
 };
+
+/** The same man in a better mood: for his jokes, and for when he is being kind. */
+CHARACTERS.RagnorSmirk = { ...CHARACTERS.MerchantRagnor, image: C.RAGNOR_SMIRK };
 
 const BUBBLE = '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M6 3h36a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H22L11 42v-9H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><circle cx="14" cy="18" r="3"/><circle cx="24" cy="18" r="3"/><circle cx="34" cy="18" r="3"/></svg>';
 
@@ -59,7 +62,7 @@ class CharacterManager {
         const who = node.show;
         const place = node.place || MAP_LOCATIONS[placeId];
         const art = VISUAL_ASSETS.SCENES[node.art];
-        if (art) return this.mount({ kind: 'location', name: place.name, image: art, description: '' });
+        if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: '' });
         if (CHARACTERS[who]) return this.mount({ ...CHARACTERS[who], kind: 'character' });
         if (MONSTERS[who]) return this.showMonster(MONSTERS[who]);
         return this.mount({ kind: 'location', name: place.name, image: place.art, description: place.about });

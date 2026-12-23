@@ -3,48 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S.O.T.A - Loading</title>
+    <title>Shadow of the Arcane</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="icon" href="../Assets/Images/Витая Бездна.jpg">
 </head>
 <body>
-    <!-- Eerie Splash Screen -->
-    <div id="splashScreen">
-        <div class="splash-particles">
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-        </div>
-        <div class="splash-content">
-            <h1 class="splash-title">Shadow of the Arcane</h1>
-            <p class="splash-message">The darkness awaits...</p>
-            <p class="splash-instruction">
-                For the best experience, please zoom out/in your browser<br>
-                (Press Ctrl + - or Cmd + - until the layout fits comfortably)
-            </p>
-            <button class="splash-continue" onclick="dismissSplash()">Enter the Realm</button>
-        </div>
-    </div>
+    <main id="splashScreen">
+        <p class="splash-instruction">
+            For the best experience, please zoom your browser in or out<br>
+            (Press Ctrl and + or -, or Cmd and + or -, until the layout fits comfortably)
+        </p>
+        <button class="splash-continue" id="enterButton">Enter the Realm</button>
+    </main>
 
-    <!-- Splash Screen Scripts -->
     <script>
-        function dismissSplash() {
-            const splash = document.getElementById('splashScreen');
-            
-            splash.classList.add('hidden');
-
-            setTimeout(() => {
-                // Redirect to start page
-                window.location.href = 'start.html';
-            }, 2000);
-        }
+        document.getElementById('enterButton').addEventListener('click', () => {
+            document.getElementById('splashScreen').classList.add('hidden');
+            // Wait for the fade to black, then open the start page.
+            setTimeout(() => { window.location.href = 'start.html'; }, 1000);
+        });
     </script>
 </body>
 </html>

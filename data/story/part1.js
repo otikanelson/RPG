@@ -19,6 +19,9 @@ const nextGoal = (g) => (both(g) ? 'Return to the Shard Chamber with the key and
 /** The bookshop is not on the map: it belongs to the world you leave. */
 const SHOP = { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' };
 
+/** Every scene in Ragnor's cellar: no music, only the fire and the one clock that still runs. */
+const SHOP_SOUND = { music: false, ambience: ['fire', 'clock'] };
+
 export const STORY = {
     // =====================================================================
     // PROLOGUE - THE AWAKENED RIFT
@@ -40,15 +43,15 @@ export const STORY = {
         next: 'BookshopLook'
     },
     BookshopLook: {
-        place: SHOP, music: false, ambience: ['rain'], art: 'BOOK_SHOP',
+        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_INSIDE',
         texts: (g) => [g.flag('sawCounter') || g.flag('sawShelves') || g.flag('sawWindow')
-            ? 'The rain has not let up. The book on the table is a little nearer to the edge than it was.'
-            : 'You only have to wait for the rain. There is one table, and on the table there is one book.'],
+            ? { sound: 'page', content: 'The rain has not let up. Behind the shelves, another page turns.' }
+            : 'You only have to wait for the rain.'],
         choices: [
             { text: 'Look behind the counter', next: 'BookshopCounter', when: (g) => !g.flag('sawCounter') },
-            { text: 'Look behind the shelves', next: 'BookshopShelves', when: (g) => !g.flag('sawShelves') },
+            { text: 'Take a book from the shelves', next: 'BookshopShelves', when: (g) => !g.flag('sawShelves') },
             { text: 'Look out of the window', next: 'BookshopWindow', when: (g) => !g.flag('sawWindow') },
-            { text: 'Go to the table', next: 'BookshopTable' }
+            { text: 'See who is behind the shelves', next: 'BookshopDesk' }
         ]
     },
     BookshopCounter: {
@@ -62,12 +65,11 @@ export const STORY = {
         next: 'BookshopLook'
     },
     BookshopShelves: {
-        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_DESK',
+        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_SHELVES',
         do: { flags: { sawShelves: true } },
         texts: [
-            'You go around the shelves to see who is there. There is a desk, two candles, and an open book. Nobody. The wall is covered with drawings of circles, one on top of another, as if somebody had been trying to get it right.',
             { sound: 'page', content: 'It is an ordinary book, about a man who goes to sea. You turn to the end, the way you always do. The last page has been cut out.' },
-            'It was done with care, and something very sharp. You try another book from the pile, and the one under it. They all stop in the middle of a sentence.'
+            'It was done with care, and something very sharp. You try the next book, and the one after it. They all stop in the middle of a sentence.'
         ],
         next: 'BookshopLook'
     },
@@ -80,18 +82,18 @@ export const STORY = {
         ],
         next: 'BookshopLook'
     },
-    BookshopTable: {
-        place: SHOP, music: false, ambience: ['rain'], art: 'BOOK_CLOSED',
+    BookshopDesk: {
+        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_DESK',
         texts: [
-            'The book has been set straight, square to the edge of the table, the way you would lay a place for a guest. There is a brass wheel on the cover, and a clasp, and no title.',
-            'Light is coming out from between the pages. It is thin and purple, and it moves the way light moves under a door when somebody walks past on the other side.',
-            { sound: 'thud', content: 'You only want to see if there is a price inside. The clasp comes undone before you touch it.' },
+            'There is nobody behind the shelves. There is a desk, and two candles, and one open book. The candles have only just been lit.',
+            'The wall above the desk is covered with drawings of circles, one on top of another, as if somebody had been trying for years to get it right.',
+            { art: 'BOOK_OPEN', content: 'A pair of glasses is lying on the page. You touch them. They are still [[warm]].' },
             { art: 'BOOK_OPEN', sound: 'page', content: 'The left page is empty. The right page is full, line after line in a small, patient hand, and you have read half of it before you understand that it is a list of [[names]].' },
-            // PICTURE: the page of names, close enough to read the ink
             { art: 'BOOK_OPEN', content: 'You know some of them. The woman who used to run the pharmacy. A boy from your school, whose family moved away one summer and never said where.' },
             { art: 'BOOK_OPEN', content: 'The last one is yours. [[The ink is still wet.]]' },
             // PICTURE: the shop window with the raindrops stopped in the air
-            { art: 'BOOK_GLOWING', ambience: ['drone'], content: 'The rain has stopped. Not the sound of it. [[The rain.]] It is hanging outside the window, every drop, and on the empty page a circle has begun to draw itself.' }
+            { art: 'BOOK_GLOWING', ambience: ['drone'], content: 'The rain has stopped. Not the sound of it. [[The rain.]] It is hanging outside the window, every drop, and on the empty page a circle has begun to draw itself.' },
+            { art: 'DESK_GLOWING', ambience: ['drone', 'heartbeat'], content: 'Then, one after another, so do all the circles on the wall.' }
         ],
         choices: [
             { text: 'Touch the page', next: 'PrologueTouch', do: { flags: { opened: 'touched' } } },
@@ -110,7 +112,7 @@ export const STORY = {
         place: SHOP, music: false, ambience: ['drone', 'heartbeat'], art: 'BOOK_CLOSED',
         texts: [
             'You close it, and hold it closed with both hands. You can feel it breathing.',
-            { art: 'BOOK_GLOWING', sound: 'page', content: 'It waits until you are tired. Then it opens, gently, like a door opened by someone who knows that you are standing behind it.' }
+            { art: 'DESK_GLOWING', sound: 'page', content: 'It waits until you are tired. Then it opens, gently, like a door opened by someone who knows that you are standing behind it.' }
         ],
         next: 'Falling'
     },
@@ -255,163 +257,260 @@ export const STORY = {
         next: 'Rescue'
     },
     Rescue: {
-        at: 'MERCHANTS_SHOP', show: 'Eliza',
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         do: { heal: 'full', flags: { metEliza: true, rescued: true } },
         texts: [
-            'The world comes back slowly, in pieces. A ceiling made of bottles. The scent of crushed herbs. And above you a gentle face, framed by hair the color of autumn leaves.',
-            '"Hello, adventurer. My name is [[Eliza]]. You were lying in the road, so I brought you here." She presses a cup into your hands. It is water, and it is the best thing you have ever tasted.',
-            { show: 'MerchantRagnor', content: '"And this is my father, [[Ragnor]]. He helped nurse you back to health." She points at a rather wretched looking dwarf of a man, who is writing something down that is clearly a bill.' },
-            { show: 'Eliza', content: '"You don\'t need to pay us back," she adds, over the sound of him clearing his throat. "And don\'t listen if he tries to make you."' }
+            { art: 'RAGNOR_BACKROOM', content: 'The world comes back in pieces. A ceiling hung with dead flowers. Something boiling. Two fingers on the inside of your wrist, and somebody counting under their breath.' },
+            '"There you are," she says. She has hair the color of autumn leaves, and she has not slept. "I am [[Eliza]]. You were lying in the road. People were stepping over you."',
+            { sound: 'glass', content: 'She gives you a cup of water. You drink it, and she watches the whole way down, as if she were not sure that it would stay in.' },
+            { show: 'RagnorSmirk', sound: 'pen', content: '"One blanket," says a man in the doorway. He is writing it down. "One cup. One cup of water." Then he looks up. "[[Ragnor]]. It\'s my floor that you were bleeding on."' },
+            '"He will not charge you," says Eliza. "He only likes to count things. It helps."'
         ],
         choices: [
-            { text: 'Thank you... Where am I?', next: 'MoreInfo' },
-            { text: 'Thank you. So, what do you sell here?', next: 'SalesExplanation' }
+            { text: 'Where am I?', next: 'MoreInfo' },
+            { text: 'What do you sell here?', next: 'SalesExplanation' }
         ]
     },
     rightDirection: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, ambience: ['wind'],
         texts: [
-            { show: 'place', content: 'You hold the amulet flat on your palm. The green light at its center swings, steadies, and stays pointing the same way when you turn your hand. [[It\'s a compass.]] You feel briefly like a genius.' },
-            { show: 'place', content: 'You follow it out of the square and through a crooked lane, stepping over a cartwheel, a birdcage, one small shoe. Nobody moves behind the shutters. But halfway down there is a painted sign, and under the sign, light.' },
-            { show: 'place', content: 'It is a shop of some kind, half sunk below street level. You climb down the steps, push the low door, and a bell jingles. After an hour of silence it sounds like a gunshot.' },
-            '"We\'re [[open]]!" bellows a loud, wretched voice. Behind the counter sits an old man the size and shape of a barrel. "What might you be in search for, young traveler?"'
+            { art: 'AMULET', content: 'You hold the amulet up by its chain. The green part swings, and steadies, and goes on pointing the same way when you turn your hand. [[It is a compass.]] You wonder what it thinks is north.' },
+            { art: 'STREET_RUINS', content: 'You follow it out of the square and down a crooked lane, stepping over a cartwheel, a birdcage, one small shoe. Nobody moves behind the shutters. You can hear them not moving.' },
+            { art: 'RAGNOR_STEPS', sound: 'bell', content: 'There is a sign, too burned to read, and beside it some steps that go down a long way for a shop. At the bottom is a door with light around the edges. You push it, and a bell rings.' },
+            { art: 'RAGNOR_CELLAR', ambience: ['fire', 'clock'], content: 'It is a cellar. There are bottles up to the ceiling, and a fire somewhere, and a clock. It takes you a moment to understand why the clock is a comfort. It is the first one that you have heard since you came here.' },
+            '"Shut the door," says somebody. "You\'re letting the outside in." The man at the counter is not tall, but he is wide, and there is an axe within reach of either hand. "Buying, or lost?"'
         ],
         choices: [
-            { text: "I don't know exactly", next: 'InventoryExplanation' },
-            { text: 'What do you have here?', next: 'SalesExplanation' }
+            { text: 'Lost', next: 'InventoryExplanation' },
+            { text: 'Buying', next: 'SalesExplanation' }
         ]
     },
     InventoryExplanation: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
-        texts: [
-            '"Hmm. A confused one, aren\'t ya?" He has an accent you could almost swear was British, at least where you come from.',
-            '"Where are you from?!" This is a different voice, deep enough to rattle the bottles. A tall figure in dented armor has risen from a stool behind the door. "I said, where from?"',
-            '"Around," you say, for lack of anything better. The armored man considers this. "Do they not have sun in Around? You look awfully pale."',
-            '"As I was saying, before the oaf interrupted," says the shopkeeper. "That pouch on your waist. Holds as much as you want it to hold. Good pouch, that. I should know, I sold it." He squints at you. "To whoever you were [[before]]."',
-            'He lets that sit there a moment, then waves it away like smoke. "None of my business. My name is [[Ragnor]]. Fill \'er up with whatever you deem worthy."'
-        ],
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
         do: { flags: { knowsBody: true } },
+        texts: [
+            '"Lost," he says. He looks at your face for too long. Then he looks at the pouch on your belt. "I sold that. Good pouch. Holds more than it should. I sold it to whoever you were [[before]]."',
+            { art: 'ARMOURED_MAN', voice: 'The armoured man', content: '"Sit," says another voice. You had taken it for a suit of armour that somebody had propped up by the wall. It is playing cards. "Sit, or stand. But not behind me."' },
+            { art: 'ARMOURED_MAN', content: 'It turns over a card. There is a second hand of cards on the table, face down, in front of nobody. It seems to be losing.' },
+            { show: 'RagnorSmirk', content: '"He came in to wait until the fires went out," says the man at the counter. "I\'m [[Ragnor]]. I don\'t ask what\'s under the helmet, and he doesn\'t ask what\'s in the stew."' }
+        ],
         choices: [
             { text: 'You knew who I was before?', next: 'BodyQuestion' },
+            { text: 'So what is under the helmet?', next: 'HelmetQuestion', do: { annoy: { Ragnor: 1 }, flags: { askedHelmet: true } } },
             { text: 'What are you selling?', next: 'SalesExplanation' }
         ]
     },
-    BodyQuestion: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
+    HelmetQuestion: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, ambience: ['clock'],
         texts: [
-            'Ragnor polishes a bottle that is already clean. "Knew the face. Quiet sort. Came in the day before the square burned, bought a pouch and a knife, and asked me the way to the Keeper\'s tower."',
-            '"Never came back. And now here\'s you, with the same face and nobody I know behind it." He puts the bottle down. "If I were you, I would wonder about that. But I\'m not you. That seems to be a popular mistake at the moment."'
+            { art: 'ARMOURED_MAN', content: 'The cards stop.' },
+            { art: 'ARMOURED_MAN', content: 'Nobody says anything. In the quiet you listen for the sound of him breathing. You listen for quite a long time.' },
+            { ambience: ['fire', 'clock'], content: '"I said that I [[don\'t ask]]," says Ragnor. The cards start again.' }
+        ],
+        next: 'SalesExplanation'
+    },
+    BodyQuestion: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            'Ragnor wipes a bottle that is already clean. "Knew the face. Not the name. Paid in full and said thank you, so it stuck."',
+            '"Bought that knife as well. I said that it was a bad knife. They said it only had to last the week." He puts the bottle back, and turns it until the label faces the wall.',
+            '"You\'re not the first to come back in different," he says. "It\'s the shock. That\'s what people say. So I say it too."'
         ],
         next: 'SalesExplanation'
     },
     SalesExplanation: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
         texts: [
-            'The shopkeeper\'s eyes gleam. "Ah, a curious soul! I have potions for your health, blades for the brave, and leather for the sensible. For thirty gold I can do you something a good deal better than that rusty knife you\'re carrying."',
-            'He leans across the counter, and his grin widens until it is mostly gold. "And you\'ll want it, if you\'re headed where I think you\'re headed. They [[always]] ask about the bazaar in the end."'
+            { show: 'RagnorSmirk', content: '"Potions, if you mean to get hurt. Leather, if you mean to get hurt less. And for thirty gold I\'ll sell you something better than that knife, because I\'m the one who has to look at it."' },
+            '"You\'ll be asking about the bazaar next," he says. He is not smiling now. "They all ask about the bazaar. The new ones."'
         ],
         choices: [
-            { text: 'Show me your wares', action: 'shop', next: 'ShopFirstVisit' },
-            { text: 'Tell me about the bazaar first', next: 'Info' }
+            { text: 'Show me what you have', action: 'shop', next: 'ShopFirstVisit' },
+            { text: 'What about the bazaar?', next: 'Info' },
+            { text: 'And if I just took something?', next: 'Threat', do: { annoy: { Ragnor: 2 }, shadow: 1, flags: { threatened: true } } }
         ]
     },
-    MoreInfo: {
-        at: 'MERCHANTS_SHOP', show: 'Eliza',
+    Threat: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, ambience: ['clock'],
         texts: [
-            '"This is Beggerit. What is left of it," says Eliza. "It was beautiful once. There were lanterns across every street, and on market nights you could not hear yourself think."',
-            { show: 'MerchantRagnor', content: '"Then [[T\'Kr]] happened," says Ragnor. "God of chaos. Raised from the dead by person or persons unknown. Flattened the square, ripped a hole in the sky, and wandered off to the mountains like a drunk leaving a wedding."' },
-            { show: 'Eliza', content: '"Most people got out. Not all of them." She folds a cloth in half, then in half again. "The proper authorities say they have it under control."' },
-            { show: 'MerchantRagnor', content: 'Ragnor makes a noise that tells you what he thinks of the proper authorities.' }
+            { art: 'ARMOURED_MAN', content: 'The cards stop.' },
+            '"You could," says Ragnor. He does not reach for either of the axes. He only looks tired. "People have. We put them out in the lane afterwards, and in the morning somebody has always been and [[tidied them away]]."',
+            { sound: 'thud', content: 'He takes the big axe down from its hook on the wall and puts it under the counter, where you can\'t see it. "Now then," he says. "The bazaar."' }
+        ],
+        next: 'Info'
+    },
+    MoreInfo: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: [
+            '"This is Beggerit," says Eliza. "What is left. There used to be lanterns across every street. My brother and I used to count them on the way home."',
+            { show: 'MerchantRagnor', content: '"Then [[T\'Kr]] came through," says Ragnor. "Went over us the way a cart goes over a frog. I don\'t think it knew. There was one in my grandfather\'s time as well. You sweep up."' },
+            '"Most people got out. Not all of them." She folds a cloth in half, and then in half again, until it will not go any smaller. "The Keeper is writing everybody down. He has been very kind about it. He came here himself."'
         ],
         choices: [
-            { text: 'Show me your wares', action: 'shop', next: 'ShopFirstVisit' },
+            { text: 'Show me what you have', action: 'shop', next: 'ShopFirstVisit' },
             { text: "I'm looking for the bazaar", next: 'Info' }
         ]
     },
     ShopFirstVisit: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
-        texts: ['"Pleasure doing business. Or it would be, if you\'d haggle a bit. Takes the fun out of robbing you." Ragnor drums his fingers on the counter. "Now then. The bazaar. You\'d better hear it from the beginning."'],
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            { art: 'COINS', sound: 'pen', content: 'Ragnor writes it in the ledger. There are three kinds of handwriting on the page. One of them is round, and careless, and it stops halfway down.' },
+            'He sees you looking, and shuts the book. "The bazaar," he says. "You\'d better hear it from her."'
+        ],
         next: 'Info'
     },
     Info: {
-        at: 'MERCHANTS_SHOP', show: 'Eliza',
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         do: { flags: { metEliza: true } },
         texts: [
-            { content: 'A young woman comes through from the back with an armful of herbs. She has hair the color of autumn leaves, and she stops dead when she hears the word "bazaar". "This is my daughter, [[Eliza]]," says Ragnor, much more quietly.', when: (g) => !g.flag('rescued') },
-            '"The bazaar didn\'t burn," says Eliza. "That is the strange part. When the rift opened, the clock over the market struck, and it never finished striking. Everyone who was in there is [[still]] in there. Standing up. Eyes open."',
-            '"You can walk in. People have. You can walk right up to them and touch their faces, and they are warm." She puts the herbs down. She has crushed most of them. "My brother went out for bread that morning. His name is [[Tobin]]. He was wearing a red scarf, because I made him wear it."',
-            { show: 'MerchantRagnor', content: 'Nobody says anything for a moment. Ragnor looks at the shelves, the ledger, the lamp. "She\'d go herself if I didn\'t lock the door," he says at last. "So I lock the door."' },
-            { show: 'Eliza', content: 'Eliza reaches under the counter and unrolls a sheet of stained parchment. "It\'s a delivery map. Every street in Beggerit. It is yours if you will look for him while you are looking for whatever [[he]] sent you for."' }
+            { art: 'RAGNOR_BACKROOM', content: 'A young woman is standing in the door of the back room with her arms full of herbs. You do not know how long she has been there. "My daughter," says Ragnor, much more quietly. "[[Eliza]]."', when: (g) => !g.flag('rescued') },
+            '"The bazaar did not burn," says Eliza. "That is the strange part. When the sky tore, the market clock began to strike, and it never finished. Everybody who was in there is [[still]] in there. Standing up. With their eyes open."',
+            { art: 'HERBS', content: '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust, and she goes on grinding.' },
+            '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."',
+            { show: 'MerchantRagnor', content: '"She\'d go herself if I didn\'t lock the door," says Ragnor. "So I lock the door. She hasn\'t forgiven me. I\'d think less of her if she had."' },
+            'Eliza unrolls a sheet of stained parchment on the counter, and holds the corners down with both hands. "This was his. Every street in Beggerit. It is yours, if you will look for him."'
         ],
         choices: [
-            { text: "I'll look for him. I promise", next: 'TakeMap', do: { flags: { promise: true }, light: 1 } },
+            { text: "I'll find him. I promise", next: 'TakeMap', do: { flags: { promise: true }, light: 1 } },
             { text: "I'll keep an eye out", next: 'TakeMap' },
-            { text: 'And what is it worth to you?', next: 'TakeMapPaid', do: { shadow: 1, gold: 20, flags: { greedy: true } } }
+            { text: 'What is it worth to you?', next: 'TakeMapPaid', do: { shadow: 1, gold: 20, annoy: { Ragnor: 1, Eliza: 1 }, flags: { greedy: true } } }
         ]
     },
     TakeMapPaid: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
-        texts: ['The room gets colder. Ragnor counts out twenty gold, one coin at a time, and does not blink while he does it. "There," he says. "Now you\'re the kind of person I understand."'],
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            { art: 'COINS', sound: 'coins', content: 'Ragnor counts out twenty gold, one coin at a time. It takes him a long while, because he does not look at the coins. He looks at you.' },
+            '"There," he says. "Now we both know."'
+        ],
         next: 'TakeMap'
     },
     TakeMap: {
-        at: 'MERCHANTS_SHOP', show: 'Eliza',
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         do: {
             discover: ['ASHEN_ROAD', 'TOWN_SQUARE', 'MERCHANTS_SHOP', 'DARK_ALLEY', 'DROWNED_LANTERN', 'BAZAAR_STREETS'],
             objective: 'Go through the Dark Alley to reach the bazaar', items: [['minor_health', 1]], flags: { hasMap: true }
         },
         texts: [
-            'You take the map. It is covered in Tobin\'s handwriting: which doors stick, which dogs bite, which grandmothers will try to feed you.',
-            '"Open it whenever you have a quiet moment," says Eliza. "The scroll at the top of your sight, there. If a place is marked, you can walk to it. The [[Drowned Lantern]] is safe, if you need to rest. The fire is still burning. Nobody knows why."',
-            { content: '"There is only one way into the bazaar now, and that is the alley. Take this." She gives you a potion. "Something has moved in there. It doesn\'t like lamps."', when: (g) => !g.flag('beastSlain') },
-            { content: '"The only way into the bazaar is the alley, and I hear it has been quieter lately." She looks at the fresh cuts on your hands, and gives you a potion. "Thank you for that, by the way."', when: (g) => g.flag('beastSlain') }
+            'The map is covered in round, careless handwriting: which doors stick, which dogs bite, which grandmothers will try to feed you. Somebody has gone over it afterwards, in ink, and crossed out some of the grandmothers.',
+            '"The scroll at the top of your sight will open it," says Eliza. "If a place is marked, you can walk to it. The [[Drowned Lantern]] is safe, if you have to sleep. The fire there has not gone out. We don\'t know who is feeding it."',
+            { sound: 'glass', content: '"The only way into the bazaar now is through the alley." She gives you a potion, and closes your fingers around it. "Something has moved in there. It doesn\'t like lamps."', when: (g) => !g.flag('beastSlain') },
+            { sound: 'glass', content: '"The only way into the bazaar is through the alley. It has been quieter." She looks at the fresh cuts on your hands. She gives you a potion, and she does not ask.', when: (g) => g.flag('beastSlain') }
+        ],
+        next: 'ElizaTable'
+    },
+    ElizaTable: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, art: 'EMPTY_CHAIR',
+        texts: [
+            'There is a table in the back room, laid for three. There are three candles on it, and somebody has lit two.',
+            { voice: 'Eliza', content: '"He will be hungry," says Eliza, when she sees you looking.' }
+        ],
+        choices: [
+            { text: 'Say nothing', next: 'ElizaAsks' },
+            { text: 'Sit down in the empty chair', next: 'ChairTaken', do: { annoy: { Eliza: 1 }, flags: { satInChair: true } } }
+        ]
+    },
+    ChairTaken: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, art: 'EMPTY_CHAIR',
+        texts: [
+            'It is only a chair. You are tired. You sit down in it, and the seat is [[warm]].',
+            { voice: 'Eliza', sound: 'glass', content: 'Eliza takes the plate away from in front of you without a word. She washes it, although there was nothing on it, and she dries it for a very long time.' }
+        ],
+        next: 'ElizaAsks'
+    },
+    ElizaAsks: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: [
+            '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
+            '"Do you remember your mother\'s voice?"'
+        ],
+        choices: [
+            { text: 'Every word', next: 'ElizaAnswered', do: { nudge: 0.04, flags: { voiceAnswer: 'Every word' } } },
+            { text: 'The sound, but not the words', next: 'ElizaAnswered', do: { flags: { voiceAnswer: 'The sound, but not the words' } } },
+            { text: 'No', next: 'ElizaAnswered', do: { nudge: -0.04, flags: { voiceAnswer: 'No' } } }
+        ]
+    },
+    ElizaAnswered: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: [
+            { sound: 'pen', content: '"Thank you," says Eliza. She writes it on a scrap of paper, folds it very small, and puts it in a jar with the others. It is a large jar.' }
         ],
         next: 'ShopHub'
     },
     ShopHub: {
-        at: 'MERCHANTS_SHOP', hub: true, show: 'MerchantRagnor',
+        at: 'MERCHANTS_SHOP', hub: true, show: 'MerchantRagnor', ...SHOP_SOUND,
         texts: (g) => [
-            g.flag('bazaarSeen') && !g.flag('toldShop') ? '"You\'ve been inside," says Ragnor. It isn\'t a question. "You\'ve got that look, like you\'re still listening for something. Buy a potion. Buy two."'
-                : g.tally.fights > 2 ? 'Ragnor looks you up and down and counts your limbs. "Still four. Good. Dead customers never come back, and the ones that do ask for refunds."'
-                : 'The shop is warm and smells of leather and metal. Ragnor pretends to read his ledger. Eliza pretends she is not watching the door.'
+            // How they feel about you comes first; otherwise, what has happened.
+            g.annoyed.Ragnor >= 2 ? 'There is an empty hook on the wall where the big axe used to hang. Ragnor sees you looking. "Sold," he says. You both know that nobody else has been in.'
+                : g.annoyed.Eliza >= 2 ? { art: 'RAGNOR_BACKROOM', content: 'Somebody has moved the strong potions to the top shelf, behind the lamp oil. Eliza is in the back room with the door half shut. She does not come out.' }
+                : g.annoyed.Ragnor === 1 ? '"You again," says Ragnor, without looking up. "The shelves haven\'t moved."'
+                : g.flag('bazaarSeen') ? { show: 'RagnorSmirk', content: '"You\'ve been inside," says Ragnor. It isn\'t a question. "You\'re walking like them. Like you\'re waiting to be allowed." He pushes the good chair towards you with his foot.' }
+                : g.tally.fights > 2 ? { show: 'RagnorSmirk', content: 'Ragnor looks you up and down and counts your limbs. "Still four," he says. "Good. Dead customers never come back. Mostly."' }
+                : { art: 'RAGNOR_CELLAR', content: 'The fire ticks, and the clock ticks, and now and then a card is turned over. Ragnor pretends to read his ledger. Eliza pretends that she is not watching the door.' }
         ],
         choices: [
             { text: 'Browse the shelves', hint: 'Weapons, armor, potions', action: 'shop' },
             { text: 'Talk to Eliza', next: 'ElizaTalk' },
             { text: 'Any advice for a fight?', next: 'RagnorAdvice' },
-            { text: 'Leave the shop', next: 'LeavingShop' }
+            { text: 'Leave the shop', next: (g) => (g.flag('sleepAnswer') ? 'LeavingShop' : 'RagnorAsks') }
         ]
     },
     RagnorAdvice: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
+        at: 'MERCHANTS_SHOP', show: 'RagnorSmirk', ...SHOP_SOUND,
         texts: [
-            '"Advice is free. Good advice is on the second shelf." He relents. "All right. Everything that wants to kill you tells you how, first. A big swing you [[block]]. A sharp point you [[parry]]. Anything wide, you get out of the way."',
-            '"Same with their guards. Hard ones need a heavy hand, slanted ones need a deep thrust, and if the thing goes all smoke and slippery, be [[quick]]. And change your footing! I\'ve buried three men who only knew the one stance."'
+            '"Advice is free. Good advice is on the second shelf." He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
+            '"Same with their guards. Hard ones want a heavy hand. Slanted ones want a deep thrust. If it goes to smoke on you, be [[quick]]. And change your footing. I\'ve buried three men who only knew the one stance, and I liked two of them."'
         ],
         next: 'ShopHub'
     },
     ElizaTalk: {
-        at: 'MERCHANTS_SHOP', show: 'Eliza',
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: (g) => (g.flag('tobin') === 'saved' ? [
-            'You tell her. The red scarf, the beam, how you dragged him clear. That he is still frozen, but that he is safe, and warm, and that he had the bread.',
-            'Eliza sits down on a sack of flour and laughs with both hands over her face, and it takes her a while to stop. "Of course he had the bread," she says. "He is so [[stupid]]."'
+            'You tell her. The red scarf, the beam, how you dragged him clear of it. That he is still frozen, but he is safe, and he is warm, and he had the bread.',
+            { art: 'ELIZA_STANDING', do: { annoy: { Ragnor: -9, Eliza: -9 } }, content: 'She laughs, with both hands over her mouth, and it takes her a while to stop. "Of course he had the bread," she says. "He is so [[stupid]]." It is the first time that you have seen her face with nothing in front of it.' }
         ] : g.flag('tobin') === 'robbed' ? [
-            'She asks if you have seen him. You say it is a big bazaar. Tobin\'s coins are very heavy in your pouch, and you have the odd feeling that she can hear them.',
-            '"Yes," says Eliza after a moment. "I suppose it is."'
+            { content: 'She asks if you have seen him. You say that it is a big bazaar. Tobin\'s coins are very heavy in your pouch, and you have the odd feeling that she can hear them.', do: g.flag('elizaHeard') ? {} : { annoy: { Eliza: 2 }, flags: { elizaHeard: true } } },
+            '"Yes," says Eliza, after a moment. "I suppose it is."'
         ] : g.flag('tobin') === 'left' ? [
             'You tell her that you saw him. You tell her that he looked peaceful. You do not tell her about the beam.',
             '"But he was all right?" she says. You say that nothing can happen to him while the clock is stopped. It is perfectly true, and you leave very quickly.'
         ] : [
-            '"He is nineteen," says Eliza. "He thinks he is a poet. He is not a poet. He once rhymed \'heart\' with \'cart\' four times in one verse, and the cart was in it for no reason."',
+            { art: 'ELIZA_GRIEF', content: 'You find her at the table with her face in her hands. When she hears you she takes them away, and she is smiling. It is a good smile. You would have believed it.' },
+            '"He is nineteen," she says. "He thinks that he is a poet. He is not a poet. He rhymed \'heart\' with \'cart\' four times in one verse, and I told him so. That was the last thing I told him."',
             '"The scarf is red. Please just look for the red."'
+        ]),
+        choices: (g) => (g.flag('tobin') || g.flag('saidDead') ? undefined : [
+            { text: 'I will look for the red', next: 'ShopHub' },
+            { text: 'He is probably dead, Eliza', next: 'ElizaCold', do: { annoy: { Eliza: 2 }, shadow: 1, flags: { saidDead: true } } }
         ]),
         next: 'ShopHub'
     },
+    ElizaCold: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, ambience: ['clock'],
+        texts: [
+            'She does not cry. She nods, slowly, as if you had told her the price of something.',
+            { art: 'EMPTY_CHAIR', voice: 'Eliza', content: '"I would like you to go and stand in the other room now," she says. On the table behind her, one of the two candles has gone out.' }
+        ],
+        next: 'ShopHub'
+    },
+    RagnorAsks: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: ['You are halfway to the door when he says it, to the ledger and not to you.\n\n"How did you sleep?"'],
+        choices: [
+            { text: 'Like the dead', next: 'RagnorNods', do: { nudge: 0.04, flags: { sleepAnswer: 'Like the dead' } } },
+            { text: "I don't think I was asleep", next: 'RagnorNods', do: { flags: { sleepAnswer: "I don't think I was asleep" } } },
+            { text: 'I dreamed about a kitchen', next: 'RagnorNods', do: { nudge: -0.04, flags: { sleepAnswer: 'I dreamed about a kitchen' } } }
+        ]
+    },
+    RagnorNods: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [{ sound: 'pen', content: '"Hm," says Ragnor. He writes it down, in the column where he keeps what people owe. "Mind the third step."' }],
+        next: 'LeavingShop'
+    },
     LeavingShop: {
-        at: 'MERCHANTS_SHOP', hub: true, show: 'place',
+        at: 'MERCHANTS_SHOP', hub: true, show: 'place', music: false, ambience: ['wind'], art: 'RAGNOR_STEPS',
         texts: (g) => [
-            g.flag('beastSlain') ? 'You climb the steps back up to street level. The lane is grey and silent. The alley mouth is only a doorway now, and beyond it, the bazaar.'
-                : 'You climb the steps back up to street level. The lane bends once and then narrows into the alley. There is a lamp at the entrance. As you watch, something inside reaches out and gently puts it out.'
+            g.flag('beastSlain') ? 'You climb the steps back up to the street, and you hear him lock the door behind you. The alley is only a doorway now, and beyond it is the bazaar.'
+                : 'You climb the steps back up to the street, and you hear him lock the door behind you. The lane bends once and then narrows into the alley. There is a lamp at the entrance. As you watch, something inside reaches out and gently puts it out.'
         ],
         choices: [
             { text: 'Enter the Dark Alley', next: 'MonsterBattle', when: (g) => !g.flag('beastSlain') },
@@ -457,11 +556,14 @@ export const STORY = {
         next: 'rightDirectionShort'
     },
     rightDirectionShort: {
-        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor',
-        texts: ['You climb down the steps and push open the low door. A bell jingles. The old man behind the counter looks at the blood, the knife and the state of your sleeves. "Ah," he says. "You\'ve met the alley. What might you be in search for, young traveler? Bandages, I hope."'],
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            { art: 'RAGNOR_STEPS', sound: 'bell', content: 'The steps go down a long way for a shop. You leave a handprint on the wall at every one of them. At the bottom there is a door with light around the edges, and a bell.' },
+            'The man at the counter is not tall, but he is wide. He looks at the blood, and the knife, and the state of your sleeves. "You\'ve met the alley," he says. "Shut the door. Buying, or lost?"'
+        ],
         choices: [
-            { text: "I don't know exactly", next: 'InventoryExplanation' },
-            { text: 'What do you have here?', next: 'SalesExplanation' }
+            { text: 'Lost', next: 'InventoryExplanation' },
+            { text: 'Buying', next: 'SalesExplanation' }
         ]
     },
     AlleyExit: {
@@ -1144,7 +1246,7 @@ export const STORY = {
         do: { objective: 'Say goodbye, then leave by the East Gate' },
         texts: (g) => (g.flag('tobinDead') ? [
             { show: 'place', content: 'You walk back through streets full of people hugging each other. The bell is still ringing. At the shop the door is standing open, for the first time since you have known it.' },
-            'They have already heard. Eliza is sitting on the floor behind the counter with a red scarf in her lap. She does not look up when you come in.',
+            { art: 'ELIZA_GRIEF', content: 'They have already heard. Eliza is sitting at the table with a red scarf in front of her. She does not look up when you come in.' },
             g.flag('tobin') === 'robbed' ? '"They said that his purse was gone," she says. "Somebody took it before. While he was just standing there." She looks up then, and you see her see it, there on your belt, with her own stitching along the seam.'
                 : g.flag('promise') ? '"You promised," she says. She does not say it in an angry way. You think that it would be easier if she had.'
                 : '"Did you see him in there?" she says. "Before?" You open your mouth. She watches you decide what to say, and that is an answer.',
@@ -1152,8 +1254,8 @@ export const STORY = {
         ] : [
             { show: 'place', content: 'You walk back through streets full of people hugging each other. Someone presses an orange into your hand. The bell is still ringing. At the shop the door is standing open, for the first time since you have known it.' },
             'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." A young man in a red scarf is being hugged hard enough to change his shape.',
-            'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."',
-            { show: 'MerchantRagnor', content: g.flag('greedy') ? 'Ragnor blows his nose like a trumpet. Then he puts twenty gold on the counter, next to the twenty that he gave you before. "I had you wrong," he says gruffly. "I don\'t often. Take it before I recover."'
+            { art: 'ELIZA_STANDING', content: 'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."' },
+            { show: 'RagnorSmirk', content: g.flag('greedy') ? 'Ragnor blows his nose like a trumpet. Then he puts twenty gold on the counter, next to the twenty that he gave you before. "I had you wrong," he says gruffly. "I don\'t often. Take it before I recover."'
                 : 'Ragnor blows his nose like a trumpet, reaches under the counter, and puts down two of the good potions and a heap of coins. "No charge," he says. It clearly causes him physical pain. "Don\'t [[ever]] tell anyone that I said that."' }
         ]),
         next: (g) => (g.flag('tobinDead') ? 'ImdallReturns' : 'ShopGift')
@@ -1240,4 +1342,3 @@ export const STORY = {
         choices: [{ text: 'Return to the main menu', action: 'menu' }]
     }
 };
-

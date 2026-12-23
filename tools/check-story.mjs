@@ -34,7 +34,7 @@ function fight({ monster, options }) {
     let time = PACE.battleSetup + (words(MONSTERS[monster].introText) / PACE.wordsPerMinute) * 60;
     const before = g.exportState();
     for (let attempt = 1; ; attempt++) {
-        const f = new Fight(g, MONSTERS[monster], { ...options, brand: g.flag('brand'), difficulty: 'hard', losses: attempt - 1 });
+        const f = new Fight(g, MONSTERS[monster], { ...options, brand: g.flag('brand'), difficulty: 'hard', nudge: g.nudge, losses: attempt - 1 });
         f.lead = Math.random() < 0.5 ? 'player' : 'monster';
         let over = null;
         while (!over) {
@@ -80,7 +80,7 @@ function playthrough(direct) {
             run.story += PACE.click;
         }
         const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(g));
-        if (scene.choices && !choices.length) throw new Error(`Stuck: ${key} has no available choices`);
+        if (value(scene.choices)?.length && !choices.length) throw new Error(`Stuck: ${key} has no available choices`);
         if (choices.length > 6) throw new Error(`${key} offers ${choices.length} choices; the screen fits 6`);
         if (!choices.length) { key = value(scene.next); continue; }
 
@@ -100,7 +100,9 @@ function playthrough(direct) {
         } else if (c.action === 'menu') return run;
         else if (c.action === 'shop') {
             run.story += PACE.shop;
-            for (const id of MERCHANT_STOCK.MerchantRagnor.items) if (Math.random() < 0.5) g.buy(id);
+            let bought = false;
+            for (const id of MERCHANT_STOCK.MerchantRagnor.items) if (Math.random() < 0.5 && g.buy(id).success) bought = true;
+            g.leftShop(bought, g.stats.gold >= 10);
             key = value(c.next) || key;
         } else if (c.action === 'map') {
             run.story += PACE.map;

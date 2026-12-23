@@ -41,13 +41,14 @@ class ShopModal {
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.close(); });
     }
 
-    /** Resolves when the player closes the window. */
+    /** Resolves when the player closes the window, with { bought, couldBuy }. */
     open(merchant) {
         this.merchant = MERCHANT_STOCK[merchant];
         this.tab = 'all';
+        this.bought = false;
         this.feedback.textContent = '';
         this.el.querySelector('#shopkeeperName').textContent = this.merchant.name;
-        this.el.querySelector('#shopkeeperDialogue').textContent = `"${this.merchant.greeting}"`;
+        this.el.querySelector('#shopkeeperDialogue').textContent = `"${this.merchant.greeting(gameLogic)}"`;
         this.render();
         this.el.classList.add('open');
         return new Promise((resolve) => { this.resolve = resolve; });
@@ -55,12 +56,14 @@ class ShopModal {
 
     close() {
         this.el.classList.remove('open');
-        this.resolve?.();
+        const couldBuy = Boolean(this.merchant?.items.map(getItem).some((i) => i.cost <= gameLogic.stats.gold && !gameLogic.withheld(i.id) && (i.type === 'consumable' || !gameLogic.has(i.id))));
+        this.resolve?.({ bought: this.bought, couldBuy });
         this.resolve = null;
     }
 
     buy(id) {
         const result = gameLogic.buy(id);
+        if (result.success) this.bought = true;
         const better = result.success && ((result.item.type === 'weapon' && result.item.damage > gameLogic.weapon.damage) || result.item.type === 'armor');
         if (better) gameLogic.equip(id);
         gameAudio.play(result.success ? 'block' : 'miss');
@@ -77,12 +80,13 @@ class ShopModal {
             .map((i) => {
                 const stat = i.type === 'weapon' ? `Damage ${i.damage}` : i.type === 'armor' ? `Defense ${i.defense}` : i.effect.type === 'heal' ? `Restores ${i.effect.value}` : `+${i.effect.value} damage`;
                 const owned = i.type !== 'consumable' && gameLogic.has(i.id);
-                const label = owned ? 'Owned' : `Buy for ${i.cost}g`;
+                const refused = gameLogic.withheld(i.id);
+                const label = owned ? 'Owned' : refused ? 'Not for sale' : `Buy for ${i.cost}g`;
                 const have = i.type === 'consumable' && gameLogic.count(i.id) ? ` (you have ${gameLogic.count(i.id)})` : '';
                 return `<div class="shop-item-card">${itemArt(i, 'shop-item-img')}
                     <div class="shop-item-details"><div class="shop-item-title">${i.name}${have}</div>
-                    <div class="shop-item-stat-badge">${stat}</div><div class="shop-item-description">${i.description}</div></div>
-                    <button class="shop-buy-action-btn" data-key="${i.id}" ${owned || gameLogic.stats.gold < i.cost ? 'disabled' : ''}>${label}</button></div>`;
+                    <div class="shop-item-stat-badge">${stat}</div><div class="shop-item-description">${refused || i.description}</div></div>
+                    <button class="shop-buy-action-btn" data-key="${i.id}" ${owned || refused || gameLogic.stats.gold < i.cost ? 'disabled' : ''}>${label}</button></div>`;
             }).join('');
     }
 }

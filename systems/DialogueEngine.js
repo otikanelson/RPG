@@ -103,8 +103,10 @@ class DialogueEngine {
     apply(effects) {
         if (!effects) return;
         const g = gameLogic;
-        const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound } = effects;
+        const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound, annoy, nudge } = effects;
         if (flags) g.setFlags(flags);
+        if (annoy) g.annoy(annoy);
+        if (nudge) g.addNudge(nudge);
         if (light) g.tally.light += light;
         if (shadow) g.tally.shadow += shadow;
         if (gold) { g.modifyGold(gold); notify(`${gold > 0 ? '+' : ''}${gold} gold`, 'gold'); }

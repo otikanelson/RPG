@@ -1,0 +1,121 @@
+/**
+ * GameController.js - the traffic controller. It decides what happens next:
+ *
+ *     scene -> choice -> next scene
+ *                     -> battle -> win: next scene / lose: try again
+ *                     -> map    -> travel -> the scene for that place
+ *
+ * Systems never start each other directly; they all come back here.
+ */
+import gameLogic from './GameLogic.js';
+import gameStorage from './GameStorage.js';
+import dialogueEngine from '../systems/DialogueEngine.js';
+import battleManager from '../systems/BattleLogic.js';
+import mapManager from '../systems/MapManager.js';
+import gameAudio from '../systems/GameAudio.js';
+import textManager from '../ui/TextDesignManager.js';
+import shopModal from '../ui/ShopModal.js';
+import { notify } from '../ui/Effects.js';
+import { MAP_LOCATIONS } from '../data/MapData.js';
+import { STORY, FIRST_SCENE } from '../data/story/part1.js';
+
+export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
+
+class GameController {
+    constructor() {
+        this.state = GAME_STATES.MENU;
+        this.checkpoint = null;      // { scene, place, state } from the start of the current scene
+        this.flow = 0;               // goes up when the player loads, travels or restarts
+    }
+
+    init() {
+        // Count play time only while the page is visible.
+        setInterval(() => { if (!document.hidden && this.state !== GAME_STATES.MENU) gameLogic.playSeconds += 1; }, 1000);
+    }
+
+    newGame() {
+        gameLogic.reset();
+        this.goTo(FIRST_SCENE);
+    }
+
+    loadGame(slot) {
+        const save = slot === 'latest' ? gameStorage.latest() : gameStorage.load(slot);
+        if (!save || !STORY[save.scene]) return false;
+        gameLogic.importState(save.state);
+        this.goTo(save.scene);
+        return true;
+    }
+
+    /** Saves the start of the current scene, so loading never lands in the middle of a fight. */
+    saveGame(slot = 'manual') {
+        if (!this.checkpoint) return false;
+        return gameStorage.save(slot, this.checkpoint);
+    }
+
+    // ---------- the main loop ----------
+    async goTo(key) {
+        const flow = ++this.flow;
+        dialogueEngine.stop();
+        battleManager.stop();
+        while (key && flow === this.flow) key = await this.playScene(key, flow);
+    }
+
+    /** Plays one scene and returns the key of the next one. */
+    async playScene(key, flow) {
+        this.state = GAME_STATES.STORY;
+        this.checkpoint = {
+            scene: key,
+            place: MAP_LOCATIONS[STORY[key].at || gameLogic.map.current]?.name || 'Prologue',
+            state: gameLogic.exportState()
+        };
+        this.saveGame('auto');
+        gameAudio.playMusic(STORY[key].music === false ? null : 'explore');
+
+        const result = await dialogueEngine.play(key);
+        if (!result || flow !== this.flow) return null;
+
+        if (result.battle) return this.fight(result.battle, flow);
+        if (result.action === 'shop') {
+            const visit = await shopModal.open('MerchantRagnor');
+            gameLogic.leftShop(visit.bought, visit.couldBuy);
+        }
+        if (result.action === 'map') mapManager.open();
+        if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
+        return flow === this.flow ? result.next || key : null;
+    }
+
+    async fight({ monster, win, options }, flow) {
+        const before = gameLogic.exportState();
+        for (let losses = 0; ; losses++) {
+            this.state = GAME_STATES.BATTLE;
+            const outcome = await battleManager.start(monster, { ...options, losses });
+            if (!outcome || flow !== this.flow) return null;
+            if (outcome === 'win') return win;
+
+            // Everything spent in the lost fight comes back. What you learned stays.
+            const { knownMoves, tally, playSeconds } = gameLogic.exportState();
+            tally.defeats += 1;
+            gameLogic.importState({ ...before, knownMoves, tally, playSeconds });
+            const canRetreat = gameLogic.map.discovered.includes('DROWNED_LANTERN') && gameLogic.flag('beastSlain');
+            await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${canRetreat ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
+            if (flow !== this.flow) return null;
+            const choice = await textManager.choose([
+                { text: 'Fight again', hint: `Items restored. Start with ${Math.min(3, losses + 1)} Focus${gameLogic.flag('difficulty') === 'brutal' ? '' : ', and it hits softer'}` },
+                ...(canRetreat ? [{ text: 'Fall back to the Drowned Lantern', hint: 'Rest and prepare', retreat: true }] : [])
+            ]);
+            if (flow !== this.flow) return null;
+            if (choice.retreat) return MAP_LOCATIONS.DROWNED_LANTERN.scene(gameLogic);
+            gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.8) - gameLogic.stats.health));
+        }
+    }
+
+    // ---------- map ----------
+    canTravel() { return this.state === GAME_STATES.STORY && dialogueEngine.inHub; }
+
+    travelTo(id) {
+        if (!this.canTravel()) { notify('Finish this scene first', 'error'); return; }
+        this.goTo(MAP_LOCATIONS[id].scene(gameLogic));
+    }
+}
+
+export default new GameController();

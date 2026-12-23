@@ -22,6 +22,10 @@ const freshState = () => ({
     map: { current: null, discovered: [], visited: [], objective: '' },
     knownMoves: {},                              // monster moves you have already seen
     tally: { light: 0, shadow: 0, fights: 0, perfect: 0, defeats: 0 },
+    // How tired of you people are. Nobody says so out loud; it shows in what they say and sell.
+    annoyed: { Ragnor: 0, Eliza: 0 },
+    browsed: 0,                                  // times the shop was opened and nothing was bought
+    nudge: 0,                                    // small difficulty change from the casual questions
     playSeconds: 0
 });
 
@@ -35,8 +39,8 @@ export class GameLogic {
     reset() { this.importState(freshState()); }
 
     exportState() {
-        const { stats, inventory, flags, map, knownMoves, tally, playSeconds } = this;
-        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, playSeconds }));
+        const { stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, playSeconds } = this;
+        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, playSeconds }));
     }
 
     importState(state) {
@@ -56,6 +60,32 @@ export class GameLogic {
     // ---------- story ----------
     flag(name) { return this.flags[name]; }
     setFlags(flags) { Object.assign(this.flags, flags); this.changed(); }
+
+    /** Add to (or take from) somebody's annoyance: annoy({ Ragnor: 1 }). It never goes below 0. */
+    annoy(changes) {
+        for (const [who, amount] of Object.entries(changes)) this.annoyed[who] = Math.max(0, (this.annoyed[who] || 0) + amount);
+        this.changed();
+    }
+
+    /** The casual questions change how hard enemies hit: about 4% each, 12% at most either way. */
+    addNudge(amount) { this.nudge = Math.max(-0.12, Math.min(0.12, this.nudge + amount)); }
+
+    /** Why this item is being kept from you, or null when it is for sale. */
+    withheld(id) {
+        const rule = getItem(id)?.withheld;
+        return rule && !this.has(id) && this.annoyed[rule.by] >= rule.from ? rule.reason : null;
+    }
+
+    /**
+     * Called when the shop window closes. Looking without buying is fine twice; the third time
+     * it starts to annoy Ragnor. It only counts when you could have bought something.
+     */
+    leftShop(bought, couldBuy) {
+        if (bought) { this.browsed = 0; return; }
+        if (!couldBuy) return;
+        this.browsed += 1;
+        if (this.browsed === 3 || this.browsed === 6) this.annoy({ Ragnor: 1 });
+    }
 
     // ---------- equipment ----------
     get weapon() { return getItem(this.inventory.equippedWeapon) || getItem('rusty_knife'); }
@@ -121,6 +151,7 @@ export class GameLogic {
     buy(id) {
         const item = getItem(id);
         if (!item?.cost) return { success: false, error: 'That is not for sale.' };
+        if (this.withheld(id)) return { success: false, error: this.withheld(id) };
         if (item.type !== 'consumable' && this.has(id)) return { success: false, error: `You already own the ${item.name}.` };
         if (this.stats.gold < item.cost) {
             return { success: false, error: `Not enough gold. You need ${item.cost - this.stats.gold} more.` };

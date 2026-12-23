@@ -57,7 +57,7 @@ class BattleManager {
 
         const stance = await battlePreparation.open(calc);
         if (!live()) return null;
-        this.fight = new Fight(gameLogic, data, { ...options, stance, brand: gameLogic.flag('brand'), difficulty: gameLogic.flag('difficulty') });
+        this.fight = new Fight(gameLogic, data, { ...options, stance, brand: gameLogic.flag('brand'), difficulty: gameLogic.flag('difficulty'), nudge: gameLogic.nudge });
         this.hud.classList.add('open');
         this.renderHud();
 

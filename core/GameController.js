@@ -75,7 +75,10 @@ class GameController {
         if (!result || flow !== this.flow) return null;
 
         if (result.battle) return this.fight(result.battle, flow);
-        if (result.action === 'shop') await shopModal.open('MerchantRagnor');
+        if (result.action === 'shop') {
+            const visit = await shopModal.open('MerchantRagnor');
+            gameLogic.leftShop(visit.bought, visit.couldBuy);
+        }
         if (result.action === 'map') mapManager.open();
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
         return flow === this.flow ? result.next || key : null;

@@ -22,6 +22,8 @@ const AMBIENCE_FILES = {};
 const SFX_SYNTH = {
     pen: [0, 0.13, 0.22, 0.4, 0.47, 0.62, 0.86, 0.95, 1.1, 1.34, 1.4].map((t, i) => ['noise', 5200 - (i % 3) * 900, 2600, 0.07 + (i % 4) * 0.02, t, 0.16]),
     page: [['noise', 900, 5000, 0.22, 0, 0.3], ['noise', 4200, 500, 0.3, 0.16, 0.25]],
+    coins: [0, 0.16, 0.3, 0.52].flatMap((t, i) => [['triangle', 2600 + i * 170, 2500 + i * 170, 0.12, t, 0.22], ['sine', 4100 - i * 210, 4000 - i * 210, 0.2, t + 0.01, 0.12]]),
+    glass: [['sine', 2093, 2080, 0.5, 0, 0.2], ['sine', 3322, 3310, 0.35, 0.02, 0.12], ['sine', 1760, 1750, 0.6, 0.19, 0.16]],
     thud: [['sine', 90, 34, 0.5, 0, 1], ['noise', 260, 60, 0.3, 0, 0.5]],
     bell: [['sine', 196, 194, 4, 0, 0.5], ['sine', 466, 462, 2.6, 0, 0.22], ['sine', 742, 738, 1.6, 0, 0.12]],
     hit: [['noise', 900, 180, 0.16, 0, 0.9], ['square', 170, 55, 0.14, 0, 0.45]],
@@ -183,6 +185,9 @@ class GameAudio {
             f.connect(level(0.2));
             [41.2, 41.7, 61.9, 87.6].forEach((hz) => tone('sawtooth', hz, f));
             tone('sine', 0.05, level(70, f.frequency));
+        } else if (name === 'clock') {
+            let tick = false;
+            every(1400, () => { tick = !tick; hit(tick ? 1250 : 980, 0.05, 0.16); hit(tick ? 210 : 170, 0.07, 0.2); });
         } else if (name === 'rain') {
             noise('highpass', 2600, 0.4, level(0.07));
             noise('bandpass', 700, 0.5, level(0.05));

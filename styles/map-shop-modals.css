@@ -363,7 +363,13 @@
     font-weight: bold;
 }
 
-.shop-buy-action-btn:hover {
+.shop-buy-action-btn:disabled {
+    background: #33333b;
+    color: #8a8a94;
+    cursor: default;
+}
+
+.shop-buy-action-btn:not(:disabled):hover {
     background: #45a049;
 }
 

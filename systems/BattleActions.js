@@ -18,7 +18,7 @@ export class Fight {
     /**
      * @param {object} player   GameLogic instance
      * @param {object} data     entry from MONSTERS
-     * @param {object} options  { stance, brand, ally, startHealth, exposed, losses, difficulty, rng }
+     * @param {object} options  { stance, brand, ally, startHealth, exposed, losses, difficulty, nudge, rng }
      */
     constructor(player, data, options = {}) {
         this.player = player;
@@ -38,7 +38,7 @@ export class Fight {
         // After a defeat the next attempt is a little kinder: more Focus, softer hits.
         const losses = options.losses || 0;
         this.focus = Math.min(MAX_FOCUS, losses);
-        this.monster.power *= level.power * (1 - Math.min(level.easeMax, losses * level.ease));
+        this.monster.power *= level.power * (1 + (options.nudge || 0)) * (1 - Math.min(level.easeMax, losses * level.ease));
         this.force = 0;
         this.weakened = 0;
         this.round = 0;

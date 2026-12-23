@@ -3,45 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S.O.T.A - Shadow of the Arcane</title>
+    <title>Shadow of the Arcane</title>
     <link rel="icon" href="Assets/Images/Витая Бездна.jpg">
     <style>
         body {
             margin: 0;
-            padding: 0;
+            height: 100vh;
             background: #000;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            font-family: Arial, sans-serif;
+            gap: 22px;
         }
-        .loader {
-            text-align: center;
-            color: #fff;
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #b57bff;
+            box-shadow: 0 0 10px #a35cff, 0 0 26px #8a3dff, 0 0 52px rgba(122, 43, 255, 0.7);
+            animation: glow 1.5s ease-in-out infinite;
         }
-        .loader h1 {
-            font-size: 48px;
-            margin-bottom: 20px;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+
+        .dot:nth-child(2) { animation-delay: 0.25s; }
+        .dot:nth-child(3) { animation-delay: 0.5s; }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0.25; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.15); }
         }
     </style>
 </head>
-<body>
-    <div class="loader">
-        <h1>Shadow of the Arcane</h1>
-        <p>Loading...</p>
-    </div>
+<body role="status" aria-label="Loading">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
 
     <script>
-        // Redirect to splash screen
-        setTimeout(() => {
-            window.location.href = 'screens/splash.html';
-        }, 1000);
+        // Long enough for the dots to pulse twice, then on to the splash screen.
+        setTimeout(() => window.location.replace('screens/splash.html'), 3000);
     </script>
 </body>
 </html>

@@ -6,15 +6,15 @@ import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 const INFO_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 512" class="info-icon" aria-hidden="true"><path d="M48 80a48 48 0 1 1 96 0A48 48 0 1 1 48 80zM0 224c0-17.7 14.3-32 32-32l64 0c17.7 0 32 14.3 32 32l0 224 32 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 512c-17.7 0-32-14.3-32-32s14.3-32 32-32l32 0 0-192-32 0c-17.7 0-32-14.3-32-32z"/></svg>';
 
 class CharacterComponent {
-    /** @param {{kind, name, image, description, bio?, rank?}} data */
+    /** @param {{kind, name, image, description, bio?, rank?, focus?}} data */
     constructor(data) {
-        const { kind, name, image, description, bio, rank } = data;
+        const { kind, name, image, description, bio, rank, focus } = data;
         const place = kind === 'location';
         this.element = document.createElement('div');
         this.element.className = 'stage-card';
         // Places show their description; people keep theirs behind the info button.
         this.element.innerHTML = `
-            <div class="stage-art"><img src="${image}" alt="${name}"></div>
+            <div class="stage-art"><img src="${image}" alt="${name}" ${focus ? `style="object-position: center ${focus}"` : ''}></div>
             <div class="stage-caption">
                 <div class="stage-title">
                     <h3 class="stage-name">${name}</h3>
