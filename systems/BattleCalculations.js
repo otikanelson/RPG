@@ -31,6 +31,16 @@ export const ACTIONS = {
     'Counter': { kind: 'defend', beats: null, hint: 'Risky. Strikes back at anything' }
 };
 
+/**
+ * Chosen by the answer to Imdall's first question (story flag "difficulty").
+ * ease: how much softer the enemy hits per lost attempt, and the most it can soften.
+ */
+export const DIFFICULTIES = {
+    hard: { name: 'Hard', health: 1.05, power: 1.08, ease: 0.08, easeMax: 0.32 },
+    veryHard: { name: 'Very Hard', health: 1.15, power: 1.2, ease: 0.05, easeMax: 0.15 },
+    brutal: { name: 'Brutal', health: 1.25, power: 1.36, ease: 0, easeMax: 0 }
+};
+
 export const TYPE_NAMES = {
     heavy: 'Heavy attack', precise: 'Precise attack', sweeping: 'Sweeping attack',
     hardened: 'Hardened guard', angled: 'Angled guard', shifting: 'Shifting guard',

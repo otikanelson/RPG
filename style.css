@@ -24,10 +24,10 @@
    - start-page.css: Start page, navigation, video background
    - modals.css: Generic modal system and popups
    - equipment-modal.css: Equipment inventory modal
-   - game-page.css: Main game interface and navigation
-   - character-components.css: Character info and location displays
-   - player-monster.css: Player stats, health bars, monster stats
+   - game-page.css: Top bar, game layout, story text, choices, player bar
+   - character-components.css: The large picture and its caption
+   - player-monster.css: Enemy bar over the picture
    - map-shop-modals.css: World map and shop interfaces
-   - battle.css: Battle bar, battle buttons, preparation window, notices, hit effects
+   - battle.css: Battle status and buttons, preparation window, notices, hit effects
    - responsive.css: Media queries for all screen sizes
 */

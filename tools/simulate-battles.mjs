@@ -13,7 +13,7 @@ function play({ monster, level, weapon, armor, potions, skill, brand, options = 
     p.addItem(weapon); p.equip(weapon);
     armor.forEach((a) => { p.addItem(a); p.equip(a); });
     p.inventory.consumables = { ...potions };
-    const f = new Fight(p, MONSTERS[monster], { brand, ...options });
+    const f = new Fight(p, MONSTERS[monster], { brand, difficulty, ...options });
     f.lead = Math.random() < 0.5 ? 'player' : 'monster';
     for (let n = 0; n < 200; n++) {
         let r = f.begin();
@@ -51,6 +51,8 @@ const cases = [
 const N = 4000;
 console.log('Win rate / average rounds / health left when winning');
 console.log('fight'.padEnd(34), 'careful player'.padEnd(20), 'average player'.padEnd(20), 'random buttons');
+const difficulty = process.argv[2] || 'hard';
+console.log('Difficulty:', difficulty, '(or run with veryHard / brutal)');
 for (const [monster, level, weapon, armor, potions, options, note] of cases) {
     const cells = [0.9, 0.55, 0].map((skill) => {
         let w = 0, r = 0, h = 0;

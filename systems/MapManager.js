@@ -112,6 +112,8 @@ class MapManager {
         $('location-title-display').textContent = `Current Location: ${MAP_LOCATIONS[current]?.name || 'Unknown'}`;
         $('mapObjective').textContent = objective ? `Goal: ${objective}` : '';
 
+        $('storyGoal').textContent = $('mapObjective').textContent;
+
         const place = MAP_LOCATIONS[this.selected];
         const here = this.selected === current;
         const button = $('mapTravelBtn');

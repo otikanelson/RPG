@@ -12,6 +12,13 @@
  *     choices: [ { text, next, do, when, battle, action } ],
  *     next: 'SceneKey'              where to go when there are no choices
  *   }
+ * A line can also change what you see and hear:
+ *   { art: 'HANDS_ASH',             main picture, from VISUAL_ASSETS.SCENES
+ *     voice: "V'ial Imdall",        small face over the picture ('?' = speech bubble)
+ *     ambience: ['wind', 'drone'],  background sounds, kept until changed ([] = silence)
+ *     sound: 'pen',                 one sound as the line starts
+ *     content: '...' }
+ * art and ambience can be set on the whole scene too. music: false stops the music.
  * content, next, texts and choices may also be functions of the player: (g) => ...
  */
 import gameLogic from '../core/GameLogic.js';
@@ -51,21 +58,28 @@ class DialogueEngine {
         if (scene.at) mapManager.arrive(scene.at);
         this.apply(scene.do);
         let shown = null;
-        const show = (who) => {
-            if (who === shown) return;
-            shown = who;
-            characterManager.showScene({ show: who, place: scene.place }, gameLogic.map.current);
+        const show = (step) => {
+            const who = step.show || scene.show || 'place';
+            const art = step.art || (step.show ? undefined : scene.art);
+            if (`${who}|${art}` !== shown) {
+                shown = `${who}|${art}`;
+                characterManager.showScene({ show: who, art, place: scene.place }, gameLogic.map.current);
+            }
+            characterManager.showSpeaker(step.voice);
+            if (step.ambience) gameAudio.setAmbience(step.ambience);
+            if (step.sound) gameAudio.play(step.sound);
         };
-        show(scene.show || 'place');
+        gameAudio.setAmbience(scene.ambience || []);
 
         const texts = (value(scene.texts) || [])
             .map((t) => (typeof t === 'object' ? t : { content: t }))
             .filter((t) => !t.when || t.when(gameLogic));
+        if (!texts.length) show({});
         const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(gameLogic));
 
         for (let i = 0; i < texts.length; i++) {
             const step = texts[i];
-            show(step.show || scene.show || 'place');
+            show(step);
             this.apply(step.do);
             await textManager.type(value(step.content));
             if (!live()) return null;

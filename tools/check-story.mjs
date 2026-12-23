@@ -19,9 +19,11 @@ const { Fight } = await import('../systems/BattleActions.js');
 const { STANCES, ACTIONS, MAX_FOCUS } = await import('../systems/BattleCalculations.js');
 
 const value = (v) => (typeof v === 'function' ? v(g) : v);
+const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
 
+// Play time is measured on Hard: this test player never prepares, so Brutal would hold it forever.
 // How a person spends time. Silent reading averages about 230 words a minute.
 // Add "fast" on the command line for a speed reader who barely stops to think.
 const PACE = process.argv.includes('fast')
@@ -32,7 +34,7 @@ function fight({ monster, options }) {
     let time = PACE.battleSetup + (words(MONSTERS[monster].introText) / PACE.wordsPerMinute) * 60;
     const before = g.exportState();
     for (let attempt = 1; ; attempt++) {
-        const f = new Fight(g, MONSTERS[monster], { ...options, brand: g.flag('brand'), losses: attempt - 1 });
+        const f = new Fight(g, MONSTERS[monster], { ...options, brand: g.flag('brand'), difficulty: 'hard', losses: attempt - 1 });
         f.lead = Math.random() < 0.5 ? 'player' : 'monster';
         let over = null;
         while (!over) {
@@ -71,6 +73,7 @@ function playthrough(direct) {
         const texts = value(scene.texts).map((t) => (typeof t === 'object' ? t : { content: t })).filter((t) => !t.when || t.when(g));
         for (const t of texts) {
             const n = words(value(t.content));
+            if (t.art && !VISUAL_ASSETS.SCENES[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
             if (/undefined|null|NaN/.test(value(t.content))) throw new Error(`Broken text in ${key}: ${value(t.content)}`);
             if (n > 110) longTexts.add(`${key} (${n} words)`);
             if (!seen) { run.words += n; run.story += (n / PACE.wordsPerMinute) * 60; }

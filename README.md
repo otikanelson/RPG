@@ -28,7 +28,8 @@ On Vercel it runs as it is.
 | `systems/BattleActions.js` | The rules of a round |
 | `systems/BattleLogic.js` | Shows the battle on screen |
 | `systems/MapManager.js` | The World Map window |
-| `ui/`, `managers/` | Text box, windows, left panel, stats |
+| `styles/game-page.css` | **The screen layout:** picture, story panel, player bar |
+| `ui/`, `managers/` | Text box, windows, picture panel, player bar |
 | `tools/` | Two checkers you run with Node (below) |
 
 ## After you change something

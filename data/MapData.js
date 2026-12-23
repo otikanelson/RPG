@@ -18,8 +18,8 @@ export const MAP_LOCATIONS = {
         scene: () => 'RoadRevisit'
     },
     TOWN_SQUARE: {
-        name: 'Town Square', icon: '⛲', x: 19, y: 48, connections: ['MERCHANTS_SHOP', 'DROWNED_LANTERN'], art: L.TOWN_SQUARE,
-        about: 'Once a bustling center of commerce, now a haunting reminder of what was lost. This is where you woke up.',
+        name: 'Town Square', icon: '⛲', x: 19, y: 48, connections: ['MERCHANTS_SHOP', 'DROWNED_LANTERN'], art: L.BURNING_SQUARE,
+        about: 'Once a bustling center of commerce, still burning in places. This is where you woke up.',
         scene: () => 'SquareRevisit'
     },
     MERCHANTS_SHOP: {

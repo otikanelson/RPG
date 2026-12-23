@@ -62,75 +62,58 @@
 
         <!-- ===== GAME ===== -->
         <div id="Game">
-            <!-- LEFT: filled by managers/CharacterManager.js -->
-            <div id="characterInfo"></div>
+            <!-- LEFT: the picture. Who or where: managers/CharacterManager.js -->
+            <section class="stage">
+                <div id="characterInfo"></div>
 
-            <!-- CENTER -->
-            <div class="storySection">
-                <!-- Battle bar: filled by systems/BattleLogic.js -->
+                <!-- Enemy bar, over the picture during a battle: systems/BattleLogic.js -->
                 <div id="monsterStats">
-                    <div class="monster-health-container">
-                        <span class="stat monster-name" id="monsterName"></span>
-                        <div class="health">
-                            <div class="progress-container"><div class="progress-bar monsterHealthBar"></div></div>
-                            <strong id="monsterHealth"></strong>
-                        </div>
-                        <span class="stat">Lv <strong id="monsterLevel"></strong></span>
+                    <div class="monster-line">
+                        <span id="monsterName"></span>
+                        <span>Lv <strong id="monsterLevel"></strong></span>
+                        <strong id="monsterHealth"></strong>
                     </div>
+                    <div class="monster-track"><div class="monsterHealthBar"></div></div>
+                    <span id="battleIntent"></span>
+                </div>
+                <!-- Who is talking, when the picture shows something else -->
+                <div id="speaker" role="img" hidden></div>
+                <div class="diceRoll"><video id="dice" muted playsinline preload="none"></video></div>
+            </section>
+
+            <!-- RIGHT: story and choices together -->
+            <section class="storySection">
+                <div class="story-panel">
+                    <div class="text"><div id="text" aria-live="polite"></div></div>
                     <div class="battle-status">
-                        <span id="battleIntent"></span>
                         <span id="battleNotes"></span>
                         <span class="battle-focus-label">Focus <span id="battleFocus" role="img"></span></span>
                     </div>
+                    <!-- Choices: ui/TextDesignManager.js -->
+                    <div class="dialogueBtns"></div>
+                    <div class="story-foot"><span id="storyGoal"></span></div>
                 </div>
-
-                <div class="storyNar">
-                    <div class="text">
-                        <div id="text" aria-live="polite"></div>
-                    </div>
-                    <div class="diceRoll"><video id="dice" muted playsinline preload="none"></video></div>
-                </div>
-
-                <div class="storyFunctions">
-                    <!-- Choices: filled by ui/TextDesignManager.js -->
-                    <div class="dialogue"><div class="dialogueBtns"></div></div>
-
-                    <div class="toggle-button-container">
-                        <button class="toggle-stats-equipment" id="toggleBtn" aria-label="Switch between equipment and stats">
-                            <img src="../Assets/Images/backpack.png" alt="" class="toggle-icon">
-                        </button>
-                    </div>
-
-                    <div class="equipped-stats-container">
-                        <div class="equipped" id="equippedContainer">
-                            <span id="equippedText">Equipped Weapon</span>
-                            <button type="button" class="equippedBox" id="equippedBox" title="Open equipment"></button>
-                        </div>
-                        <div class="player-stats-box" id="playerStatsContainer">
-                            <div class="stats-content">
-                                <div class="stat-row">
-                                    <span class="stat-label">Level:</span>
-                                    <div class="stat-bar-container"><div class="stat-bar"><div class="stat-bar-fill" id="levelBarFill"></div></div></div>
-                                    <span class="stat-value" id="levelValue"></span>
-                                </div>
-                                <div class="stat-row">
-                                    <span class="stat-label">Health:</span>
-                                    <div class="stat-bar-container"><div class="stat-bar health-bar"><div class="stat-bar-fill health-fill" id="healthBarFill"></div></div></div>
-                                    <span class="stat-value health-value" id="healthValue"></span>
-                                </div>
-                                <div class="stat-row">
-                                    <span class="stat-label">Gold:</span>
-                                    <div class="gold-display">
-                                        <img src="../Assets/Images/goldImg.png" alt="" class="gold-icon">
-                                        <span class="stat-value gold-value" id="goldValue"></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
+
+        <!-- ===== PLAYER BAR (ui/StatsPanel.js) ===== -->
+        <footer class="player-bar">
+            <div class="player-stat player-health" id="playerHealth">
+                <span class="player-label">Health</span>
+                <div class="player-track"><div id="healthBarFill"></div></div>
+                <span id="healthValue"></span>
+            </div>
+            <div class="player-stat player-level" title="Experience to the next level">
+                <span class="player-label">Level</span>
+                <span id="levelValue"></span>
+                <div class="player-track"><div id="levelBarFill"></div></div>
+            </div>
+            <div class="player-stat player-gold">
+                <img src="../Assets/Images/goldImg.png" alt="Gold">
+                <span id="goldValue"></span>
+            </div>
+            <button type="button" id="equippedBox" title="Open equipment"></button>
+        </footer>
     </div>
 
     <!-- ===== EQUIPMENT WINDOW (ui/EquipmentModal.js) ===== -->

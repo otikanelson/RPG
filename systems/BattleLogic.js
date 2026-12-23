@@ -5,7 +5,6 @@
 import gameLogic from '../core/GameLogic.js';
 import textManager from '../ui/TextDesignManager.js';
 import characterManager from '../managers/CharacterManager.js';
-import statsPanel from '../ui/StatsPanel.js';
 import battlePreparation from './BattlePreparation.js';
 import gameAudio from './GameAudio.js';
 import { Fight } from './BattleActions.js';
@@ -34,7 +33,6 @@ class BattleManager {
         this.hud.classList.remove('open');
         document.body.classList.remove('in-battle');
         this.dice.classList.remove('visible');
-        statsPanel.show(false);
         gameAudio.playMusic('explore');
     }
 
@@ -52,7 +50,6 @@ class BattleManager {
         gameAudio.playMusic('battle');
         characterManager.showMonster(data);
         document.body.classList.add('in-battle');
-        statsPanel.show(true);
         await textManager.type(data.introText);
         if (!live()) return null;
         await textManager.continue('Prepare for battle');
@@ -60,7 +57,7 @@ class BattleManager {
 
         const stance = await battlePreparation.open(calc);
         if (!live()) return null;
-        this.fight = new Fight(gameLogic, data, { ...options, stance, brand: gameLogic.flag('brand') });
+        this.fight = new Fight(gameLogic, data, { ...options, stance, brand: gameLogic.flag('brand'), difficulty: gameLogic.flag('difficulty') });
         this.hud.classList.add('open');
         this.renderHud();
 
@@ -170,7 +167,7 @@ class BattleManager {
     showEffect(fx) {
         if (fx.sound) gameAudio.play(fx.sound);
         const card = characterManager.current;
-        const host = fx.target === 'player' ? $('playerStatsContainer') : card?.imageBox;
+        const host = fx.target === 'player' ? $('playerHealth') : card?.imageBox;
         if (fx.damage) {
             floatText(host, `-${fx.damage}`, fx.target === 'player' ? 'hurt' : fx.big ? 'big' : 'hit');
             if (fx.target === 'player') this.flashScreen();
@@ -200,7 +197,6 @@ class BattleManager {
         const bar = this.hud.querySelector('.monsterHealthBar');
         bar.style.width = `${percent}%`;
         bar.style.background = `linear-gradient(to bottom, hsl(${hue}, 90%, 55%) 0%, hsl(${hue}, 90%, 45%) 50%, hsl(${hue}, 90%, 35%) 100%)`;
-        characterManager.current?.setHealth(monster.health, monster.maxHealth);
 
         let tell = 'Your lead. Open the round.';
         if (lead === 'monster') {

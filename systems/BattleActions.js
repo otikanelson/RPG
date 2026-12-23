@@ -8,7 +8,7 @@
  *
  * Each call returns { lines, effects, over } so the interface can show it and tests can count it.
  */
-import { ACTIONS, STANCES, RIFT_STRIKES, MAX_FOCUS, BattleCalculations } from './BattleCalculations.js';
+import { ACTIONS, STANCES, RIFT_STRIKES, DIFFICULTIES, MAX_FOCUS, BattleCalculations } from './BattleCalculations.js';
 import { monsterLine, playerLine, tauntLine, flavorLine } from './BattleDialogue.js';
 import { getItem } from '../data/ItemRegistry.js';
 
@@ -18,7 +18,7 @@ export class Fight {
     /**
      * @param {object} player   GameLogic instance
      * @param {object} data     entry from MONSTERS
-     * @param {object} options  { stance, brand, ally, startHealth, exposed, losses, rng }
+     * @param {object} options  { stance, brand, ally, startHealth, exposed, losses, difficulty, rng }
      */
     constructor(player, data, options = {}) {
         this.player = player;
@@ -28,7 +28,8 @@ export class Fight {
         this.brand = options.brand || 'light';
         this.ally = options.ally || null;
 
-        const maxHealth = data.stats.health;
+        const level = DIFFICULTIES[options.difficulty] || DIFFICULTIES.hard;
+        const maxHealth = Math.round(data.stats.health * level.health);
         this.monster = {
             ...data.stats, name: data.name, maxHealth,
             health: Math.round(maxHealth * (options.startHealth ?? 1)),
@@ -37,7 +38,7 @@ export class Fight {
         // After a defeat the next attempt is a little kinder: more Focus, softer hits.
         const losses = options.losses || 0;
         this.focus = Math.min(MAX_FOCUS, losses);
-        this.monster.power *= 1 - Math.min(0.32, losses * 0.08);
+        this.monster.power *= level.power * (1 - Math.min(level.easeMax, losses * level.ease));
         this.force = 0;
         this.weakened = 0;
         this.round = 0;

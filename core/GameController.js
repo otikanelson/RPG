@@ -69,7 +69,7 @@ class GameController {
             state: gameLogic.exportState()
         };
         this.saveGame('auto');
-        gameAudio.playMusic('explore');
+        gameAudio.playMusic(STORY[key].music === false ? null : 'explore');
 
         const result = await dialogueEngine.play(key);
         if (!result || flow !== this.flow) return null;
@@ -97,7 +97,7 @@ class GameController {
             await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${canRetreat ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
             if (flow !== this.flow) return null;
             const choice = await textManager.choose([
-                { text: 'Fight again', hint: `Items restored. Start with ${Math.min(3, losses + 1)} Focus, and it hits softer` },
+                { text: 'Fight again', hint: `Items restored. Start with ${Math.min(3, losses + 1)} Focus${gameLogic.flag('difficulty') === 'brutal' ? '' : ', and it hits softer'}` },
                 ...(canRetreat ? [{ text: 'Fall back to the Drowned Lantern', hint: 'Rest and prepare', retreat: true }] : [])
             ]);
             if (flow !== this.flow) return null;

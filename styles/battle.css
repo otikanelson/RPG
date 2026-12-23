@@ -17,67 +17,10 @@
 /* The game font has no "×" sign, so close buttons borrow one that does. */
 .equipment-modal-close, .map-modal-close, .shop-close-x, .sidebar-close { font-family: Arial, sans-serif; }
 
-/* The rank / level labels under the portrait were too small to read. */
-.character-stats-panel .stat-label,
-.character-stats-panel .stat-text-value,
-.character-stats-panel .stat-value { font-size: 14px; }
-.character-stats-panel .stat-label { min-width: 58px; }
 
-/* ========== STORY TEXT ========== */
-#text { white-space: pre-line; }
-#text .pending { visibility: hidden; }
-
-/* Center short text, but let long text scroll from its first line. */
-.text { align-items: safe center; cursor: pointer; }
-
-.skip-instruction {
-    position: absolute;
-    right: 24px;
-    bottom: 16px;
-    z-index: 5;
-    color: #94a3b8;
-    font-size: 13px;
-    pointer-events: none;
-}
-
-.hide-character #characterInfo { display: none; }
-
-.character-description[hidden] { display: none; }
 .item-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 30px; }
 
-/* ========== CHOICE BUTTONS ========== */
-.storyFunctions { flex-shrink: 0; }
-.storyFunctions .dialogueBtns { gap: 6px; max-height: 100%; }
-
-.dialogueBtns[data-layout="two"],
-.dialogueBtns[data-layout="battle"] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.dialogueBtns[data-layout="battle"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-.dialogueBtns button {
-    flex-direction: column;
-    min-height: 34px;
-    padding: 4px 10px;
-    line-height: 1.15;
-}
-
-.dialogueBtns[data-layout="two"] button,
-.dialogueBtns[data-layout="battle"] button { width: 100%; }
-.dialogueBtns[data-layout="two"] button { font-size: 15px; }
-.dialogueBtns[data-layout="battle"] button { min-height: 52px; }
-
-.dialogueBtns small {
-    margin-top: 2px;
-    color: #a9c4ea;
-    font-size: 12px;
-    font-weight: normal;
-}
-
-.dialogueBtns button:disabled { opacity: 0.55; transform: none; box-shadow: none; }
-
+/* ========== BATTLE BUTTONS ========== */
 .dialogueBtns .tone-item { background: linear-gradient(135deg, #0d3b1e 0%, #06200f 100%); }
 .dialogueBtns .tone-stance { background: linear-gradient(135deg, #3d2a08 0%, #211604 100%); }
 .dialogueBtns .tone-rift { background: linear-gradient(135deg, #3d1470 0%, #1d0838 100%); }
@@ -88,31 +31,25 @@
     50% { box-shadow: 0 0 20px rgba(179, 136, 255, 1); }
 }
 
-/* ========== BATTLE BAR ========== */
-#monsterStats { margin-bottom: 0; padding: 8px 16px; flex-shrink: 0; }
-#monsterStats.open { display: block; }
-#monsterHealth { white-space: nowrap; }
-
-.monster-health-container .health { flex-direction: row; align-items: center; gap: 10px; }
-.monster-health-container .health strong { font-size: 14px; }
-.monster-health-container .progress-bar { animation: none; box-shadow: none; }
-
+/* ========== BATTLE STATUS ========== */
 .battle-status {
-    display: flex;
+    display: none;
+    flex-shrink: 0;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 4px 16px;
-    margin-top: 6px;
-    color: #ffe4e4;
-    font-size: 14px;
+    color: #cbd5e1;
+    font-size: 15px;
 }
 
+.in-battle .battle-status { display: flex; }
+.in-battle .story-foot { display: none; }
+
 #battleIntent {
-    padding: 2px 10px;
+    padding: 3px 12px;
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
+    background: rgba(0, 0, 0, 0.7);
 }
 
 #battleIntent[data-kind="attack"] { color: #ffb199; }
@@ -133,18 +70,12 @@
 
 #battleFocus i.full { background: #b388ff; border-color: #fff; box-shadow: 0 0 10px #b388ff; }
 
-/* Battle rounds can be long: keep the enemy's next move on screen without scrolling. */
-.in-battle .text { padding: 8px 16px; }
-.in-battle #text { font-size: 17px; line-height: 1.45; padding: 6px 12px; }
-
 /* ========== HIT EFFECTS ========== */
-.character-image-container { position: relative; }
-.player-stats-box { position: relative; }
-.character-image-container.hit { animation: hitShake 0.3s ease; }
-.character-image-container.hit-big { animation: hitShake 0.55s ease; }
-.character-image-container.hit .character-image,
-.character-image-container.hit-big .character-image { animation: hitFlash 0.35s ease; }
-.character-image-container.phase-shift .character-image { animation: phaseShift 1.4s ease; }
+.stage-art.hit { animation: hitShake 0.3s ease; }
+.stage-art.hit-big { animation: hitShake 0.55s ease; }
+.stage-art.hit img,
+.stage-art.hit-big img { animation: hitFlash 0.35s ease; }
+.stage-art.phase-shift img { animation: phaseShift 1.4s ease; }
 
 @keyframes hitShake {
     0%, 100% { transform: translateX(0); }
@@ -179,7 +110,7 @@
     top: 40%;
     z-index: 20;
     transform: translateX(-50%);
-    font-size: 30px;
+    font-size: 42px;
     font-weight: bold;
     color: #fff;
     white-space: nowrap;
@@ -189,7 +120,7 @@
 }
 
 .float-text--hit { color: #ffd54f; }
-.float-text--big { color: #ff8a50; font-size: 46px; }
+.float-text--big { color: #ff8a50; font-size: 64px; }
 .float-text--hurt { color: #ff5252; }
 .float-text--heal { color: #69f0ae; }
 .float-text--miss { color: #cbd5e1; font-size: 24px; }
@@ -201,10 +132,8 @@
     100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
 }
 
-.stat-bar-fill.health-fill.is-low { background: linear-gradient(to right, #ff5252, #b71c1c); box-shadow: 0 0 10px rgba(255, 82, 82, 0.8); }
-.in-battle .player-stats-box .stat-bar { height: 10px; }
-.in-battle .toggle-button-container { display: none; }
-.stat-value.health-value { white-space: nowrap; }
+
+.player-health .float-text { top: -34px; }
 
 /* ========== PREPARE FOR BATTLE ========== */
 .battle-prep-modal {
@@ -313,7 +242,6 @@
 .equipment-modal .equipment-item-name { font-size: 12px; }
 .equipment-modal .equipment-item-stats { font-size: 12px; color: #f5deb3; }
 .equipment-modal-close { font-size: 24px; }
-.equippedBox { font: inherit; }
 
 /* ========== POPUPS AND NOTICES ========== */
 .popup { max-width: min(440px, 90vw); }
@@ -370,59 +298,20 @@
 #continueButton[hidden] { display: none; }
 
 /* ========== SMALL SCREENS ========== */
-@media (max-width: 1100px) {
-    .equipped-stats-container { max-width: 260px; }
-    .dialogueBtns[data-layout="battle"] small { font-size: 11px; }
-}
-
-@media (max-width: 968px) {
+@media (max-width: 900px) {
     body { overflow: auto; }
-    #gamePage { height: 100dvh; }
-    .gameTitle p { font-size: 17px; }
-    #Game { flex: 1; min-height: 0; height: auto; }
-    #characterInfo, .character-component, .location-display { min-height: 0; height: 150px; max-height: 150px; flex-direction: row; }
-    #characterInfo { flex-shrink: 0; }
-    .in-battle #characterInfo, .in-battle .character-component { height: 116px; }
-    .character-header, .location-header {
-        writing-mode: horizontal-tb;
-        flex: 1;
-        height: 100%;
-        width: auto;
-        justify-content: center;
-        gap: 10px;
-        border: none;
-    }
-    .character-name, .location-name { writing-mode: horizontal-tb; white-space: normal; max-width: none; text-align: center; }
-    .character-display { order: -1; flex: 0 0 150px; padding: 6px; position: relative; }
-    .character-image-container { width: 100%; height: 100%; }
-    .character-stats-panel, .location-description { display: none; }
-    .character-description { top: 6px; bottom: 6px; }
-    .location-image-container { order: -1; width: 150px; height: 100%; flex: 0 0 150px; padding: 6px; }
-    .storySection { height: auto; min-height: 0; }
-    .storyNar { min-height: 0; }
-    .text { padding: 6px; }
-    #text { font-size: 16px; }
-    .storyFunctions { align-items: stretch; flex-direction: column-reverse; height: auto; max-height: none; gap: 8px; }
-    .dialogue { width: 100%; flex: none; }
-    .dialogueBtns { width: 100%; }
-    .dialogueBtns button { width: 100%; min-height: 42px; font-size: 15px; }
-    .toggle-button-container { display: none; }
-    .equipped-stats-container { max-width: none; width: 100%; flex: none; height: auto; }
-    .equipped { width: 100%; max-width: none; flex-direction: row; padding: 6px 10px; }
-    .equippedBox { height: 46px; min-height: 0; }
-    .equipped-weapon-img, .equipped-potion-img { max-height: 24px; }
-    .equipped-item-display { flex-direction: row; gap: 6px; }
+    .float-text { font-size: 30px; }
+    .float-text--big { font-size: 42px; }
     .equipment-modal-body { flex-direction: column; overflow: visible; }
-    .monster-name, #monsterName { min-width: 0; }
-    .skip-instruction { display: none; }
-    .map-node-label { font-size: 10px; padding: 1px 4px; white-space: normal; width: 74px; text-align: center; line-height: 1.15; }
     .map-node { width: 30px; height: 30px; }
-    .map-node-label { top: 32px; }
+    .map-node-label { top: 32px; width: 74px; padding: 1px 4px; font-size: 10px; line-height: 1.15; text-align: center; white-space: normal; }
     .map-node.label-above .map-node-label { bottom: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .character-image-container, .character-image, .float-text, .map-node.active,
-    .dialogueBtns .tone-rift:not(:disabled), .storyNar::before { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+    .stage-art, .stage-art img, .float-text, .map-node.active, .dialogueBtns .tone-rift:not(:disabled) {
+        animation-duration: 0.01s !important;
+        animation-iteration-count: 1 !important;
+    }
     #Game.player-hit::after { box-shadow: inset 0 0 0 4px rgba(220, 20, 20, 0.8); }
 }

@@ -6,6 +6,7 @@
  * dead links, scenes nobody can reach, and estimates how long the part takes to play.
  */
 import { VISUAL_ASSETS } from '../../systems/VisualAssets.js';
+import { DIFFICULTIES } from '../../systems/BattleCalculations.js';
 
 export const FIRST_SCENE = 'Prologue';
 
@@ -20,43 +21,41 @@ export const STORY = {
     // PROLOGUE - THE AWAKENED RIFT
     // =====================================================================
     Prologue: {
-        place: {
-            name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP,
-            about: 'A second-hand bookshop on an ordinary street, on an ordinary wet evening. The last ordinary thing that will happen to you for some time.'
-        },
+        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['rain'], art: 'BOOK_STORE',
         texts: [
-            'You only came in to get out of the rain.',
-            'The shop is called The Last Page, and it smells of dust and old glue. Somewhere at the back a radio is losing an argument with static. Your phone is at four percent. You decide to look busy until the weather gives up.',
-            'That is when you notice the book. It has no title, no price and no author. It is lying open on a table you are fairly sure was empty a moment ago, and the page is completely blank.',
-            'You lean closer. Ink rises through the paper like something surfacing from deep water. It draws a circle. Then a triangle inside the circle. Then, in small and very neat handwriting, [[your name]].',
-            'The radio stops. So does the rain. Not the sound of it: the rain itself. You can see it through the window, every drop hanging in the streetlight, waiting.'
+            'You just stepped into the bookstore, you came in to get out of the rain. That is all. You will think about it later, how small a reason it was.',
+            'The store is called The Last Page. There is nobody behind the counter. A lamp is on, and beside it is a cup of tea, still steaming, with a skin on it as though it has been there for days.',
+            'The book is on the table by the window. There is no title you can read. Someone has tied buttons to the spine with string. They are the kind that come off children\'s coats.',
+            { art: 'BOOK_OPEN', sound: 'page', content: 'You open it in the middle. The left page is empty. The right page is full, line after line in a small, patient hand, and you have read half of it before you understand that it is a list of [[names]].' },
+            { art: 'BOOK_OPEN', content: 'The last one is yours. The ink is still wet.' },
+            { art: 'BOOK_GLOWING', ambience: ['drone'], content: 'The rain has stopped. Not the sound of it. [[The rain.]] It is hanging outside the window, every drop, and on the empty page a circle has begun to draw itself.' }
         ],
         choices: [
-            { text: 'Touch the sigil', next: 'PrologueTouch', do: { flags: { opened: 'touched' } } },
-            { text: 'Slam the book shut', next: 'PrologueShut', do: { flags: { opened: 'shut' } } }
+            { text: 'Touch the page', next: 'PrologueTouch', do: { flags: { opened: 'touched' } } },
+            { text: 'Close the book', next: 'PrologueShut', do: { flags: { opened: 'shut' } } }
         ]
     },
     PrologueTouch: {
-        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: 'The sigil is warm. It should not be warm.' },
+        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone'], art: 'BOOK_GLOWING',
         texts: [
-            'The page is warm, the way a stone is warm when something has been sleeping on it. Your finger does not stop at the paper. It keeps going.',
-            'You have just enough time to think that this was, on reflection, a stupid thing to do.'
+            'The paper is warm, the way a chair is warm when somebody has only just left it. Your finger does not stop at the page.',
+            'It does not hurt. You will remember being surprised by that.'
         ],
         next: 'Falling'
     },
     PrologueShut: {
-        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: 'The book did not like that.' },
+        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone', 'heartbeat'], art: 'BOOK_CLOSED',
         texts: [
-            'You slam it shut with both hands. Good instincts. For one whole second you feel clever.',
-            'Then the cover opens again, by itself, slowly, like a door being opened by someone who was only ever being polite. The light comes out and takes you by the wrist.'
+            'You close it, and hold it closed with both hands. You can feel it breathing.',
+            { art: 'BOOK_GLOWING', sound: 'page', content: 'It waits until you are tired. Then it opens, gently, like a door opened by someone who knows that you are standing behind it.' }
         ],
         next: 'Falling'
     },
     Falling: {
-        place: { name: 'The Rift', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: 'There is no floor here. You have checked.' },
+        place: { name: 'Nowhere', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone', 'heartbeat'], art: 'VOID',
         texts: [
-            'You fall for a long time. Past the shop. Past the street. Past a mountain with a fortress floating above it, and a forest that turns its head to watch you go by.',
-            'Near the end there is a voice, tired and patient, as if it has done this many times before. "Come along, then," it says. "Let us see how far [[this one]] gets."'
+            'You fall for a long time. There is no wind. There is only the sense of a great many people standing very close to you in the dark, being quiet so as not to frighten you.',
+            { voice: '?', content: 'Somewhere above you, or below, a voice is counting. It is in no hurry. "...five. Six. Seven..."' }
         ],
         next: 'Intro'
     },
@@ -65,51 +64,67 @@ export const STORY = {
     // THE TOWN SQUARE
     // =====================================================================
     Intro: {
-        at: 'TOWN_SQUARE', show: "V'ial Imdall",
-        do: { objective: 'Find out where you are' },
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'heartbeat', 'drone'], art: 'IMDALL_PIPE',
+        do: { objective: 'Wake up' },
         texts: [
-            'Ash. That is the first thing. Ash in the air, ash on your tongue, ash settling on the face of the old man who is leaning over you with a staff in one hand and your wrist in the other, checking for a pulse.',
-            '"Ah. Alive. Splendid." He lets go of your arm. "Welcome, [[Rift Walker!]] I am the great mage of this region. And you, my friend, are an Avatar."'
+            { art: 'HANDS', voice: '?', content: 'Something is counting. It takes you a while to understand that it is a man, and that he is counting [[you]].' },
+            { content: '"...nine. Ten. Ten fingers. Good." He puts your hand down gently, the way you would put down a cup. Ash is falling. Some of it is still warm.' },
+            { art: 'SQUARE_BURNING', ambience: ['wind', 'fire', 'heartbeat', 'drone'], voice: "V'ial Imdall", content: '"You were a long time coming up," he says. "I had begun to worry about the light." He is old, and his sleeves are too short for him, and there is something dark under his nails that he keeps meaning to clean.' },
+            { content: 'He lays two fingers against your throat, and waits, and listens to something that you cannot hear.\n\n"[[Does it hurt?]]"' }
         ],
         choices: [
-            { text: 'Where is... Who are you, exactly?', next: 'mageIntro' },
-            { text: 'What is an avatar?', next: 'avatarDefined' }
+            { text: 'Everywhere', next: 'HeWrites', do: { flags: { difficulty: 'hard' } } },
+            { text: 'Only when I breathe', next: 'HeWrites', do: { flags: { difficulty: 'veryHard' } } },
+            { text: "I can't feel anything", next: 'HeWrites', do: { flags: { difficulty: 'brutal' } } }
         ]
     },
-    mageIntro: {
-        at: 'TOWN_SQUARE', show: "V'ial Imdall",
+    HeWrites: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire', 'drone'], art: 'BOOK_CROSSED',
         texts: [
-            '"I am [[V\'ial Imdall]], Keeper of this city, sworn to hold the peace of the realm." He looks around at the realm. "And as you can see, a very poor job I have done of it."',
-            'You look around too. Burnt houses lean on each other like drunks. A fountain has melted and set again. There is not a bird, not a voice, not a single footprint in the ash apart from his.',
-            'You look back at him with about forty questions. He raises one finger, as though he has heard them all before and would like to skip to the good one.'
+            { voice: "V'ial Imdall", sound: 'pen', content: '"Mm," he says. He takes a small book out of his sleeve and turns past a great many pages to find one with room on it. The pen scratches for longer than your answer deserved.' },
+            { sound: 'thud', content: (g) => `He has written: [[${DIFFICULTIES[g.flag('difficulty')]?.name || 'Hard'}.]]\n\nIt is in ink. It will stay that way until you begin again.` }
+        ],
+        next: 'mageIntro'
+    },
+    mageIntro: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire'], art: 'IMDALL_PIPE',
+        do: { objective: 'Find out where you are' },
+        texts: [
+            '"[[V\'ial Imdall]]," he says, and it takes you a moment to understand that it is a name. "Keeper of this city. It is mostly ledgers." He looks around for somewhere to sit, and chooses a door that is lying flat in the ash.',
+            { art: 'SQUARE_BURNING', content: 'Behind him the town is on fire. It has been on fire for some time. People walk past it carrying buckets. The buckets are empty, and nobody is hurrying.' },
+            { art: 'STREET_BURNING', voice: "V'ial Imdall", content: '"[[Beggerit]]," he says. "It burns every few years. You get used to the smell."' },
+            { art: 'STREET_BURNING', voice: '?', content: 'A woman with a bucket stops beside you. She looks at your face for a long moment, the way you might look at a coat you used to own. "Another one," she says to him, not unkindly. "Does this one eat?"' },
+            '"We shall see," says Imdall, and he smiles at her, and asks after her knee.'
         ],
         choices: [
-            { text: 'Where am I?', next: 'avatarDefined' },
-            { text: 'What is an avatar?', next: 'avatarDefined' }
+            { text: 'What happened here?', next: 'avatarDefined' },
+            { text: 'Another what?', next: 'avatarDefined', do: { flags: { askedAnother: true } } }
         ]
     },
     avatarDefined: {
-        at: 'TOWN_SQUARE', show: "V'ial Imdall",
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire'], art: 'IMDALL_PIPE',
         texts: [
-            '"This is Eldoria. The town is called [[Beggerit]], and it used to be a good deal taller. As for you: you are a soul, magically embedded in the body of someone from another world. You were summoned by this jewel."',
-            'He points at the amulet in your hand. You do not remember picking it up. It is green at the center, and the green part is moving.',
-            '"Some weeks ago an ancient deity named [[T\'Kr]] was raised from the dead. Nobody knows how. It tore through this square, then through the sky, and it left a [[rift]] behind that is now quietly unpicking the world, thread by thread."',
-            '"Three Arcane Shards can seal it. The first is close: somewhere in the bazaar, on the far side of town. Find it, bring it to me, and I shall mend the rift and send you home. Simple."',
-            'In your experience, nobody has ever said "simple" about a simple thing.'
+            { content: '"Avatar," he says. "It is only a word. It means that you are the one on the inside, and not the one on the outside."', when: (g) => g.flag('askedAnother') },
+            { content: '"You came in halfway through, I am afraid. That is usual, for an Avatar." He sees your face. "It is only a word. It means that you are the one on the inside, and not the one on the outside."', when: (g) => !g.flag('askedAnother') },
+            { art: 'HANDS', ambience: ['wind', 'heartbeat'], content: 'You look at your hands. They are not your hands. There is a scar across the left thumb that you never got. [[You remember how much it bled.]]' },
+            { art: 'SQUARE_BURNING', ambience: ['wind', 'fire', 'drone'], voice: "V'ial Imdall", content: '"Something called [[T\'Kr]] came through," he says. "It is not wicked. There is no more mind in it than there is in weather. My grandmother lost a whole street to one like it. It goes by, and afterwards we count who is left."' },
+            { art: 'STREET_SNOW_RIFT', voice: "V'ial Imdall", content: '"But this one tore a hole on its way past, and the hole is not closing." He points with the pipe. Over the rooftops, in one narrow place, the ash is falling [[upwards]].' },
+            { voice: "V'ial Imdall", art: 'STREET_SNOW', content: '"Three [[Arcane Shards]] would do it. The first is in the bazaar, across the town. Bring it to me, and that is a third of the work done."' },
+            { sound: 'pen', content: '"And then I go home," you say.\n\n"Mm," says Imdall, and he writes something down.' }
         ],
         choices: [
-            { text: 'Tell me more about being an avatar', next: 'avatarExplanation' },
-            { text: 'What happened to the original soul?', next: 'avatarExplanation', do: { flags: { askedSoul: true } } }
+            { text: 'Whose body is this?', next: 'avatarExplanation', do: { flags: { askedSoul: true } } },
+            { text: 'Why me?', next: 'avatarExplanation' }
         ]
     },
     avatarExplanation: {
-        at: 'TOWN_SQUARE', show: "V'ial Imdall",
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire'], art: 'IMDALL_PIPE',
         texts: [
-            { content: '"Ah." For the first time he does not look straight at you. "The soul of the body you now reside in. Well. There is no time for such stories right now." He brushes ash off his sleeve for slightly too long.', when: (g) => g.flag('askedSoul') },
-            { content: '"The rift needs a soul from outside to guide the mending. Someone it has no hold on. That is the amulet\'s whole purpose: it finds the right person, and it holds on to them." He smiles. "You should be flattered."', when: (g) => !g.flag('askedSoul') },
-            '"One last matter. You cannot walk into the bazaar with nothing but good intentions. The amulet can carry a brand, a piece of the old magic, and you must choose which piece."',
-            'He opens both hands. In the left is a small, steady flame that throws no shadow. In the right is a shadow with nothing there to cast it.',
-            '"The [[Soulbrand]]. Light mends the hand that holds it. Shadow cuts deeper and takes its payment afterwards. Neither is wicked, whatever the priests told you. But it does tend to notice the choices you make, later on."'
+            { content: '"Someone who had finished with it," he says. He says it kindly. He straightens your collar while he says it, and his fingers go straight to the button that is missing.', when: (g) => g.flag('askedSoul') },
+            { content: '"You opened the book," he says. "I am sorry. I do wish that there was more to it than that."', when: (g) => !g.flag('askedSoul') },
+            '"You can\'t go in there as you are. It would be over very quickly." He puts the pipe down on the door and holds out both of his hands, closed, like an uncle with a sweet.',
+            { ambience: ['wind', 'drone'], content: 'He opens them. In the left is a small flame, and it throws no shadow. In the right is a shadow, and there is nothing there to throw it.' },
+            '"The [[Soulbrand]]. One of them mends you. One of them feeds. I am not supposed to say which is better." He thinks about it. "People have been upset."'
         ],
         choices: [
             { text: 'Take the light', hint: 'Rift Strike heals you', next: 'SoulbrandLight', do: { flags: { brand: 'light' }, light: 1, sound: 'rift' } },
@@ -117,32 +132,34 @@ export const STORY = {
         ]
     },
     SoulbrandLight: {
-        at: 'TOWN_SQUARE', show: "V'ial Imdall",
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'heartbeat', 'drone'], art: 'HANDS_ASH',
         texts: [
-            'You reach for the flame. It climbs into your palm, turns around twice like a cat, and settles under the skin. For a moment every burn on your hands is gone, and you can remember exactly what your kitchen smells like on a Sunday.',
-            '"Light," says Imdall. He writes something down in a very small book. "Interesting. The last one also chose... well. Never mind the last one."'
+            'The flame goes in under the skin and lies down there. For a moment every burn is gone. You can remember your own kitchen on a Sunday morning, every cup, every plate.',
+            'Then it passes, and you cannot remember [[which Sunday it was]].',
+            { art: 'IMDALL_PIPE', sound: 'pen', content: '"Light," says Imdall, and he writes it down. "Good. That keeps for longer."' }
         ],
         next: 'ImdallLeaves'
     },
     SoulbrandShadow: {
-        at: 'TOWN_SQUARE', show: "V'ial Imdall",
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'heartbeat', 'drone'], art: 'HAND_BLACK',
         texts: [
-            'You reach for the shadow. It pours up your arm, cold as a well, and stops exactly at your heart, as if it has been told not to go any further. Yet.',
-            '"Shadow," says Imdall. He writes something down in a very small book. He seems pleased, and that is somehow worse than if he had not been. "They usually hesitate. You hardly did."'
+            'It takes the fingers first. They go black to the second joint. It is cold, and then it is very cold, and then it is not anything.',
+            'You try to think about your own kitchen, to steady yourself. There is only a place [[the shape of a kitchen]].',
+            { voice: "V'ial Imdall", sound: 'pen', content: '"Shadow," says Imdall. He turns your hand over, and back again, and looks closely at each finger. "It takes well on you," he says, and he writes it down.' }
         ],
         next: 'ImdallLeaves'
     },
     ImdallLeaves: {
-        at: 'TOWN_SQUARE',
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind'], art: 'STREET_SNOW',
         do: { objective: 'Find the bazaar on the far side of town' },
         texts: [
-            'You look down at the mark in your palm. When you look up again, Imdall is gone. There are no footprints leading away.',
-            'So. You are in the wrong body, in the wrong world, with a rusty knife in your belt that you do not remember owning, looking for a bazaar in a town with no signs, no people and no sound.',
-            'You push your weight off the ground and stand up. Where do you even go from here?'
+            { art: 'IMDALL_REACH', content: 'He helps you up. He is stronger than he looks. "The amulet knows the way," he says, and there it is around your neck. It is green in the middle, and the green part is moving. "Eat something, if you find something."' },
+            'By the time you can stand without holding on to anything, he is a long way down the road, stepping over things. He is humming. It is a song for getting children to sleep.',
+            { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'You have a rusty knife that you do not remember owning. You have two hands that are not yours. It has started to snow, or else it is still only ash.' }
         ],
         choices: [
             { text: 'Walk forward', next: 'wrongDirection' },
-            { text: 'Take a look at the amulet', next: 'rightDirection' }
+            { text: 'Look at the amulet', next: 'rightDirection' }
         ]
     },
 
@@ -438,7 +455,7 @@ export const STORY = {
         texts: (g) => [
             g.flag('trollSlain') ? 'The square is quiet. Ash has already started to fill in the hole, as if the town would rather not talk about it.'
                 : g.flag('bazaarSeen') ? 'There is a sound in the square now. Digging. By the melted fountain, on the exact spot where you woke up, something enormous is throwing up ash with both hands.'
-                : 'Your own outline is still there in the ash where you woke up. Beside it are the marks of Imdall\'s staff. You look for his footprints again. There are still none.'
+                : 'Your own outline is still there in the ash where you woke up. Beside it are two smaller hollows, where he knelt down to count you.'
         ],
         choices: [
             { text: 'Challenge the troll', hint: 'Optional, and dangerous', battle: { monster: 'Rift Troll', win: 'TrollDefeated' }, when: (g) => g.flag('bazaarSeen') && !g.flag('trollSlain') },
@@ -753,8 +770,8 @@ export const STORY = {
         texts: [
             'The Chapel of Hours stands at the top of the market with its doors open and green light lying across the steps. You came here once a day, if you lived in Beggerit, to be told what time it was. It must have been quite a comfort.',
             'Inside, four stone saints stand in a ring, one for each quarter of the day. Dawn has her eyes open wide. Noon holds a pair of scales. Dusk is sewing something closed. Midnight has a book, and he is still writing.',
-            'Behind them is a wall painting, black with candle smoke. It shows the founding of the city, three hundred years ago: a dome, a shining stone and a line of people holding hands around it. At the end of the line stands an old man with a staff. Someone has painted him with great care.',
-            'You know that nose. You know that hat. [[He has not aged a day.]]',
+            'Behind them is a wall painting, black with candle smoke. It shows the founding of the city, three hundred years ago: a dome, a shining stone and a line of people holding hands around it. At the end of the line stands an old man. Someone has painted him with great care.',
+            'You know that nose. You know those hands. [[He has not aged a day.]]',
             'Beneath the painting there is a round door with no handle. Words are cut into it, and the letters fill with light as you come near.'
         ],
         next: 'ChapelDoor'
@@ -869,7 +886,7 @@ export const STORY = {
     ChapelLeave: {
         at: 'OLD_CHAPEL', hub: true,
         do: { objective: nextGoal },
-        texts: ['You come up out of the crypt into the green light. The saints have gone back to their work. On the wall, the old man with the staff is smiling at a point just behind you.'],
+        texts: ['You come up out of the crypt into the green light. The saints have gone back to their work. On the wall, the old man is smiling at a point just behind you.'],
         choices: [
             { text: 'Return to the market', next: 'BazaarHub' },
             { text: 'Open the map', action: 'map' }

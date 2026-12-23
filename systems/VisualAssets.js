@@ -4,56 +4,88 @@
  * Every path is resolved from the project root (one folder above this file), so
  * images and sounds load the same way from index.html, screens/game.html,
  * a local server or Vercel.
+ *
+ * Folders inside Assets/Images:
+ *   Characters   people (Characters/Faces: small faces for the corner box)
+ *   Monsters     what you fight
+ *   Locations    places
+ *   Scenes       close-ups a single line can switch to
+ *   Items        weapons and potions
+ *   UI           icons
+ * Five files stay loose in Assets/Images because the HTML pages and BattleLogic.js
+ * link to them directly: dice-roll.mp4, goldImg.png, quest.png, sound.png and the tab icon.
  */
 const ROOT = new URL('../', import.meta.url);
 
-/** Turn 'Assets/Images/x.png' into a full URL that works from any page. */
+/** Turn 'Assets/Images/UI/gem.png' into a full URL that works from any page. */
 export function asset(path) {
     return new URL(path, ROOT).href;
 }
 
+/** A picture, by its folder and name: img('Monsters/RiftTroll.webp') */
 const img = (name) => asset(`Assets/Images/${name}`);
 
 export const VISUAL_ASSETS = {
     WEAPONS: {
-        RUSTY_KNIFE: img('RustyKnife.png'),
-        SHORT_SWORD: img('shortSword.png'),
-        STEEL_AXE: img('Steel Axe.png'),
-        VOID_REAVER: img('Sword of the Scarlet Roses.jpg')
+        RUSTY_KNIFE: img('Items/RustyKnife.png'),
+        SHORT_SWORD: img('Items/shortSword.png'),
+        STEEL_AXE: img('Items/Steel Axe.png'),
+        VOID_REAVER: img('Items/Sword of the Scarlet Roses.jpg')
     },
     CONSUMABLES: {
-        HEALTH_POTION: img('health-potion.png')
+        HEALTH_POTION: img('Items/health-potion.png')
     },
     CHARACTERS: {
-        ELIZA: img('Eliza.webp'),
-        VIAL_IMDALL: img("V'ial Imdall.jpg"),
-        MERCHANT_RAGNOR: img('MerchantRagnor.webp'),
-        SYLAS: img('Sylas.webp'),
-        ERASMUS: img('Erasmus.webp')
+        ELIZA: img('Characters/Eliza.webp'),
+        VIAL_IMDALL: img('Characters/ImdallPipe.webp'),
+        MERCHANT_RAGNOR: img('Characters/MerchantRagnor.webp'),
+        SYLAS: img('Characters/Sylas.webp'),
+        ERASMUS: img('Characters/Erasmus.webp')
+    },
+    /** Small faces for the box in the corner of the picture. */
+    FACES: {
+        "V'ial Imdall": img('Characters/Faces/FaceImdall.webp')
+    },
+    /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
+    SCENES: {
+        BOOK_SHOP: img('Locations/BookStore.webp'),
+        VOID: img('Scenes/Void.webp'),
+        BOOK_CLOSED: img('Scenes/BookClosed.webp'),
+        BOOK_OPEN: img('Scenes/BookOpen.webp'),
+        BOOK_CROSSED: img('Scenes/BookCrossed.webp'),
+        BOOK_GLOWING: img('Scenes/ArcaneBook.webp'),
+        HANDS: img('Scenes/Hands.webp'),
+        HANDS_ASH: img('Scenes/HandsAsh.webp'),
+        HAND_BLACK: img('Scenes/HandBlack.webp'),
+        IMDALL_REACH: img('Characters/ImdallReach.webp'),
+        IMDALL_PIPE: img('Characters/ImdallPipe.webp'),
+        SQUARE_BURNING: img('Locations/SquareBurning.webp'),
+        STREET_BURNING: img('Locations/StreetBurning.webp'),
+        STREET_SNOW_ASH: img('Locations/StreetRuins.webp'),
+        STREET_SNOW_RIFT: img('Locations/StreetSnowRift.webp'),
+        STREET_RUINS: img('Locations/StreetRuins.webp')
     },
     MONSTERS: {
-        SHADOW_BEAST: img('ShadowBeast.webp'),
-        SLIME_BEAST: img('SlimeBeast.webp'),
-        HELL_HOUNDS: img('HellDogs.webp'),
-        BLOOD_BEAST: img('BloodBeast.webp'),
-        RIFT_TROLL: img('RiftTroll.webp'),
-        SHARD_WARDEN: img('ShardWarden.webp')
+        SHADOW_BEAST: img('Monsters/ShadowBeast.webp'),
+        SLIME_BEAST: img('Monsters/SlimeBeast.webp'),
+        HELL_HOUNDS: img('Monsters/HellDogs.webp'),
+        BLOOD_BEAST: img('Monsters/BloodBeast.webp'),
+        RIFT_TROLL: img('Monsters/RiftTroll.webp'),
+        SHARD_WARDEN: img('Monsters/ShardWarden.webp')
     },
     LOCATIONS: {
-        BOOKSHOP: img('ArcaneBook.webp'),
-        TOWN_SQUARE: img('BazaarStreets.webp'),
-        JOURNEY: img('Journey.webp'),
-        MERCHANT_SHOP: img('MerchantRagnor.webp'),
-        TAVERN: img('Tavern.webp'),
-        BAZAAR_STREETS: img('BazaarStreets_2.webp'),
-        OLD_CHAPEL: img('BazaarStreets_3.webp'),
-        HIDDEN_PASSAGES: img('HiddenPassages.webp'),
-        SHARD_CHAMBER: img('ShardChamber.webp')
+        BOOKSHOP: img('Locations/BookStore.webp'),
+        TOWN_SQUARE: img('Locations/BazaarStreets.webp'),
+        BURNING_SQUARE: img('Locations/SquareBurning.webp'),
+        JOURNEY: img('Locations/Journey.webp'),
+        MERCHANT_SHOP: img('Characters/MerchantRagnor.webp'),
+        TAVERN: img('Locations/Tavern.webp'),
+        BAZAAR_STREETS: img('Locations/BazaarStreets_2.webp'),
+        OLD_CHAPEL: img('Locations/BazaarStreets_3.webp'),
+        HIDDEN_PASSAGES: img('Locations/HiddenPassages.webp'),
+        SHARD_CHAMBER: img('Locations/ShardChamber.webp')
     },
     UI: {
-        GOLD_ICON: img('goldImg.png'),
-        BACKPACK: img('backpack.png'),
-        GEM: img('gem.png'),
-        INVENTORY: img('inventory.png')
+        GEM: img('UI/gem.png')
     }
 };

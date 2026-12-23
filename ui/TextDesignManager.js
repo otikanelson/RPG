@@ -15,7 +15,7 @@ class TextManager {
         this.buttons = document.querySelector('.dialogueBtns');
         this.hint = document.createElement('div');
         this.hint.className = 'skip-instruction';
-        document.querySelector('.storyNar').appendChild(this.hint);
+        document.querySelector('.story-foot').appendChild(this.hint);
 
         this.finishNow = null;
         this.pickFirst = null;
@@ -104,11 +104,11 @@ class TextManager {
     /**
      * Show buttons and wait for one. Resolves with the picked choice.
      * choice: { text, hint?, disabled?, title?, tone? }
-     * layout: 'story' (one column, more when there are many choices) | 'battle' (three columns)
+     * layout: 'story' (one column, or two when there are more than three) | 'battle' (three columns)
      */
     choose(choices, layout = 'story') {
         this.clearChoices();
-        this.buttons.dataset.layout = layout === 'battle' || choices.length > 4 ? 'battle' : choices.length > 3 ? 'two' : 'one';
+        this.buttons.dataset.layout = layout === 'battle' ? 'battle' : choices.length > 3 ? 'two' : 'one';
         return new Promise((resolve) => {
             const pick = (choice) => {
                 gameAudio.play('click');
