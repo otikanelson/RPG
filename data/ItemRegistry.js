@@ -20,7 +20,7 @@ export const ITEM_REGISTRY = {
     },
     steel_axe: {
         name: 'Steel Axe', type: 'weapon', weaponType: 'axe', damage: 14, cost: 50,
-        withheld: { by: 'Ragnor', from: 2, reason: '"Sold," says Ragnor.' },
+        withheld: { by: 'Ragnor', from: 2, reason: (g) => `Ragnor won't sell you this. ${g.flag('threatened') ? 'You talked about stealing from him.' : g.flag('greedy') ? 'You put a price on his son.' : 'You have worn out his patience.'}` },
         description: 'Heavy and demanding, built to split shields. Slow to dodge with.', image: A.WEAPONS.STEEL_AXE
     },
     void_reaver: {
@@ -53,7 +53,7 @@ export const ITEM_REGISTRY = {
     },
     major_health: {
         name: 'Major Health Potion', type: 'consumable', cost: 25,
-        withheld: { by: 'Eliza', from: 2, reason: 'Eliza has moved these to a high shelf.' }, effect: { type: 'heal', value: 60 },
+        withheld: { by: 'Eliza', from: 2, reason: (g) => `Eliza won't sell you this. ${g.flag('saidDead') ? 'You told her that her brother is dead.' : g.flag('elizaHeard') ? 'She knows whose coins you are carrying.' : g.flag('satInChair') ? "You sat in Tobin's chair." : 'You asked what her brother was worth.'}` }, effect: { type: 'heal', value: 60 },
         description: 'Restores 60 HP.', image: A.CONSUMABLES.HEALTH_POTION
     },
     elixir_of_force: {

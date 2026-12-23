@@ -46,9 +46,9 @@ export const VISUAL_ASSETS = {
     /** Small faces for the box in the corner of the picture. */
     FACES: {
         "V'ial Imdall": img('Characters/Faces/FaceImdall.webp'),
-        Ragnor: img('Characters/Faces/FaceRagnor.webp'),
-        Eliza: img('Characters/Faces/FaceEliza.webp'),
-        'The armoured man': img('Characters/Faces/FaceArmouredMan.webp')
+        Ragnor: img('Characters/FaceRagnor.webp'),
+        Eliza: img('Characters/FaceEliza.webp'),
+        'The armoured man': img('Characters/FaceArmouredMan.webp')
     },
     /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
     SCENES: {
@@ -108,14 +108,14 @@ export const VISUAL_ASSETS = {
     },
     LOCATIONS: {
         BOOKSHOP: img('Locations/ShopInside.webp'),
-        TOWN_SQUARE: img('Locations/BazaarStreets.webp'),
+        TOWN_SQUARE: img('Locations/StreetRuins.webp'),
         BURNING_SQUARE: img('Locations/SquareBurning.webp'),
         JOURNEY: img('Locations/Journey.webp'),
         MERCHANT_SHOP: img('Locations/RagnorCellar.webp'),
         TAVERN: img('Locations/Tavern.webp'),
         BAZAAR_STREETS: img('Locations/BazaarCrowd.webp'),
         BUTCHERS_ROW: img('Locations/BazaarLanterns.webp'),
-        OLD_CHAPEL: img('Locations/BazaarStreets_3.webp'),
+        OLD_CHAPEL: img('Locations/BazaarMarket.webp'),
         HIDDEN_PASSAGES: img('Locations/HiddenPassages.webp'),
         SHARD_CHAMBER: img('Locations/ShardChamber.webp')
     },

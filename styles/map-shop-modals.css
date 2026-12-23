@@ -395,3 +395,7 @@
 
 .shop-feedback.ok { color: #6fdc74; }
 .shop-feedback.bad { color: #ff8a80; }
+
+/* Something Ragnor or Eliza refuses to sell you */
+.shop-item-card.refused { border-color: #7d2a26; background: #2a1719; }
+.shop-item-card.refused .shop-item-description { color: #ff9d8f; }

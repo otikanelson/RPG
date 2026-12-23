@@ -6,6 +6,8 @@ import CharacterComponent from '../ui/CharacterComponent.js';
 import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 import { MONSTERS } from '../systems/BattleDialogue.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
+import gameLogic from '../core/GameLogic.js';
+import { moodStep } from '../ui/Effects.js';
 
 const C = VISUAL_ASSETS.CHARACTERS;
 
@@ -63,9 +65,18 @@ class CharacterManager {
         const place = node.place || MAP_LOCATIONS[placeId];
         const art = VISUAL_ASSETS.SCENES[node.art];
         if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: '' });
-        if (CHARACTERS[who]) return this.mount({ ...CHARACTERS[who], kind: 'character' });
+        if (CHARACTERS[who]) return this.mount({ ...this.inMood(who), kind: 'character' });
         if (MONSTERS[who]) return this.showMonster(MONSTERS[who]);
         return this.mount({ kind: 'location', name: place.name, image: place.art, description: place.about });
+    }
+
+    /** Ragnor and Eliza show how they feel next to their name, and Ragnor stops smiling at people he dislikes. */
+    inMood(who) {
+        const name = who === 'Eliza' ? 'Eliza' : /Ragnor/.test(who) ? 'Ragnor' : null;
+        const step = name ? moodStep(gameLogic.annoyed[name]) : 0;
+        if (!step) return CHARACTERS[who];
+        const base = CHARACTERS[who === 'RagnorSmirk' ? 'MerchantRagnor' : who];
+        return { ...base, rank: ['', 'Annoyed with you', "Doesn't trust you"][step], mood: step };
     }
 
     /** The small box over the picture. A name shows that face, '?' a speech bubble, nothing hides it. */

@@ -15,7 +15,7 @@ import mapManager from '../systems/MapManager.js';
 import gameAudio from '../systems/GameAudio.js';
 import textManager from '../ui/TextDesignManager.js';
 import shopModal from '../ui/ShopModal.js';
-import { notify } from '../ui/Effects.js';
+import { notify, tellMood } from '../ui/Effects.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 import { STORY, FIRST_SCENE } from '../data/story/part1.js';
 
@@ -77,7 +77,7 @@ class GameController {
         if (result.battle) return this.fight(result.battle, flow);
         if (result.action === 'shop') {
             const visit = await shopModal.open('MerchantRagnor');
-            gameLogic.leftShop(visit.bought, visit.couldBuy);
+            tellMood(gameLogic.leftShop(visit.bought, visit.couldBuy));
         }
         if (result.action === 'map') mapManager.open();
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }

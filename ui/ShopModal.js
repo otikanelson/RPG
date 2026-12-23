@@ -81,9 +81,9 @@ class ShopModal {
                 const stat = i.type === 'weapon' ? `Damage ${i.damage}` : i.type === 'armor' ? `Defense ${i.defense}` : i.effect.type === 'heal' ? `Restores ${i.effect.value}` : `+${i.effect.value} damage`;
                 const owned = i.type !== 'consumable' && gameLogic.has(i.id);
                 const refused = gameLogic.withheld(i.id);
-                const label = owned ? 'Owned' : refused ? 'Not for sale' : `Buy for ${i.cost}g`;
+                const label = owned ? 'Owned' : refused ? '🔒 Refused' : `Buy for ${i.cost}g`;
                 const have = i.type === 'consumable' && gameLogic.count(i.id) ? ` (you have ${gameLogic.count(i.id)})` : '';
-                return `<div class="shop-item-card">${itemArt(i, 'shop-item-img')}
+                return `<div class="shop-item-card${refused ? ' refused' : ''}">${itemArt(i, 'shop-item-img')}
                     <div class="shop-item-details"><div class="shop-item-title">${i.name}${have}</div>
                     <div class="shop-item-stat-badge">${stat}</div><div class="shop-item-description">${refused || i.description}</div></div>
                     <button class="shop-buy-action-btn" data-key="${i.id}" ${owned || refused || gameLogic.stats.gold < i.cost ? 'disabled' : ''}>${label}</button></div>`;

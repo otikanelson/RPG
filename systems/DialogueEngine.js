@@ -28,7 +28,7 @@ import characterManager from '../managers/CharacterManager.js';
 import mapManager from './MapManager.js';
 import gameAudio from './GameAudio.js';
 import { getItem } from '../data/ItemRegistry.js';
-import { notify } from '../ui/Effects.js';
+import { notify, tellMood } from '../ui/Effects.js';
 import { STORY } from '../data/story/part1.js';
 
 const value = (v) => (typeof v === 'function' ? v(gameLogic) : v);
@@ -105,7 +105,7 @@ class DialogueEngine {
         const g = gameLogic;
         const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound, annoy, nudge } = effects;
         if (flags) g.setFlags(flags);
-        if (annoy) g.annoy(annoy);
+        if (annoy) tellMood(g.annoy(annoy));
         if (nudge) g.addNudge(nudge);
         if (light) g.tally.light += light;
         if (shadow) g.tally.shadow += shadow;

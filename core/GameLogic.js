@@ -61,10 +61,20 @@ export class GameLogic {
     flag(name) { return this.flags[name]; }
     setFlags(flags) { Object.assign(this.flags, flags); this.changed(); }
 
-    /** Add to (or take from) somebody's annoyance: annoy({ Ragnor: 1 }). It never goes below 0. */
+    /**
+     * Add to (or take from) somebody's annoyance: annoy({ Ragnor: 1 }). It never goes below 0.
+     * Returns what the player should be told: [{ who, before, now }] for everybody who changed.
+     */
     annoy(changes) {
-        for (const [who, amount] of Object.entries(changes)) this.annoyed[who] = Math.max(0, (this.annoyed[who] || 0) + amount);
+        const told = [];
+        for (const [who, amount] of Object.entries(changes)) {
+            const before = this.annoyed[who] || 0;
+            const now = Math.max(0, before + amount);
+            this.annoyed[who] = now;
+            if (now !== before) told.push({ who, before, now });
+        }
         this.changed();
+        return told;
     }
 
     /** The casual questions change how hard enemies hit: about 4% each, 12% at most either way. */
@@ -73,7 +83,7 @@ export class GameLogic {
     /** Why this item is being kept from you, or null when it is for sale. */
     withheld(id) {
         const rule = getItem(id)?.withheld;
-        return rule && !this.has(id) && this.annoyed[rule.by] >= rule.from ? rule.reason : null;
+        return rule && !this.has(id) && this.annoyed[rule.by] >= rule.from ? rule.reason(this) : null;
     }
 
     /**
@@ -81,10 +91,10 @@ export class GameLogic {
      * it starts to annoy Ragnor. It only counts when you could have bought something.
      */
     leftShop(bought, couldBuy) {
-        if (bought) { this.browsed = 0; return; }
-        if (!couldBuy) return;
+        if (bought) { this.browsed = 0; return []; }
+        if (!couldBuy) return [];
         this.browsed += 1;
-        if (this.browsed === 3 || this.browsed === 6) this.annoy({ Ragnor: 1 });
+        return this.browsed === 3 || this.browsed === 6 ? this.annoy({ Ragnor: 1 }) : [];
     }
 
     // ---------- equipment ----------
