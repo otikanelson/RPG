@@ -8,6 +8,23 @@
     <link rel="icon" href="../Assets/Images/Витая Бездна.jpg">
 </head>
 <body>
+    <!-- ===== SPLASH (core/main.js) =====
+         It is part of this page because a browser leaves full screen whenever another page opens. -->
+    <main id="splashScreen">
+        <p class="splash-instruction">
+            For the best experience, please zoom your browser in or out<br>
+            (Press Ctrl and + or -, or Cmd and + or -, until the layout fits comfortably)
+        </p>
+        <div class="splash-buttons">
+            <button type="button" class="splash-continue" id="splashStart">Start</button>
+            <button type="button" class="splash-continue" id="splashContinue" hidden>Continue</button>
+        </div>
+    </main>
+    <script>
+        // Only index.html asks for the splash. A refresh, or the main menu, goes straight to the game.
+        if (!new URLSearchParams(location.search).has('splash')) document.getElementById('splashScreen').remove();
+    </script>
+
     <div id="gamePage" class="visible">
         <!-- ===== POPUPS ===== -->
         <div id="popup1" class="popup">

@@ -29,7 +29,7 @@ class TextManager {
     }
 
     onKey(e) {
-        if (this.modalOpen() || e.target.matches('input, a, .navBar *')) return;
+        if (this.modalOpen() || e.target.matches('input, a, .navBar *, #splashScreen *')) return;
         if (e.code === 'Space' || e.code === 'Enter') {
             if (this.finishNow || !e.target.matches('.dialogueBtns button')) {
                 e.preventDefault();

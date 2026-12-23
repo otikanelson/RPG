@@ -1,5 +1,5 @@
 /* ============================================
-   SPLASH SCREEN - black, one instruction, then the enter button
+   SPLASH SCREEN - black, one instruction, then the Start button
    ============================================ */
 
 #splashScreen {
@@ -30,6 +30,18 @@
     text-align: center;
     color: #a99bc9;
     animation: splashFade 2s ease-in 0.4s both;
+}
+
+/* Start, and Continue when there is a saved game. */
+.splash-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.splash-continue[hidden] {
+    display: none;
 }
 
 /* The button arrives after the instruction has been read. */

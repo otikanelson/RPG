@@ -50,6 +50,7 @@ export const STORY = {
     // Your last evening at home. What the player should know by the end of it:
     //   who you are    somebody ordinary on the way home, who left the kitchen light on
     //   why you go in  the last bus is gone and it is raining
+    //   (Now and then, later on, you think about home again: the light, the bus, the walk, the toast. Ordinary things.)
     //   what is wrong  this shop was never here before, and it has been expecting you
     // Lines marked PICTURE are waiting for their own picture. Until then they borrow one.
     Prologue: {
@@ -69,7 +70,7 @@ export const STORY = {
         place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_INSIDE',
         texts: (g) => [g.flag('sawCounter') || g.flag('sawShelves') || g.flag('sawWindow')
             ? { sound: 'page', content: 'The rain has not let up. Behind the shelves, another page turns.' }
-            : 'You only have to wait for the rain.'],
+            : 'It is a long, narrow shop, and the shelves go up until you can\'t see them any more. It smells of old paper and wet coats, although yours is the only coat. There is one chair, by the window, and it has been pulled out ready. You only have to wait for the rain.'],
         choices: [
             { text: 'Look behind the counter', next: 'BookshopCounter', when: (g) => !g.flag('sawCounter') },
             { text: 'Take a book from the shelves', next: 'BookshopShelves', when: (g) => !g.flag('sawShelves') },
@@ -152,15 +153,17 @@ export const STORY = {
     // =====================================================================
     // THE TOWN SQUARE
     // =====================================================================
-    // Imdall is a kind, slightly odd old man here. Nothing in this conversation should feel threatening.
+    // Imdall is a kind old man with some strange habits. He never quite finishes an answer about going home,
+    // or about why he needs help, and he is always in a hurry just then. It should be odd, not threatening.
     Intro: {
         at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire', 'drone'], art: 'IMDALL_PIPE',
         do: { objective: 'Wake up' },
         texts: [
             { art: 'WAKING', content: 'You are lying on your side in a road. There is a sword on the stones in front of you, and there is a hand beside it. You wonder whose it is. You try to move your fingers, and the hand moves.' },
             { art: 'WAKING', voice: '?', content: '"Leave the sword," says somebody above you. "It\'s broken, I\'m afraid. I did look. Now, can you count these for me?"\n\nHe is holding up three fingers. "Three," you say.\n\n"[[Good.]] That is a very good start."' },
-            { content: 'He is old, with a pipe in his mouth and sleeves that are too short for him. He looks as if he has been sitting beside you for quite a while. There is a blanket over your legs, and you think that it might be his.' },
-            { voice: "V'ial Imdall", art: 'SQUARE_BURNING', content: '"You came down rather hard," he says. "Take your time. Nobody is chasing us at the moment.\n\n[[Does it hurt?]]"' }
+            { art: 'SQUARE_BURNING', content: 'You sit up. It is a town square, or it was one. There is a fountain in the middle of it that has melted, and set again, like a candle. The houses all around have lost their roofs, and there is a red light moving about inside them. Ash is coming down on everything, quite gently. Where it lands on your face it is still warm.' },
+            { content: 'The man beside you is old, with a pipe in his mouth and sleeves that are too short for him. There is a blanket over your legs, and you think that it might be his. He has been smoothing the ash flat with the side of his hand while he waited. He has done a very large, neat circle of it, with the two of you in the middle.' },
+            { voice: "V'ial Imdall", art: 'SQUARE_BURNING', content: '"You came down rather hard," he says. "Take your time. Nobody is chasing us at the moment." He is not looking at you. He is looking at a place just beside your head, and he nods to it, politely, before he comes back.\n\n"[[Does it hurt?]]"' }
         ],
         choices: [
             { text: "I can't feel anything", next: 'HeWrites', do: { flags: { difficulty: 'hard' } } },
@@ -171,7 +174,7 @@ export const STORY = {
     HeWrites: {
         at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire'], art: 'BOOK_CROSSED',
         texts: [
-            { voice: "V'ial Imdall", sound: 'pen', content: '"I see," he says, and he pats his pockets until he finds a small book and a pen. "I write everything down. It is my age. If I don\'t, it is gone by supper."' },
+            { voice: "V'ial Imdall", sound: 'pen', content: '"I see," he says, and he pats his pockets until he finds a small book and a pen. "I write everything down. It is my age. If I don\'t, it is gone by supper." He licks the end of the pen first, every time, and then he makes a face, as if he had forgotten that he does not like the taste.' },
             { sound: 'thud', content: (g) => `He turns the book around so that you can see it. He has written: [[${DIFFICULTIES[g.flag('difficulty')]?.name || 'Hard'}.]]\n\nIt is in ink. It will stay that way until you begin again.` }
         ],
         next: 'mageIntro'
@@ -181,10 +184,11 @@ export const STORY = {
         do: { objective: 'Find out where you are' },
         texts: [
             '"[[V\'ial Imdall]]," he says, and holds out his hand. It takes you a moment to understand that it is a name. "Keeper of this city. It sounds very grand. It is mostly ledgers, and drains."',
-            { art: 'SQUARE_BURNING', content: 'Behind him the town is on fire. People are going past with buckets, in a line, and an old woman is shouting at them to go faster.' },
+            'He goes on shaking your hand for a little too long. Then he turns it over and looks at the back of it, and presses each of the knuckles with his thumb, one after another. "Good," he says. He says it to the hand.',
+            { art: 'SQUARE_BURNING', content: 'Behind him the town is on fire. It is quieter than you would have thought. It ticks, and it settles, and now and then a whole wall sits down with a sigh. People are going past with buckets, in a line, with wet cloths over their mouths, and an old woman is shouting at them to go faster.' },
             { art: 'STREET_BURNING', voice: "V'ial Imdall", content: '"This is [[Beggerit]]," he says. "You are not seeing it at its best. In the spring there are flowers in all of the windows."' },
             { art: 'STREET_BURNING', voice: '?', content: 'The old woman stops to look at you, and hands you a cup of water without being asked. "Is this the one?" she says to him. "Looks half dead. Have you given them anything to eat?"' },
-            '"I was getting to it," says Imdall. He asks her how her knee is, and she tells him, at some length.'
+            '"I was getting to it," says Imdall. He asks her how her knee is, and she tells him, at some length. He listens with his eyes shut, and his lips move a little, as if he were learning it by heart.'
         ],
         choices: [
             { text: 'What happened here?', next: 'avatarDefined' },
@@ -198,9 +202,9 @@ export const STORY = {
             { content: '"You have come in halfway through, I am afraid," he says. "You are what we call an Avatar. It means somebody from outside, who comes when we need help. I am sorry that nobody asked you first."', when: (g) => !g.flag('askedAnother') },
             { art: 'HANDS', ambience: ['wind', 'heartbeat'], content: 'You hold up both of your hands. They are not your hands. They are bigger, and there is a scar across the left thumb that you never got. You turn them over twice, in case it helps.' },
             { art: 'SQUARE_BURNING', ambience: ['wind', 'fire'], voice: "V'ial Imdall", content: '"Something called [[T\'Kr]] came through," he says. "It is not wicked. There is no more mind in it than there is in a storm. My grandmother lost a whole street to one like it. It goes by, and afterwards we sweep up."' },
-            { art: 'STREET_SNOW_RIFT', voice: "V'ial Imdall", content: '"But this one tore a hole in the sky on its way past, and the hole is not closing." He points with the pipe. Over the rooftops, in one narrow place, the ash is falling [[upwards]]. "While that is open, things will keep coming through it."' },
-            { voice: "V'ial Imdall", art: 'STREET_SNOW_RIFT', content: '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. I would go myself, but it wants somebody quick, and I have my back to think of."' },
-            '"And then I go home?" you say.\n\n"And then you go home," says Imdall. "With my thanks, and everybody else\'s. There will probably be a cake."'
+            { art: 'STREET_SNOW_RIFT', voice: "V'ial Imdall", content: '"But this one tore a hole in the sky on its way past, and the hole is not closing." He points with the pipe. Over the rooftops the clouds are the color of a bruise, and there is a long crack in them with a light behind it. Underneath, in one narrow place, the ash is falling [[upwards]]. "While that is open, things will keep coming through it."' },
+            { voice: "V'ial Imdall", art: 'STREET_SNOW_RIFT', content: '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. You will know it when you see it."' },
+            '"And then I go home?" you say.\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. Once the hole is shut, we can..." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."'
         ],
         choices: [
             { text: 'Whose body is this?', next: 'avatarExplanation', do: { flags: { askedSoul: true } } },
@@ -212,7 +216,7 @@ export const STORY = {
         texts: [
             { content: '"Yours, for now," he says. "You could not bring your own, so you were lent one. It is a good strong one. You will get used to the feet."', when: (g) => g.flag('askedSoul') },
             { content: '"You opened the book," he says. "I do wish that I had something better to tell you. A prophecy, perhaps. People like a prophecy."', when: (g) => !g.flag('askedSoul') },
-            '"But I can\'t send you in there with nothing." He puts the pipe down on a doorstep and holds out both of his hands, closed, like an uncle with a sweet. "Pick one."',
+            '"But I can\'t send you in there with nothing." He puts the pipe down on a doorstep and holds out both of his hands, closed, like an uncle with a sweet. He is humming. It is the same three notes, over and over, and he does not seem to know that he is doing it. "Pick one."',
             { ambience: ['wind', 'drone'], content: 'He opens them. In the left hand there is a small flame. In the right there is a small piece of the dark, curled up like a cat.' },
             '"This is the [[Soulbrand]]. The light will mend you, when you need it. The shadow hits a good deal harder, but it takes a little back. They are both perfectly good. I always tell people to choose the one that they like the look of."'
         ],
@@ -241,8 +245,12 @@ export const STORY = {
         at: 'TOWN_SQUARE', music: false, ambience: ['wind'], art: 'STREET_SNOW_ASH',
         do: { objective: 'Find the bazaar on the far side of town' },
         texts: [
-            { art: 'IMDALL_REACH', content: 'He helps you up, with one hand under your elbow. Then he takes a green amulet out of his sleeve and hangs it around your neck. "This knows the way," he says. "It pulls a little, when you are close. And do eat something, if you find something. You are no use to anybody if you faint."' },
-            '"I must see to the fires," he says. "Bring me the first shard, and we will be a third of the way there. You will be [[fine]]. I have a good feeling about you." He goes off down the road, stepping over things and waving to people.',
+            { art: 'IMDALL_REACH', content: 'He helps you up, with one hand under your elbow. Then he takes a green amulet out of his sleeve and hangs it around your neck. "This knows the way," he says. "It pulls a little, when you are close." He tucks it inside your collar, and pats it flat, twice.' },
+            { art: 'IMDALL_PIPE', content: '"You live here," you say. "You know the way. Why haven\'t you got them yourself?"\n\n"Oh, one tries," says Imdall. "One does try. But sometimes a person needs a little..." He turns his hand over in the air, looking for the word. "[[Help]]," he says, and he seems pleased with it. "Everybody does, sometimes. It is nothing to be ashamed of. And so I..."' },
+            { art: 'IMDALL_PIPE', content: 'He stops, with his head on one side, like somebody who has heard his name called in another room.\n\n"Goodness, is that the time?" he says. There is no clock. "Off you go. Quickly, now. I have my own part to do, you know, while you are doing yours. It is no good at all if they are not done [[together]]."' },
+            { art: 'STREET_BURNING', content: '"What part?" you say, but he is already going, stepping over things and waving to people. "Eat something!" he calls, without turning around. "You will be [[fine]]! I have a good feeling about you!"' },
+            { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'The square is very big without him. The line of buckets has moved on to another street. A shop sign is swinging, a door is open, and on one of the doorsteps there is a pair of boots that somebody put out to be cleaned.' },
+            { art: 'SHOP_STREET', ambience: ['rain'], content: 'You think: the light is still on in the kitchen. It is a stupid thing to think. There is a hole in the sky. But you can see it quite clearly, the one bulb, and the cup in the sink, and the chair with your other coat on it. [[I\'ll turn it off when I get in,]] you tell yourself, as if you were only late.' },
             { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'You have a rusty knife in your belt that you do not remember owning. You have two hands that are not yours, and a job to do. It has started to snow, or else it is still only ash.' }
         ],
         choices: [
@@ -258,7 +266,9 @@ export const STORY = {
         at: 'ASHEN_ROAD',
         texts: [
             'You walk forward along what you assume to be the street. You have no actual direction, so it is all instinct. Your instincts, it turns out, are from a city with street names.',
+            'There are carts standing in the road with no horses. There is a line of washing across a garden, and every shirt on it has gone grey. The wind comes from in front of you, and it smells of wet smoke, and there is no sound in it at all. No birds. You had not known how much you were used to birds.',
             'An hour passes. Then possibly another. The houses thin out into fields, and the fields are black as far as you can see. Whatever happened here did not stop at the town wall.',
+            { content: 'At home it is twenty minutes from the bus stop to your door. You know every step of it. The pharmacy, the laundrette, the wall with the cat. You used to complain about that walk. [[I will never complain about it again,]] you think, and then you think that you probably will, and that cheers you up a little.' },
             'You are just admitting to yourself that you are lost when something flickers at the edge of your eye. A shadow, low and quick, slips off the road behind you and back towards the houses. There was nothing there to cast it.',
             'If you did not know any better, you would follow it. It is the first thing you have seen move since you got here. On the other hand, it moved like something that wanted to be followed.'
         ],
@@ -451,7 +461,8 @@ export const STORY = {
     ElizaTable: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, art: 'EMPTY_CHAIR',
         texts: [
-            'There is a table in the back room, laid for three. There are three candles on it, and somebody has lit two.',
+            { art: 'RAGNOR_BACKROOM', content: 'The back room is small, and too warm. There are herbs drying on every beam, so that you have to bend your head. The one window has been boarded up from the inside, and there is a chair under it, turned to face the boards.' },
+            'There is a table in the middle, laid for three. There are three candles on it, and somebody has lit two.',
             { voice: 'Eliza', content: '"He will be hungry," says Eliza, when she sees you looking.' }
         ],
         choices: [
@@ -784,8 +795,8 @@ export const STORY = {
     LeavingShop: {
         at: 'MERCHANTS_SHOP', hub: true, show: 'place', music: false, ambience: ['wind'], art: 'RAGNOR_STEPS',
         texts: (g) => [
-            g.flag('beastSlain') ? 'You climb the steps back up to the street, and you hear him lock the door behind you. The alley is only a doorway now, and beyond it is the bazaar.'
-                : 'You climb the steps back up to the street, and you hear him lock the door behind you. The lane bends once and then narrows into the alley. You stand there for a moment and listen. Somebody in there has just stopped moving, too.'
+            g.flag('beastSlain') ? 'You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. The alley is only a doorway now, and beyond it is the bazaar.'
+                : 'You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. Every shutter in the lane is closed, and there is no light behind any of them. The lane bends once and then narrows into the alley. You stand there for a moment and listen. Somebody in there has just stopped moving, too.'
         ],
         choices: [
             { text: 'Enter the Dark Alley', next: 'MonsterBattle', when: (g) => !g.flag('beastSlain') },
@@ -818,6 +829,7 @@ export const STORY = {
             return [
                 ...(lastWords ? [{ voice: '?', content: lineFor(g, lastWords) }] : []),
                 'Then there is nobody in the alley but you. Your hands are shaking. They are not even your hands, and they are shaking.',
+            { content: 'You try to remember what you were worried about this morning. There was an email that you had not answered. You had read it four times on the bus. [[I\'m sorry for the late reply,]] you think, wiping the knife on your sleeve, and something comes out of you that is nearly a laugh.' },
                 'There are chalk drawings on the wall, and a hopscotch grid on the ground. Children used to play here. You fought all over it, and it is not even smudged.'
             ];
         },
@@ -844,7 +856,7 @@ export const STORY = {
     },
     AlleyExit: {
         at: 'DARK_ALLEY', hub: true, ambience: ['place'],
-        texts: ['The way ahead is clear. At the far end of the alley there is an arch, and under the arch the light is wrong. It is evening light, thick and gold, and it is not evening.'],
+        texts: ['The way ahead is clear. At the far end of the alley there is an arch, and under the arch the light is wrong. It is evening light, thick and gold, and it is not evening. There is a smell of oranges and hot sugar. There is no sound coming through at all.'],
         choices: [
             { text: 'Step through the arch', next: 'BazaarExploration' },
             { text: 'Search the alley first', next: 'AlleySearch', when: (g) => !g.flag('alleySearched') },
@@ -884,8 +896,8 @@ export const STORY = {
     // =====================================================================
     RoadRevisit: {
         at: 'ASHEN_ROAD', hub: true,
-        texts: (g) => [g.flag('roadCache') ? 'The road is still long and still empty. The signpost still points at nothing. You have the feeling that if you walked far enough you would arrive back where you started, and that somebody would be taking notes.'
-            : 'The road out of Beggerit runs between black fields to a signpost with its arms burned off. Someone has tied a bundle to it, high up, the way you would leave something for a friend who was late.'],
+        texts: (g) => [g.flag('roadCache') ? 'The road is still long and still empty, and the wind still comes across the fields with nothing to stop it. The signpost still points at nothing. You have the feeling that if you walked far enough you would arrive back where you started, and that somebody would be taking notes.'
+            : 'The road out of Beggerit runs between black fields to a signpost with its arms burned off. The wind comes across with nothing to stop it, and it tastes of smoke. A long way behind you, the town is a red line. Someone has tied a bundle to the signpost, high up, the way you would leave something for a friend who was late.'],
         choices: [
             { text: 'Take down the bundle', next: 'RoadCache', when: (g) => !g.flag('roadCache') },
             { text: 'Go back to the square', next: 'SquareRevisit' },
@@ -901,9 +913,9 @@ export const STORY = {
     SquareRevisit: {
         at: 'TOWN_SQUARE', hub: true,
         texts: (g) => [
-            g.flag('trollSlain') ? 'The square is quiet. Ash has already started to fill in the hole, as if the town would rather not talk about it.'
-                : g.flag('bazaarSeen') ? 'There is a sound in the square now. Digging. By the melted fountain, on the exact spot where you woke up, something enormous is throwing up ash with both hands.'
-                : 'Your own outline is still there in the ash where you woke up. Beside it are two smaller hollows, where he sat and waited for you to wake up.'
+            g.flag('trollSlain') ? 'The square is quiet. The fires have burned down to a glow in the doorways, and somebody has begun to stack the bricks that can be used again. Ash has already started to fill in the hole, as if the town would rather not talk about it.'
+                : g.flag('bazaarSeen') ? 'The fires have burned down to a glow in the doorways, and the bucket line has gone. There is a sound in the square now. Digging. By the melted fountain, on the exact spot where you woke up, something enormous is throwing up ash with both hands.'
+                : 'The fires have burned down to a glow in the doorways. The fountain has a skin of ash on it, like milk. Your own outline is still there in the ash where you woke up. Beside it are two smaller hollows, where he sat and waited for you to wake up.'
         ],
         choices: [
             { text: 'Challenge the troll', hint: 'Optional, and dangerous', battle: { monster: 'Rift Troll', win: 'TrollDefeated' }, when: (g) => g.flag('bazaarSeen') && !g.flag('trollSlain') },
@@ -930,6 +942,7 @@ export const STORY = {
         at: 'DROWNED_LANTERN',
         do: { flags: { tavernSeen: true } },
         texts: [
+            'The Drowned Lantern stands on a corner where three lanes meet. The sign is a green lamp with a painted wave going over it, and it creaks. All the other windows in the street are black. This one is yellow, and there is a smell of onions.',
             'The Drowned Lantern is warm. That is the first wrong thing. The fire is burning, there is soup on the hook above it, and every chair is pushed back as though the whole room stood up together to look at something outside.',
             { show: 'Erasmus', content: 'One person did not stand up. He sits by the window with a full glass in front of him, a long gaunt man with eyes like lit windows, and he turns his head when you come in. It takes you a moment to understand why that is so frightening. Nothing else in this part of town turns its head.' },
             { show: 'Erasmus', content: '"Sit, sit. The beds are free and so is the soup. My name is [[Erasmus]]." He considers you. "Oh, he has put you in a [[used]] one. That is getting careless."' }
@@ -965,8 +978,8 @@ export const STORY = {
     },
     TavernRest: {
         at: 'DROWNED_LANTERN',
-        texts: (g) => [g.flag('bazaarSeen') ? 'You sleep, and dream of a market where everyone is moving except you. A young man in a red scarf keeps trying to hand you a loaf of bread. You wake up rested, and sad, and very hungry.'
-            : 'You mean to close your eyes for a minute. You dream about the bookshop. The rain is still hanging in the window, and behind the counter someone with your face is reading a blank page. You wake up rested.'],
+        texts: (g) => [g.flag('bazaarSeen') ? 'You lie down on the bench by the fire, with your boots on. You sleep, and dream of a market where everyone is moving except you. A young man in a red scarf keeps trying to hand you a loaf of bread. You wake up rested, and sad, and very hungry.'
+            : 'You lie down on the bench by the fire, with your boots on, and you mean to close your eyes for a minute. The wood settles, and the sign creaks outside. You dream about the bookshop. The rain is still hanging in the window, and behind the counter someone with your face is reading a blank page. You wake up rested.'],
         next: 'TavernHub'
     },
     ErasmusSword: {
@@ -988,7 +1001,9 @@ export const STORY = {
         texts: [
             { art: 'BAZAAR_LANTERNS', content: 'You step through the arch, and the sound stops. The wind, your boots, your own breathing. It is like putting your head under water.' },
             { art: 'BAZAAR_CROWD', content: 'The bazaar is full. That is what nobody told you. You had thought that it would be empty. There are hundreds of people here, with their baskets and their dogs, and every one of them has stopped.' },
+            { art: 'BAZAAR_MARKET', content: 'There are stalls down both sides, under striped cloth. Oranges, candles, knives, a barrel of eels tied in one still knot. The steam over a pan of chestnuts is standing up like wool. Between a woman\'s hand and a shopkeeper\'s there is a coin, in the air, showing its edge.' },
             { art: 'FROZEN_MAN', content: 'You have to turn sideways to get between them. They are warm. You can feel it coming off their faces as you go by. You say "sorry" to the first few, and then you notice that you are whispering it.' },
+            { art: 'BAZAAR_MARKET', content: 'There is a market at home on Saturdays, two streets from you. You always go too late, when they are packing up, and the man with the fruit gives you the soft ones for nothing. [[I don\'t even know his name,]] you think. You look at the faces, and you wish that you had asked.' },
             { art: 'BAZAAR_TOWER', content: 'Above the roofs there is a clock tower. The hammer has stopped a hand\'s width from the bell. The birds have stopped as well. Behind them the sky is cracked like a plate, and through the cracks there is a color that you do not have a word for.' },
             { art: 'FROZEN_MAN', ambience: ['hush', 'heartbeat'], content: 'When you look down again, the man in front of you is looking at you. He was looking at you before. You are almost sure that he was.' },
             { art: 'BAZAAR_TOWER', voice: '?', sound: 'rift', content: 'Then something speaks, inside your head, in a voice like a cracked bell. [["Another one. How many of you must I break?"]]' }
@@ -1002,7 +1017,7 @@ export const STORY = {
         ...BAZAAR, hub: true,
         texts: (g) => [
             both(g) ? { art: 'BAZAAR_TOWER', content: 'The crowd stands and waits. The key and the talisman knock together in your pouch, and each time they do, one of the birds over the tower is a little further on than it was.' }
-                : { art: 'BAZAAR_CROWD', content: 'You stand in the middle of the stopped market. The chapel is to the north, with green light under its gate. To the east is the great hall, and the amulet pulls towards it like a dog that has seen its own house.' }
+                : { art: 'BAZAAR_CROWD', content: 'You stand in the middle of the stopped market. The chapel is to the north, with green light under its gate. To the south the street goes down towards a red glow that never flickers. To the east is the great hall, and the amulet pulls towards it like a dog that has seen its own house.' }
         ],
         choices: [
             { text: 'Go in among the crowd', next: 'BazaarWalk', when: inTheCrowd },
@@ -1096,6 +1111,8 @@ export const STORY = {
         do: { flags: { walked: true } },
         texts: [
             { art: 'BAZAAR_CROWD', content: 'You look for red. A red apron. A red kite. A red door. It is surprising how much red there is, once you need one piece of it.' },
+            { art: 'BAZAAR_LANTERNS', content: 'It takes you out of the crowd and into a side street, with washing hung across it, and flowerpots, and a cat on a wall in the middle of a yawn. You can smell bread. It has been the same bread for a month, and it is still perfectly fresh.' },
+            { art: 'BAZAAR_LANTERNS', content: 'On Sundays your mother burned the toast. She did it every single week. She would scrape it over the sink, and say that it was better for you like that, and you would eat it, because she was watching. You stand in the street with your eyes shut and breathe in. [[Five more seconds,]] you think. [[Then I\'ll go.]]' },
             { art: 'TOBIN_LOOKING', content: 'Then there it is, outside the bakery. A young man in a scarf that somebody made him wear. He has one hand up in front of him. He is looking at something over your head, and he has only just begun to be afraid of it.' },
             { art: 'TOBIN_LOOKING', sound: 'timber', ambience: ['hush', 'heartbeat'], content: 'You look up as well. The front of the bakery is coming down. It has been coming down for weeks. There is an oak beam in the air above him, as thick as your body, and between the beam and his hair there is room for two hands, one on top of the other. When time starts again, it will finish falling.' },
             { art: 'TOBIN_LOOKING', content: '[[Tobin.]] He is heavy, and there is broken stone everywhere, and it will hurt to move him. There is also a purse on his belt, with somebody\'s neat stitching along the seam. It is not a small one.' }
@@ -1164,7 +1181,7 @@ export const STORY = {
         ...BAZAAR,
         do: { flags: { sylas: 'met' } },
         texts: [
-            { art: 'BAZAAR_MARKET', content: 'You keep to the walls. It is easier than walking between them. You have gone the length of the street before you understand what is wrong with it. You have been counting the people who are leaning in doorways, and there is one more than there was.' },
+            { art: 'BAZAAR_MARKET', content: 'You keep to the walls, behind the stalls, where the customers never look. It is all barrels here, and rope, and back doors, and it smells of fish and lamp oil. The gold light does not reach this far. You have gone the length of the street before you understand what is wrong with it. You have been counting the people who are leaning in doorways, and there is one more than there was.' },
             { art: 'SYLAS_HIDDEN', voice: '?', ambience: ['hush', 'heartbeat'], content: '"Don\'t move," somebody says, right beside your ear. "There is something enormous behind you."' },
             { art: 'SYLAS_HIDDEN', content: 'You don\'t move. You don\'t breathe. Your heart is going like a drum. It is a long time before you notice that the hood next to you is shaking, and that it is trying not to laugh.' },
             { show: 'Sylas', content: '"Your [[face]]," he says. "Oh, that was good. A month I have been in here, and nobody has jumped at anything." He wipes his eyes. "[[Sylas.]] You will have heard of me. No? Well, you are not from here, and it shows, it is mostly the walk. You have come for the shard."' }
@@ -1256,7 +1273,7 @@ export const STORY = {
         at: 'BUTCHERS_ROW', music: false, ambience: ['hush', 'drone'],
         do: { meet: 'row' },
         texts: (g) => [
-            'Butcher\'s Row is on fire, and the fire is not moving. It hangs in the doorways in long orange rags. You can walk between the flames, if you are careful. There is no sound, and no smoke. You put your hand near one of them, and it is hot.',
+            'Butcher\'s Row is a narrow street that runs downhill, with a gutter along the middle of it and iron hooks over all the doors. It is on fire, and the fire is not moving. It hangs in the doorways in long orange rags. You can walk between the flames, if you are careful. There is no sound, and no smoke. You put your hand near one of them, and it is hot.',
             'At the far end there is a kennel. Somebody has painted three names over the door, in a child\'s letters. BISCUIT. DUCHESS. SIR BARKS. The door has been burned open from the inside.',
             { show: g.encounter.monster, sound: 'dragging', ambience: ['hush', 'drone', 'heartbeat'], content: MONSTERS[g.encounter.monster].introText },
             { show: g.encounter.monster, content: 'There is a collar, somewhere deep in the neck. On the collar there is a talisman, and beside the talisman there is a small brass tag. You wish that you had not seen the tag.' }
@@ -1294,7 +1311,7 @@ export const STORY = {
         do: { meet: 'cache' },
         texts: (g) => [
             { show: 'Sylas', content: '"Partners!" says Sylas. He spits in his hand and holds it out, and takes it away again just before you get there. "You were really going to. That is disgusting." Two streets further on he lifts up a paving stone. "You first. Mind the third step. There isn\'t one."' },
-            { voice: 'Sylas', content: 'The old drains run under the market like the roots of something. Water is falling here. It is the first thing that you have seen move all day. "Yes, yes, water," says Sylas. "I come down here to listen to it, sometimes. For my [[knee]]."' },
+            { voice: 'Sylas', content: 'The old drains run under the market like the roots of something. It smells of iron, and old rain. Grey light comes down through the gratings, and when you look up you can see the soles of people\'s shoes. Water is falling here. It is the first thing that you have seen move all day. "Yes, yes, water," says Sylas. "I come down here to listen to it, sometimes. For my [[knee]]."' },
             { show: 'Sylas', content: 'He stops at an iron door. "My private bank," he says. "The talisman is on the shelf at the back. Don\'t touch anything else. I have counted it, and I will count [[you]] on the way out." He puts his hand on the door, and it moves. He looks at that. "I shut this," he says.' },
             { voice: 'Sylas', ambience: ['drip', 'drone', 'heartbeat'], content: 'The floor is wet, and it is red, and it is moving. There are a great many coins in it. "That is my [[retirement]]," says Sylas faintly.' },
             { show: g.encounter.monster, sound: 'dragging', ambience: ['drip', 'drone', 'heartbeat'], content: MONSTERS[g.encounter.monster].introText },
@@ -1370,6 +1387,7 @@ export const STORY = {
         texts: [
             'The Chapel of Hours stands at the top of the market with its doors open and green light lying across the steps. You came here once a day, if you lived in Beggerit, to be told what time it was. It must have been quite a comfort.',
             { art: 'CHAPEL_NAVE', content: 'It is dark inside, and very tidy. The benches are all in their rows. There is one long window at the far end, and the light comes in through it as if it had been told to wait there.' },
+            { art: 'CHAPEL_NAVE', content: 'It is the sort of quiet that you get at home at three in the morning, when the fridge stops humming and you notice that it had been humming. You always lie there and wait for it to start again. You are doing it now.' },
             { art: 'CHAPEL_RING', content: 'Behind the altar there is a round room. Four stone saints stand in a ring, one for each quarter of the day. Dawn has her eyes open wide. Noon holds a pair of scales. Dusk is sewing something closed. Midnight has a book, and he is still writing.' },
             { art: 'CHAPEL_RING', content: 'Behind them is a wall painting, black with candle smoke. It shows the founding of the city, three hundred years ago: a dome, a shining stone and a line of people holding hands around it. At the end of the line stands an old man. Someone has painted him with great care.' },
             { art: 'CHAPEL_RING', content: 'You know that nose. You know those hands. [[He has not aged a day.]]' },
@@ -1451,7 +1469,7 @@ export const STORY = {
     ChapelCrypt: {
         at: 'OLD_CHAPEL', hub: true, art: 'CHAPEL_NAVE', music: false, ambience: ['drip', 'drone'],
         texts: [
-            'Beyond the door, steps lead down to the crypt. The Crypt Key hangs above the altar on a silver nail. It is brighter down here than it should be. Somebody has lit all the candles.',
+            'Beyond the door, steps lead down to the crypt. It is a low room with a curved ceiling, and the walls are cut into shelves for the dead, right up to the top. The air is warm, and it smells of wax and pennies. The Crypt Key hangs above the altar on a silver nail. It is brighter down here than it should be. Somebody has lit all the candles.',
             { show: 'Blood Beast', sound: 'dragging', ambience: ['drip', 'drone', 'heartbeat'], content: 'Then the candles get up. They are standing on skulls, and the skulls are standing on its back, and there is blood coming down between them, over its head, and off its chin, and across the floor to your boots. It has the key behind it. It does not seem to want to move.' }
         ],
         choices: [
@@ -1464,7 +1482,7 @@ export const STORY = {
         at: 'OLD_CHAPEL', art: 'CHAPEL_NAVE', music: false, ambience: ['hush'],
         do: { items: [['crypt_key', 1], ['major_health', 1]], achievement: { id: 'chapel', name: 'Last Rites', text: 'Put out all the candles in the Chapel of Hours.' } },
         texts: [
-            'It is quiet in the crypt. The stain on the floor is only a stain. You take the key down from its nail, and it is so cold that it burns.',
+            'It is quiet in the crypt. The smoke from all the candles has gathered under the ceiling, and it is turning there, slowly. The stain on the floor is only a stain. You take the key down from its nail, and it is so cold that it burns.',
             'On the altar there is a register. Weddings, births, deaths, three hundred years of them in a hundred different hands. The last page lists the people who came down here on the final morning. Somebody wrote it quickly, and got to forty-one.',
             'Next to it is a second list, much shorter, in handwriting that you know by now. It is neat and very small. It is headed [[AVATARS]]. There are nine names, and nine crosses. Under them is a tenth line. It is still blank.'
         ],
@@ -1509,10 +1527,11 @@ export const STORY = {
         at: 'SHARD_CHAMBER', hub: true, show: 'place',
         do: { flags: { gateSeen: true }, discover: ['BUTCHERS_ROW'] },
         texts: (g) => (both(g) ? [
-            'The doors of the great hall are twice the height of a house. The Crypt Key turns in the left lock with a sound like a sigh. You press the Beast Talisman into the right one, and somewhere inside a very large animal seems to roll over and go back to sleep.',
+            'The great hall stands by itself at the east end of the market. The doors are twice the height of a house. The Crypt Key turns in the left lock with a sound like a sigh. You press the Beast Talisman into the right one, and somewhere inside a very large animal seems to roll over and go back to sleep.',
             'The seam between the doors begins to shine.'
         ] : [
-            'The doors of the great hall are twice the height of a house. There are two locks in them. One is shaped like a key, with four small saints carved around it. The other is a round hollow lined with tooth marks.',
+            'The great hall stands by itself at the east end of the market, at the top of a flight of white steps. There are four hundred people in this market, and not one of them is standing on the steps. The air is cold here, and it hums.',
+            'The doors are twice the height of a house. There are two locks in them. One is shaped like a key, with four small saints carved around it. The other is a round hollow lined with tooth marks.',
             g.has('crypt_key') || g.has('beast_talisman') ? 'One of them you can open now. The other stays shut, and the doors do not so much as tremble.'
                 : 'You push. You kick. You say please. The amulet pulls so hard that the chain bites into your neck, but the doors do not move. The saints must mean the [[chapel]]. As for the teeth, something has been howling at the south end of the market, down on [[Butcher\'s Row]].'
         ]),
@@ -1537,7 +1556,9 @@ export const STORY = {
     ApproachShardChamber: {
         at: 'SHARD_CHAMBER', music: false, ambience: ['hush', 'drone'], show: 'Sylas',
         texts: [
-            'Sylas is waiting under the archway, eating somebody\'s lunch. "You took your time," he says. "I have two plans. They are both brilliant, and in one of them you do all the work."',
+            { show: 'place', content: 'Behind the doors there is a long passage of black stone, worn smooth down the middle by a great many feet. It is very cold. There is a light at the far end that gets brighter and dimmer, brighter and dimmer, like something asleep.' },
+            { show: 'place', content: 'You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. [[I\'ll need it to see by,]] you think, [[when I get back.]]' },
+            'Sylas is waiting under the last archway, eating somebody\'s lunch. "You took your time," he says. "I have two plans. They are both brilliant, and in one of them you do all the work."',
             '"One. I make a noise at the back, and it goes to look, and you hit it from behind as hard as you can. It will start the fight hurt. Then you are by yourself, because I will be running. I run beautifully. You should watch, if you have a moment."',
             '"Two. We do it together, like idiots. I stay in the dark and cut it when I can. That one is longer." He wraps up the rest of the lunch and puts it away carefully. "It is also the one where [[I]] might get hurt. I want you to understand how serious that is."'
         ],
@@ -1549,6 +1570,7 @@ export const STORY = {
     SylasDistraction: {
         at: 'SHARD_CHAMBER', music: false, ambience: ['hush', 'drone'],
         texts: [
+            { show: 'place', content: 'You go in on your hands and knees. It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars wound with chains, going up into a light that has no window. You find a wet stone that is big enough, and you get down behind it.' },
             'You count to thirty in the dark. At twenty-eight, on the far side of the hall, somebody begins to sing. It is a dirty song about a bishop. He has a good voice. It does not shake until the third verse.',
             { show: 'Shard Warden', content: 'Something that you had taken for part of the wall lifts up its head. It is a bell, and there is a light in it. It turns towards the singing, and all of its arms turn with it. Its back is to you. There is a crack in the bell, and you will never get a better chance than this.' }
         ],
@@ -1566,7 +1588,8 @@ export const STORY = {
     WardenConfrontation: {
         at: 'SHARD_CHAMBER', music: false, ambience: ['hush', 'drone'],
         texts: [
-            'You go in alone. The doors close behind you without a sound.',
+            'Behind the doors there is a long passage of black stone, worn smooth down the middle by a great many feet. It is very cold. There is a light at the far end that gets brighter and dimmer, brighter and dimmer, like something asleep. You go in alone, and the doors close behind you without a sound.',
+            { show: 'place', content: 'You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. [[I\'ll need it to see by,]] you think, [[when I get back.]]' },
             'It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars going up into a light that has no window. There are chains wound around both of them. At the foot of the pillars a splinter of light hangs in the air and turns, and your heart slows down to match it.',
             'Somebody is hanging from the long chain between the pillars, very high up. He has been there for some time. He is turning too. There is something round and bright on his neck, and it catches the light each time that he comes around. [[You put your hand up to your own.]]',
             { show: 'Shard Warden', sound: 'bell', content: 'What you had taken for a third pillar turns around. It has a cracked bell where its head should be, and a great many thin arms, and it goes very still when it sees you. [["I have broken this face before,"]] it says.' },
@@ -1685,7 +1708,7 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', show: 'Eliza',
         do: { objective: 'Say goodbye, then leave by the East Gate' },
         texts: (g) => (g.flag('tobinDead') ? [
-            { show: 'place', content: 'You walk back through streets full of people hugging each other. The bell is still ringing. At the shop the door is standing open, for the first time since you have known it.' },
+            { show: 'place', content: 'You walk back through streets full of people hugging each other. The bell is still ringing. There are dogs everywhere, and a smell of burnt chestnuts, and an old man is standing in his own doorway, patting the wall. At the shop the door is standing open, for the first time since you have known it.' },
             ...onTheWayHome(g),
             { art: 'ELIZA_GRIEF', content: 'They have already heard. Eliza is sitting at the table with a red scarf in front of her. She does not look up when you come in.' },
             g.flag('tobin') === 'robbed' ? '"They said that his purse was gone," she says. "Somebody took it before. While he was just standing there." She looks up then, and you see her see it, there on your belt, with her own stitching along the seam.'
@@ -1693,8 +1716,9 @@ export const STORY = {
                 : '"Did you see him in there?" she says. "Before?" You open your mouth. She watches you decide what to say, and that is an answer.',
             { show: 'MerchantRagnor', content: 'Ragnor walks you to the steps. He seems much smaller. "You saved the town," he says. "I know that. They\'ll be putting up a statue." He holds the door. "You don\'t need to come back here."' }
         ] : [
-            { show: 'place', content: 'You walk back through streets full of people hugging each other. The bell is still ringing. At the shop the door is standing open, for the first time since you have known it.' },
+            { show: 'place', content: 'You walk back through streets full of people hugging each other. The bell is still ringing. There are dogs everywhere, and a smell of burnt chestnuts, and an old man is standing in his own doorway, patting the wall. At the shop the door is standing open, for the first time since you have known it.' },
             ...onTheWayHome(g),
+            { show: 'place', content: 'You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. It is only one night. There will be the email, and the washing, and a letter from the bank. [[Two more,]] you think. [[Then the washing.]] You have never looked forward to it so much.' },
             'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." A young man in a red scarf is being hugged hard enough to change his shape.',
             ...(g.flag('purse') ? [{ voice: 'Tobin', content: '"I had a purse," says Tobin. He is patting his belt. "Eliza, you made it for me. I must have dropped it." He looks at you, and he smiles, because he does not know you, and you are the person who saved his life. You put your hand over your own belt.' }] : []),
             { art: 'ELIZA_STANDING', content: 'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."' },
@@ -1706,15 +1730,17 @@ export const STORY = {
     ShopGift: {
         at: 'MERCHANTS_SHOP', show: 'Eliza',
         do: { heal: 'full', gold: 30, items: [['major_health', 2]] },
-        texts: ['You stay for supper. There is soup, and the famous bread, which is a month old and has to be sawn. Tobin recites something that he has composed for the occasion. He rhymes "shard" with "cart". Nobody has the heart to stop him, and for about an hour you forget to be afraid.'],
+        texts: ['You stay for supper. There is soup, and the famous bread, which is a month old and has to be sawn. Tobin recites something that he has composed for the occasion. He rhymes "shard" with "cart". Nobody has the heart to stop him, and for about an hour you forget to be afraid.',
+            'Afterwards you dry the plates, because you can\'t sit still while somebody else does it. You were brought up that way. You put them in the wrong cupboard. At home they go on the left, over the kettle. Eliza moves them without a word, and then she lights the lamp in the window, and you have to look at something else for a while.'],
         next: 'ImdallReturns'
     },
     ImdallReturns: {
         at: 'TOWN_SQUARE', show: "V'ial Imdall",
         texts: (g) => [
-            { show: 'place', content: 'The amulet calls you to the square at dusk. He is waiting by the melted fountain. The ash all around him is perfectly smooth.' },
+            { show: 'place', content: 'The amulet calls you to the square at dusk. The fires are out, and the smoke is lying in the streets like fog. Somebody has set candles along the edge of the melted fountain, and there are people sitting around it, wrapped in blankets, not saying very much. He is waiting on the far side, by himself. The ash all around him is perfectly smooth.' },
             '"Oh, [[well done]]," says V\'ial Imdall, and he claps his hands together like a man whose horse has come in. "The first shard! And so quickly. Do you know, I had quite resigned myself to... but here you are. Here you are."',
-            '"One," he says, and he holds up one finger. "Two more, and that dreadful hole will shut, and you will be back in your own kitchen before the kettle is cold. The next one is in the forest, to the east. You are [[good]] at this."',
+            '"One," he says, and he holds up one finger. "Two more, and that dreadful hole will shut. And then..." He looks at the finger for a while, as if he were waiting for it to go on. He puts it away. "The next one is in the forest, to the east," he says. "You are [[good]] at this."',
+            '"Did you do your part?" you say.\n\n"My...? Oh! Yes. Yes, that went very nicely, thank you for asking." You wait for the rest of it, but that seems to be all.',
             'He holds out his hand for it. He does it so naturally, so kindly, that your arm has begun to move before you have told it to.',
             g.flag('ninth') || g.flag('hasList') ? 'You think of a grey cloak at the bottom of a hole, and nine neat crosses in a row. [[Asked too many questions.]]'
                 : g.flag('erasmus') ? 'You think of a man with lit eyes turning a glass that he never drinks from. [[I would ask a man like that how he knows so much about them.]]'
@@ -1757,8 +1783,10 @@ export const STORY = {
         at: 'EAST_GATE', show: 'place',
         do: { objective: 'Part 1 complete', achievement: { id: 'part1', name: 'The Shattered Bazaar', text: 'Completed Part 1.' } },
         texts: (g) => [
+            'The East Gate is two stone towers with nothing in between them. The doors are lying in the road where they fell. There is a guard\'s hut, with two chairs in it and two cups, and beyond that there is long wet grass, and then the trees.',
             g.flag('lamp') === 'notYet' ? 'You leave Beggerit by the East Gate as the lamps come on. They come on one at a time, a little way apart, and you do not see who is lighting them. Behind you there are voices, and hammering, and somebody singing a dirty song about a bishop. In front of you, the road goes in under the trees.'
                 : 'You leave Beggerit by the East Gate as the lamps come on. Behind you there are voices, and hammering, and somebody singing a filthy song about a bishop. In front of you, the road goes in under the trees.',
+            { show: 'place', content: 'It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. [[Kitchen,]] you think. [[Light off. Shoes off. Bed.]] You say it over to yourself in time with your steps, like a shopping list.' },
             'The shard is warm against your ribs. One. Two more to go. And at the other end of a thread that you cannot feel, somebody is reeling in, very slowly, and humming.',
             g.flag('brand') === 'light' ? 'The mark in your palm gives off just enough light to walk by. It isn\'t much. You find that you are glad of it.'
                 : 'The mark in your palm is cold, and the dark between the trees seems to make a little room for you. You find that you are not sure how you feel about that.',

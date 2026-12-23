@@ -3,6 +3,7 @@
  * everything else is imported from here, in the right order.
  */
 import controller from './GameController.js';
+import storage from './GameStorage.js';
 import settings from './GameSettings.js';
 import textManager from '../ui/TextDesignManager.js';
 import characterManager from '../managers/CharacterManager.js';
@@ -30,7 +31,31 @@ document.addEventListener('click', (e) => {
     if (e.detail > 0) e.target.closest('button')?.blur();
 });
 
-// start.html sends ?new=1 for a new game. Refreshing the page afterwards continues it.
-const fresh = new URLSearchParams(window.location.search).has('new');
-if (fresh) window.history.replaceState(null, '', window.location.pathname);
-if (fresh || !controller.loadGame('latest')) controller.newGame();
+/** Begin a new game, or carry on from the last save. Refreshing the page afterwards continues it. */
+function begin(fresh) {
+    window.history.replaceState(null, '', window.location.pathname);
+    if (fresh || !controller.loadGame('latest')) controller.newGame();
+}
+
+const splash = document.getElementById('splashScreen');
+if (splash) {
+    // The first screen: Start goes full screen and the game begins underneath it.
+    const page = document.getElementById('gamePage');
+    page.inert = true;
+    const leave = (fresh) => {
+        if (splash.classList.contains('hidden')) return;
+        // Some phones have no full screen. The game starts all the same.
+        document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+        splash.classList.add('hidden');
+        page.inert = false;
+        begin(fresh);
+        setTimeout(() => splash.remove(), 1000);
+    };
+    document.getElementById('splashStart').addEventListener('click', () => leave(true));
+    const resume = document.getElementById('splashContinue');
+    resume.hidden = !storage.latest();
+    resume.addEventListener('click', () => leave(false));
+} else {
+    // start.html (the main menu) sends ?new=1 for a new game.
+    begin(new URLSearchParams(window.location.search).has('new'));
+}
