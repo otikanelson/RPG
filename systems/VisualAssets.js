@@ -56,11 +56,11 @@ export const VISUAL_ASSETS = {
     /** Small faces for the box in the corner of the picture. */
     FACES: {
         "V'ial Imdall": img('Characters/Faces/FaceImdall.webp'),
-        Ragnor: img('Characters/FaceRagnor.webp'),
-        Eliza: img('Characters/FaceEliza.webp'),
-        Sylas: img('Characters/FaceSylas.webp'),
-        Tobin: img('Characters/FaceTobin.webp'),
-        'The armoured man': img('Characters/FaceArmouredMan.webp')
+        Ragnor: img('Characters/Faces/FaceRagnor.webp'),
+        Eliza: img('Characters/Faces/FaceEliza.webp'),
+        Sylas: img('Characters/Faces/FaceSylas.webp'),
+        Tobin: img('Characters/Faces/FaceTobin.webp'),
+        'The armoured man': img('Characters/Faces/FaceArmouredMan.webp')
     },
     /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
     SCENES: {
@@ -123,7 +123,7 @@ export const VISUAL_ASSETS = {
     FOCUS: {
         SHARD: '45%', CHAPEL_NAVE: '40%', CHAPEL_RING: '45%',
         BAZAAR_CHILD: '88%', BAZAAR_TOWER: '18%', FROZEN_MAN: '35%', FROZEN_WOMAN: '35%', TOBIN_LOOKING: '40%', TOBIN_FALLEN: '30%',
-        SYLAS_HIDDEN: '55%', WAKING: '62%', LAMP_MAN: '30%', LAMP_MATCH: '25%', SATCHEL: '55%', LETTER: '50%',
+        SYLAS_HIDDEN: '55%', WAKING: '72%', LAMP_MAN: '30%', LAMP_MATCH: '25%', SATCHEL: '55%', LETTER: '50%',
         BOOK_CLOSED: '80%', BOOK_OPEN: '42%', BOOK_GLOWING: '42%', DESK_GLOWING: '55%',
         SHOP_COUNTER: '58%', SHOP_DESK: '82%', NIGHT_BUS: '55%',
         ELIZA_GRIEF: '78%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'

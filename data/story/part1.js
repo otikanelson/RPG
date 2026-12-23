@@ -157,7 +157,7 @@ export const STORY = {
         at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'fire', 'drone'], art: 'IMDALL_PIPE',
         do: { objective: 'Wake up' },
         texts: [
-            { art: 'WAKING', content: 'You are lying on your side in a road. There is a sword on the stones in front of you, and beside it there is a hand in a leather glove. You try to move your fingers, and the glove moves.' },
+            { art: 'WAKING', content: 'You are lying on your side in a road. There is a sword on the stones in front of you, and there is a hand beside it. You wonder whose it is. You try to move your fingers, and the hand moves.' },
             { art: 'WAKING', voice: '?', content: '"Leave the sword," says somebody above you. "It\'s broken, I\'m afraid. I did look. Now, can you count these for me?"\n\nHe is holding up three fingers. "Three," you say.\n\n"[[Good.]] That is a very good start."' },
             { content: 'He is old, with a pipe in his mouth and sleeves that are too short for him. He looks as if he has been sitting beside you for quite a while. There is a blanket over your legs, and you think that it might be his.' },
             { voice: "V'ial Imdall", art: 'SQUARE_BURNING', content: '"You came down rather hard," he says. "Take your time. Nobody is chasing us at the moment.\n\n[[Does it hurt?]]"' }
@@ -196,7 +196,7 @@ export const STORY = {
         texts: [
             { content: '"An Avatar," he says. "Somebody from outside, who comes when we need help. I am sorry that nobody asked you first. I would have. The book does not work that way."', when: (g) => g.flag('askedAnother') },
             { content: '"You have come in halfway through, I am afraid," he says. "You are what we call an Avatar. It means somebody from outside, who comes when we need help. I am sorry that nobody asked you first."', when: (g) => !g.flag('askedAnother') },
-            { art: 'HANDS', ambience: ['wind', 'heartbeat'], content: 'You pull off the gloves. They are not your hands. They are bigger, and there is a scar across the left thumb that you never got. You turn them over twice, in case it helps.' },
+            { art: 'HANDS', ambience: ['wind', 'heartbeat'], content: 'You hold up both of your hands. They are not your hands. They are bigger, and there is a scar across the left thumb that you never got. You turn them over twice, in case it helps.' },
             { art: 'SQUARE_BURNING', ambience: ['wind', 'fire'], voice: "V'ial Imdall", content: '"Something called [[T\'Kr]] came through," he says. "It is not wicked. There is no more mind in it than there is in a storm. My grandmother lost a whole street to one like it. It goes by, and afterwards we sweep up."' },
             { art: 'STREET_SNOW_RIFT', voice: "V'ial Imdall", content: '"But this one tore a hole in the sky on its way past, and the hole is not closing." He points with the pipe. Over the rooftops, in one narrow place, the ash is falling [[upwards]]. "While that is open, things will keep coming through it."' },
             { voice: "V'ial Imdall", art: 'STREET_SNOW_RIFT', content: '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. I would go myself, but it wants somebody quick, and I have my back to think of."' },
@@ -233,7 +233,7 @@ export const STORY = {
         at: 'TOWN_SQUARE', music: false, ambience: ['wind', 'heartbeat', 'drone'], art: 'HAND_BLACK',
         texts: [
             'It takes the fingers first. They go black to the second joint, and it is cold, like putting your hand into a river. Then you close your fist, and you feel as if you could break a wall with it.',
-            { voice: "V'ial Imdall", sound: 'pen', content: '"Shadow," says Imdall, and he writes it down. "It looks worse than it is. Everybody says that about the fingers. You can wear the gloves, if it bothers you."' }
+            { voice: "V'ial Imdall", sound: 'pen', content: '"Shadow," says Imdall, and he writes it down. "It looks worse than it is. Everybody says that about the fingers. It is only skin."' }
         ],
         next: 'ImdallLeaves'
     },
