@@ -48,7 +48,7 @@ export const MAP_LOCATIONS = {
         scene: (g) => (g.has('crypt_key') ? 'ChapelRevisit' : g.flag('hoursSolved') ? 'ChapelCrypt' : g.flag('chapelSeen') ? 'ChapelDoor' : 'ChapelArrival')
     },
     BUTCHERS_ROW: {
-        name: "Butcher's Row", icon: '🐺', x: 65, y: 83, connections: [], art: L.BAZAAR_STREETS,
+        name: "Butcher's Row", icon: '🐺', x: 65, y: 83, connections: [], art: L.BUTCHERS_ROW,
         about: 'The back end of the market. Something has been burning here without any smoke.',
         scene: (g) => (g.flag('houndsSlain') ? 'RowRevisit' : 'HoundsApproach')
     },

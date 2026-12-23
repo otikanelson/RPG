@@ -16,18 +16,81 @@ const nextGoal = (g) => (both(g) ? 'Return to the Shard Chamber with the key and
     : g.has('beast_talisman') ? 'Find the Crypt Key in the Chapel of Hours'
     : 'Find the Crypt Key and the Beast Talisman');
 
+/** The bookshop is not on the map: it belongs to the world you leave. */
+const SHOP = { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' };
+
 export const STORY = {
     // =====================================================================
     // PROLOGUE - THE AWAKENED RIFT
     // =====================================================================
+    // Your last evening at home. What the player should know by the end of it:
+    //   who you are    somebody ordinary on the way home, who left the kitchen light on
+    //   why you go in  the last bus is gone and it is raining
+    //   what is wrong  this shop was never here before, and it has been expecting you
+    // Lines marked PICTURE are waiting for their own picture. Until then they borrow one.
     Prologue: {
-        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['rain'], art: 'BOOK_STORE',
+        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_INSIDE',
         texts: [
-            'You just stepped into the bookstore, you came in to get out of the rain. That is all. You will think about it later, how small a reason it was.',
-            'The store is called The Last Page. There is nobody behind the counter. A lamp is on, and beside it is a cup of tea, still steaming, with a skin on it as though it has been there for days.',
-            'The book is on the table by the window. There is no title you can read. Someone has tied buttons to the spine with string. They are the kind that come off children\'s coats.',
-            { art: 'BOOK_OPEN', sound: 'page', content: 'You open it in the middle. The left page is empty. The right page is full, line after line in a small, patient hand, and you have read half of it before you understand that it is a list of [[names]].' },
-            { art: 'BOOK_OPEN', content: 'The last one is yours. The ink is still wet.' },
+            { art: 'SHOP_STREET', content: 'You have missed the last bus. It is raining, it is twenty minutes on foot, and you left the kitchen light on this morning. You have been thinking about that light all day.' },
+            { art: 'SHOP_DOOR', content: 'You have walked down this street for years. There is a pharmacy, and then there is a laundrette. Tonight there is a door between them.' },
+            { sound: 'bell', content: 'You step into the bookstore to get out of the rain. That is all. You will think about it later, how small a reason it was.' },
+            { art: 'SHOP_COUNTER', content: 'The store is called The Last Page. There is nobody behind the counter. A lamp is on, and beside it is a cup of tea, still steaming, with a skin on it as though it has been there for days.' },
+            { sound: 'page', content: '"Hello?" you say.\n\nNobody answers. Somewhere behind the shelves, somebody turns a page.' }
+        ],
+        next: 'BookshopLook'
+    },
+    BookshopLook: {
+        place: SHOP, music: false, ambience: ['rain'], art: 'BOOK_SHOP',
+        texts: (g) => [g.flag('sawCounter') || g.flag('sawShelves') || g.flag('sawWindow')
+            ? 'The rain has not let up. The book on the table is a little nearer to the edge than it was.'
+            : 'You only have to wait for the rain. There is one table, and on the table there is one book.'],
+        choices: [
+            { text: 'Look behind the counter', next: 'BookshopCounter', when: (g) => !g.flag('sawCounter') },
+            { text: 'Look behind the shelves', next: 'BookshopShelves', when: (g) => !g.flag('sawShelves') },
+            { text: 'Look out of the window', next: 'BookshopWindow', when: (g) => !g.flag('sawWindow') },
+            { text: 'Go to the table', next: 'BookshopTable' }
+        ]
+    },
+    BookshopCounter: {
+        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_COUNTER',
+        do: { flags: { sawCounter: true } },
+        texts: [
+            'Beside the tea there is a saucer full of buttons. Shirt buttons, coat buttons, and small ones shaped like ducks. The one on top still has its thread.',
+            'A card leans against the lamp. It says [[Back soon]], in small, patient handwriting. The card has gone yellow.',
+            'You look at the tea again. There is less of it.'
+        ],
+        next: 'BookshopLook'
+    },
+    BookshopShelves: {
+        place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_DESK',
+        do: { flags: { sawShelves: true } },
+        texts: [
+            'You go around the shelves to see who is there. There is a desk, two candles, and an open book. Nobody. The wall is covered with drawings of circles, one on top of another, as if somebody had been trying to get it right.',
+            { sound: 'page', content: 'It is an ordinary book, about a man who goes to sea. You turn to the end, the way you always do. The last page has been cut out.' },
+            'It was done with care, and something very sharp. You try another book from the pile, and the one under it. They all stop in the middle of a sentence.'
+        ],
+        next: 'BookshopLook'
+    },
+    BookshopWindow: {
+        place: SHOP, music: false, ambience: ['rain'], art: 'NIGHT_BUS',
+        do: { flags: { sawWindow: true } },
+        texts: [
+            'The last bus goes past. It is the one you missed a quarter of an hour ago. Somebody has changed one letter on the sign.',
+            'Every seat is taken. Nobody on it is talking, and [[all of them are looking at the shop]].'
+        ],
+        next: 'BookshopLook'
+    },
+    BookshopTable: {
+        place: SHOP, music: false, ambience: ['rain'], art: 'BOOK_CLOSED',
+        texts: [
+            'The book has been set straight, square to the edge of the table, the way you would lay a place for a guest. There is a brass wheel on the cover, and a clasp, and no title.',
+            'Light is coming out from between the pages. It is thin and purple, and it moves the way light moves under a door when somebody walks past on the other side.',
+            { sound: 'thud', content: 'You only want to see if there is a price inside. The clasp comes undone before you touch it.' },
+            { art: 'BOOK_OPEN', sound: 'page', content: 'The left page is empty. The right page is full, line after line in a small, patient hand, and you have read half of it before you understand that it is a list of [[names]].' },
+            // PICTURE: the page of names, close enough to read the ink
+            { art: 'BOOK_OPEN', content: 'You know some of them. The woman who used to run the pharmacy. A boy from your school, whose family moved away one summer and never said where.' },
+            { art: 'BOOK_OPEN', content: 'The last one is yours. [[The ink is still wet.]]' },
+            // PICTURE: the shop window with the raindrops stopped in the air
             { art: 'BOOK_GLOWING', ambience: ['drone'], content: 'The rain has stopped. Not the sound of it. [[The rain.]] It is hanging outside the window, every drop, and on the empty page a circle has begun to draw itself.' }
         ],
         choices: [
@@ -36,7 +99,7 @@ export const STORY = {
         ]
     },
     PrologueTouch: {
-        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone'], art: 'BOOK_GLOWING',
+        place: SHOP, music: false, ambience: ['drone'], art: 'BOOK_GLOWING',
         texts: [
             'The paper is warm, the way a chair is warm when somebody has only just left it. Your finger does not stop at the page.',
             'It does not hurt. You will remember being surprised by that.'
@@ -44,7 +107,7 @@ export const STORY = {
         next: 'Falling'
     },
     PrologueShut: {
-        place: { name: 'The Last Page', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone', 'heartbeat'], art: 'BOOK_CLOSED',
+        place: SHOP, music: false, ambience: ['drone', 'heartbeat'], art: 'BOOK_CLOSED',
         texts: [
             'You close it, and hold it closed with both hands. You can feel it breathing.',
             { art: 'BOOK_GLOWING', sound: 'page', content: 'It waits until you are tired. Then it opens, gently, like a door opened by someone who knows that you are standing behind it.' }
@@ -55,6 +118,7 @@ export const STORY = {
         place: { name: 'Nowhere', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone', 'heartbeat'], art: 'VOID',
         texts: [
             'You fall for a long time. There is no wind. There is only the sense of a great many people standing very close to you in the dark, being quiet so as not to frighten you.',
+            'You think about the kitchen light. You should have turned it off.',
             { voice: '?', content: 'Somewhere above you, or below, a voice is counting. It is in no hurry. "...five. Six. Seven..."' }
         ],
         next: 'Intro'
@@ -109,7 +173,7 @@ export const STORY = {
             { art: 'HANDS', ambience: ['wind', 'heartbeat'], content: 'You look at your hands. They are not your hands. There is a scar across the left thumb that you never got. [[You remember how much it bled.]]' },
             { art: 'SQUARE_BURNING', ambience: ['wind', 'fire', 'drone'], voice: "V'ial Imdall", content: '"Something called [[T\'Kr]] came through," he says. "It is not wicked. There is no more mind in it than there is in weather. My grandmother lost a whole street to one like it. It goes by, and afterwards we count who is left."' },
             { art: 'STREET_SNOW_RIFT', voice: "V'ial Imdall", content: '"But this one tore a hole on its way past, and the hole is not closing." He points with the pipe. Over the rooftops, in one narrow place, the ash is falling [[upwards]].' },
-            { voice: "V'ial Imdall", art: 'STREET_SNOW', content: '"Three [[Arcane Shards]] would do it. The first is in the bazaar, across the town. Bring it to me, and that is a third of the work done."' },
+            { voice: "V'ial Imdall", art: 'STREET_SNOW_RIFT', content: '"Three [[Arcane Shards]] would do it. The first is in the bazaar, across the town. Bring it to me, and that is a third of the work done."' },
             { sound: 'pen', content: '"And then I go home," you say.\n\n"Mm," says Imdall, and he writes something down.' }
         ],
         choices: [
@@ -150,7 +214,7 @@ export const STORY = {
         next: 'ImdallLeaves'
     },
     ImdallLeaves: {
-        at: 'TOWN_SQUARE', music: false, ambience: ['wind'], art: 'STREET_SNOW',
+        at: 'TOWN_SQUARE', music: false, ambience: ['wind'], art: 'STREET_SNOW_ASH',
         do: { objective: 'Find the bazaar on the far side of town' },
         texts: [
             { art: 'IMDALL_REACH', content: 'He helps you up. He is stronger than he looks. "The amulet knows the way," he says, and there it is around your neck. It is green in the middle, and the green part is moving. "Eat something, if you find something."' },
@@ -538,11 +602,11 @@ export const STORY = {
         at: 'BAZAAR_STREETS',
         do: { flags: { bazaarSeen: true }, discover: ['OLD_CHAPEL', 'SHARD_CHAMBER'], objective: 'Explore the frozen bazaar and find the shard' },
         texts: [
-            'You step through the arch, and the silence closes over your head like water.',
-            'The bazaar is full. That is what nobody managed to explain. It is [[packed]]. A woman is laughing with her head thrown back. A juggler has five oranges in the air, and they are staying there. A boy is halfway through tripping over a dog, and the dog is halfway through being offended.',
-            'Not one of them is breathing. You walk between them sideways, saying "sorry" under your breath. You can feel the warmth coming off their faces.',
-            'Above the rooftops there is a clock tower. Its hammer has stopped a hand\'s width from the bell. All around it the sky is cracked like a plate, and through the cracks there is a color that you do not have a word for.',
-            'Then a whisper goes through your mind, in a voice like glass being dragged over stone. [["Seeker of shards. Another one. How many of you must I break?"]]'
+            { art: 'BAZAAR_MARKET', content: 'You step through the arch, and the silence closes over your head like water.' },
+            { art: 'BAZAAR_CROWD', content: 'The bazaar is full. That is what nobody managed to explain. It is [[packed]]. A woman is laughing with her head thrown back. A juggler has five oranges in the air, and they are staying there. A boy is halfway through tripping over a dog, and the dog is halfway through being offended.' },
+            { art: 'BAZAAR_LANTERNS', content: 'Not one of them is breathing. You walk between them sideways, saying "sorry" under your breath. You can feel the warmth coming off their faces.' },
+            { art: 'BAZAAR_MARKET', content: 'Above the rooftops there is a clock tower. Its hammer has stopped a hand\'s width from the bell. All around it the sky is cracked like a plate, and through the cracks there is a color that you do not have a word for.' },
+            { art: 'BAZAAR_CROWD', content: 'Then a whisper goes through your mind, in a voice like glass being dragged over stone. [["Seeker of shards. Another one. How many of you must I break?"]]' }
         ],
         choices: [
             { text: 'Search the crowd', next: 'MonsterEncounter' },

@@ -49,7 +49,16 @@ export const VISUAL_ASSETS = {
     /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
     SCENES: {
         BOOK_SHOP: img('Locations/BookStore.webp'),
-        VOID: img('Scenes/Void.webp'),
+        SHOP_STREET: img('Locations/ShopStreet.webp'),
+        SHOP_DOOR: img('Locations/ShopDoor.webp'),
+        SHOP_INSIDE: img('Locations/ShopInside.webp'),
+        SHOP_COUNTER: img('Locations/ShopCounter.webp'),
+        SHOP_DESK: img('Locations/ShopDesk.webp'),
+        NIGHT_BUS: img('Scenes/NightBus.webp'),
+        BAZAAR_CROWD: img('Locations/BazaarCrowd.webp'),
+        BAZAAR_MARKET: img('Locations/BazaarMarket.webp'),
+        BAZAAR_LANTERNS: img('Locations/BazaarLanterns.webp'),
+        VOID: img('Scenes/void.webp'),
         BOOK_CLOSED: img('Scenes/BookClosed.webp'),
         BOOK_OPEN: img('Scenes/BookOpen.webp'),
         BOOK_CROSSED: img('Scenes/BookCrossed.webp'),
@@ -80,10 +89,15 @@ export const VISUAL_ASSETS = {
         JOURNEY: img('Locations/Journey.webp'),
         MERCHANT_SHOP: img('Characters/MerchantRagnor.webp'),
         TAVERN: img('Locations/Tavern.webp'),
-        BAZAAR_STREETS: img('Locations/BazaarStreets_2.webp'),
+        BAZAAR_STREETS: img('Locations/BazaarCrowd.webp'),
+        BUTCHERS_ROW: img('Locations/BazaarLanterns.webp'),
         OLD_CHAPEL: img('Locations/BazaarStreets_3.webp'),
         HIDDEN_PASSAGES: img('Locations/HiddenPassages.webp'),
         SHARD_CHAMBER: img('Locations/ShardChamber.webp')
+    },
+    /** Wide pictures (16:9) for the start page. data/parts.js picks one for each part. */
+    START: {
+        BAZAAR: img('Locations/BazaarWide.webp')
     },
     UI: {
         GEM: img('UI/gem.png')
