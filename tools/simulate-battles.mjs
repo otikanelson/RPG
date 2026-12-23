@@ -3,6 +3,7 @@
 import { GameLogic } from '../core/GameLogic.js';
 import { Fight } from '../systems/BattleActions.js';
 import { MONSTERS } from '../systems/BattleDialogue.js';
+import { atLevel } from '../systems/Encounters.js';
 import { ACTIONS, STANCES, MAX_FOCUS } from '../systems/BattleCalculations.js';
 
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
@@ -13,7 +14,7 @@ function play({ monster, level, weapon, armor, potions, skill, brand, options = 
     p.addItem(weapon); p.equip(weapon);
     armor.forEach((a) => { p.addItem(a); p.equip(a); });
     p.inventory.consumables = { ...potions };
-    const f = new Fight(p, MONSTERS[monster], { brand, difficulty, ...options });
+    const f = new Fight(p, atLevel(MONSTERS[monster], level), { brand, difficulty, ...options });
     f.lead = Math.random() < 0.5 ? 'player' : 'monster';
     for (let n = 0; n < 200; n++) {
         let r = f.begin();
@@ -39,6 +40,10 @@ function play({ monster, level, weapon, armor, potions, skill, brand, options = 
 
 const cases = [
     ['Shadow Beast', 1, 'rusty_knife', ['leather_cloak'], { minor_health: 2 }],
+    ['Hollow Ones', 1, 'rusty_knife', ['leather_cloak'], { minor_health: 2 }],
+    ['Wailing Shade', 1, 'rusty_knife', ['leather_cloak'], { minor_health: 2 }],
+    ...['Shadow Beast', 'Hollow Ones', 'Wailing Shade', 'Hooked Drowner', 'Tide Reaper', 'Lamplighter'].map((m) => [m, 2, 'short_sword', ['leather_vest'], { minor_health: 2 }, {}, 'level 2']),
+    ...['Shadow Beast', 'Hollow Ones', 'Wailing Shade', 'Hooked Drowner', 'Tide Reaper', 'Many-Armed Dead'].map((m) => [m, 4, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 2 }, {}, 'level 4']),
     ['Slime Beast', 1, 'short_sword', ['leather_cloak'], { minor_health: 3 }],
     ['Hell Hounds', 2, 'short_sword', ['leather_vest'], { minor_health: 3 }],
     ['Blood Beast', 2, 'short_sword', ['leather_vest'], { minor_health: 3 }],
@@ -48,7 +53,7 @@ const cases = [
     ['Shard Warden', 3, 'short_sword', ['leather_vest'], { minor_health: 3, major_health: 1 }, { startHealth: 0.75, exposed: true }, 'distracted'],
     ['Shard Warden', 4, 'void_reaver', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 1 }, {}, 'with Void Reaver']
 ];
-const N = 4000;
+const N = Number(process.argv[3]) || 4000;
 console.log('Win rate / average rounds / health left when winning');
 console.log('fight'.padEnd(34), 'careful player'.padEnd(20), 'average player'.padEnd(20), 'random buttons');
 const difficulty = process.argv[2] || 'hard';

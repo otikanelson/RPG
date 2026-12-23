@@ -3,6 +3,7 @@
  */
 import gameLogic from '../core/GameLogic.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
+import { changeLook } from './PlaceLooks.js';
 import { notify } from '../ui/Effects.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -35,6 +36,7 @@ class MapManager {
 
     arrive(id) {
         const map = gameLogic.map;
+        if (map.current !== id) changeLook(gameLogic, id);
         map.current = id;
         if (!map.discovered.includes(id)) map.discovered.push(id);
         if (!map.visited.includes(id)) map.visited.push(id);

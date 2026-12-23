@@ -4,18 +4,22 @@
  * Order of preference: this monster + this weapon -> this monster + any weapon
  * -> a general line. So a new monster only has to describe its own moves.
  */
-import { SHADOW_BEAST_DATA } from '../data/shadowBeast.js';
-import { SLIME_BEAST_DATA } from '../data/slimeBeast.js';
+import { SHADOW_BEAST_DATA, SHADOW_BEAST_BURNT_DATA, SHADOW_BEAST_SMOKE_DATA, LAMPLIGHTER_DATA } from '../data/shadowBeast.js';
+import { SLIME_BEAST_DATA, DISSOLVED_GIANT_DATA, DISSOLVED_HEAP_DATA } from '../data/slimeBeast.js';
 import { SHARD_WARDEN_DATA } from '../data/shardWarden.js';
 import { BLOOD_BEAST_DATA } from '../data/bloodBeast.js';
-import { HELL_HOUNDS_DATA } from '../data/hellHounds.js';
+import { HELL_HOUNDS_DATA, HELL_HOUNDS_PALE_DATA } from '../data/hellHounds.js';
 import { RIFT_TROLL_DATA } from '../data/riftTroll.js';
 
-/** Every monster in the game. Add new ones here. */
+import * as ROAD_MONSTERS from '../data/roadMonsters.js';
+
+/** Every monster in the game. Add new ones here. The key is the name, unless the monster has its own key. */
 export const MONSTERS = Object.fromEntries([
     SHADOW_BEAST_DATA, SLIME_BEAST_DATA, HELL_HOUNDS_DATA,
-    BLOOD_BEAST_DATA, RIFT_TROLL_DATA, SHARD_WARDEN_DATA
-].map((data) => [data.name, data]));
+    BLOOD_BEAST_DATA, RIFT_TROLL_DATA, SHARD_WARDEN_DATA,
+    HELL_HOUNDS_PALE_DATA, DISSOLVED_GIANT_DATA, DISSOLVED_HEAP_DATA,
+    SHADOW_BEAST_BURNT_DATA, SHADOW_BEAST_SMOKE_DATA, LAMPLIGHTER_DATA, ...Object.values(ROAD_MONSTERS)
+].map((data) => [data.key || data.name, data]));
 
 const GENERAL = {
     playerAttacks: {
@@ -54,6 +58,25 @@ export function monsterLine(monster, weaponType, kind, move) {
 export function playerLine(monster, weaponType, table, move) {
     return monster[table]?.[weaponType]?.[`vs${cap(move)}`] || pick(GENERAL[table][weaponType]);
 }
+
+/** What somebody fighting beside you does. first = the first time, then any of the others. bond = when the boss cracks. */
+const ALLY_LINES = {
+    Sylas: {
+        first: 'Something red goes past your shoulder. It is his eyes. You had not seen them before. Sylas cuts once, and he is gone, and you can hear him laughing from the other side of the room.',
+        strikes: [
+            'Sylas drops out of the dark, cuts once, and is gone again. "That one is on your bill," he says.',
+            'You see two red eyes behind it, and then one long cut. "Did you see that?" says Sylas. "You were not [[looking]]. I am not doing it again." He is going to do it again.',
+            '"Excuse me," says Sylas, and he leans on your shoulder to reach it. The knife goes in to the handle.',
+            'Sylas comes in low, with his scarf over his mouth, and he does not say anything at all. It is the only time that he is quiet. You find that you like him less like this.'
+        ],
+        bond: '"There! That is the bit I told you about!" Sylas puts a knife into the crack in the bell, and turns it. "[[I]] told you about it. Remember who told you."'
+    }
+};
+export const allyLine = (name, moment) => {
+    const lines = ALLY_LINES[name];
+    if (!lines) return `${name} drops out of the dark, cuts once, and is gone again.`;
+    return moment === 'strike' ? pick(lines.strikes) : lines[moment];
+};
 
 export const tauntLine = (monster) => pick(monster.taunts);
 export const flavorLine = (monster, mood) => pick(monster.flavorText?.[mood]);

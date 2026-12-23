@@ -1,48 +1,64 @@
-// Hell Hounds Battle Data - hold Butcher's Row and the Beast Talisman.
-
+/**
+ * hellHounds.js - what holds Butcher's Row and the Beast Talisman.
+ * There were three dogs in the kennel. It does not look the same every time (data/encounters.js: row).
+ */
 import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 
+const M = VISUAL_ASSETS.MONSTERS;
+
 export const HELL_HOUNDS_DATA = {
-    id: "hellhounds",
-    name: "Hell Hounds",
-    image: VISUAL_ASSETS.MONSTERS.HELL_HOUNDS,
+    id: 'hellhounds',
+    name: 'Hell Hounds',
+    image: M.HOUND_FOUR_EYES.idle,
+    poses: M.HOUND_FOUR_EYES,
+    focus: '30% 30%',
     stats: { level: 4, health: 122, power: 30, guard: 0.18, magic: 0.12, gold: 60, xp: 90 },
 
+    // What each move really is. This decides which answer beats it (see BattleCalculations.js).
     attackTypes: { pounce: 'heavy', snap: 'precise', circle: 'sweeping', flame: 'sweeping' },
     defendTypes: { scatter: 'shifting', weave: 'angled', bonewall: 'hardened' },
 
-    introText: "Three sets of ribs step out from behind the butcher's stall, burning green from the inside. The middle one wears a talisman on a chain. They do not bark. They spread out, the way wolves do when they have already agreed on the ending.",
+    introText: 'There are three names over the kennel door, and one animal in front of it. It has four eyes. Along its back there are other, smaller heads, and one of them is still trying to pant.',
 
     attacks: {
         any: {
-            pounce: "The biggest hound gathers its back legs and launches, all bone and momentum, straight at your chest.",
-            snap: "One hound feints left. The other goes for your wrist, jaws closing as neatly as scissors.",
-            circle: "They break into a run around you, faster and faster, tightening the ring until there is no safe side to face.",
-            flame: "All three throw their heads back. Green fire rolls out across the cobbles in a wide, waist-high wave."
+            pounce: 'It gathers its back legs under it. There are more of them than there should be, and all of them push at once.',
+            snap: 'The head goes still, and the eyes agree on something. It is looking at your wrist.',
+            circle: 'It begins to walk around you, low and quick, dragging its side along the walls. There is no longer anywhere to stand that it is not next to.',
+            flame: 'It opens its mouth, and goes on opening it, and there is a red light at the back of the throat. It takes a wide, slow breath in.'
         }
     },
     defends: {
         any: {
-            scatter: "The pack bursts apart into smoke and sparks. For a moment there is nothing solid to hit.",
-            weave: "They cross in front of one another again and again, so that every line you pick is already closing.",
-            bonewall: "The hounds lock shoulder to shoulder, ribs meshing into a single fence of scorched bone."
+            scatter: 'It steps back into the smoke. The smoke has eyes in several places now, and you do not know which ones belong to it.',
+            weave: 'It turns its shoulder to you and lowers its head. Everything that you could hit is suddenly at a slant.',
+            bonewall: 'It pulls itself in tight. You hear the ribs close over each other, one set, and then another, and then another.'
         }
     },
     magics: {
-        selfBuff: "The hounds bend over a bone on the ground and breathe in. Cracks in their ribs seal with green light.",
-        attackBuff: "The talisman flashes. The fire inside the pack goes from green to white.",
-        playerDebuff: "The howl arrives late, and from inside your own head. Your grip loosens."
+        selfBuff: 'It bends down and licks the burned place on its side. It is careful, the way that dogs are careful with each other. The place closes.',
+        attackBuff: 'The talisman at its throat goes hot. All of the eyes go the same color.',
+        playerDebuff: 'It howls. It is three howls, and they are not quite together, and your hand goes loose around the handle.'
     },
     flavorText: {
-        lowHealth: ["Only one hound is still burning properly. The other two are being carried by the habit of it."],
-        playerLowHealth: ["The pack slows to a walk. They have done this part before."],
+        lowHealth: ['Part of it has lain down. The rest is still trying to fight, and has to drag it.'],
+        playerLowHealth: ['It slows to a walk. It has done this part before.'],
         phase: []
     },
     taunts: [
-        "The middle hound tilts its head at you like a dog that used to have a name.",
-        "Embers drift off the pack and hang in the air, unable to fall while the hour is stopped.",
-        "Six empty eye sockets, and every one of them is on your sword arm."
+        'It puts its head on one side at the sound of your voice, like a dog that used to have a name.',
+        'The tail moves, once. You do not think that it meant to do that.',
+        'It sniffs the air in front of you. It seems to be looking for somebody shorter.'
     ],
-    defeatDialogue: ["The fire goes out one ribcage at a time. The last hound lies down carefully, turns once, and is only bones."],
-    victoryDialogue: ["You go down. They do not eat. They just sit beside you and wait, like good dogs."]
+    defeatDialogue: ['It lies down carefully. It turns around once first, as they do, and there is not enough room for all of it, and it moves over.'],
+    victoryDialogue: ['You go down. It does not eat you. It sits down beside you and waits, the way that it was taught to.']
+};
+
+export const HELL_HOUNDS_PALE_DATA = {
+    ...HELL_HOUNDS_DATA,
+    key: 'Hell Hounds, pale',
+    image: M.HOUND_PALE.idle,
+    poses: M.HOUND_PALE,
+    focus: '55% 45%',
+    introText: 'One dog comes out of the smoke with its head hanging nearly to the ground. You can see the legs of the others behind it. You wait for them to come out as well. After a while you understand that those legs are also its own.'
 };

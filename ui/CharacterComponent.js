@@ -14,7 +14,7 @@ class CharacterComponent {
         this.element.className = 'stage-card';
         // Places show their description; people keep theirs behind the info button.
         this.element.innerHTML = `
-            <div class="stage-art"><img src="${image}" alt="${name}" ${focus ? `style="object-position: center ${focus}"` : ''}></div>
+            <div class="stage-art"><img src="${image}" alt="${name}" ${focus ? `style="object-position: ${/ /.test(focus) ? focus : `center ${focus}`}"` : ''}></div>
             <div class="stage-caption">
                 <div class="stage-title">
                     <h3 class="stage-name">${name}</h3>
@@ -29,6 +29,21 @@ class CharacterComponent {
         this.element.querySelector('.character-info-btn')?.addEventListener('click', () => { about.hidden = !about.hidden; });
         // A missing picture falls back to the crest instead of a broken icon.
         this.element.querySelector('img').addEventListener('error', (e) => { e.target.src = VISUAL_ASSETS.UI.GEM; }, { once: true });
+    }
+
+    /** Change to another picture of the same monster. The old one fades out on top of the new one. */
+    pose(src, kind) {
+        const img = this.imageBox.querySelector('img:not(.old-pose)');
+        if (img.src === src) return;
+        this.imageBox.querySelectorAll('.old-pose').forEach((old) => old.remove());
+        const old = img.cloneNode();
+        old.className = 'old-pose';
+        img.src = src;
+        this.imageBox.append(old);
+        setTimeout(() => old.remove(), 260);
+        this.imageBox.dataset.pose = '';
+        void this.imageBox.offsetWidth;
+        this.imageBox.dataset.pose = kind;
     }
 
     /** Restart a one-shot animation class on the picture. */

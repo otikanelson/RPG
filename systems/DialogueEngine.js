@@ -28,7 +28,9 @@ import characterManager from '../managers/CharacterManager.js';
 import mapManager from './MapManager.js';
 import gameAudio from './GameAudio.js';
 import { getItem } from '../data/ItemRegistry.js';
-import { notify, tellMood } from '../ui/Effects.js';
+import { meet } from './Encounters.js';
+import { lookOf } from './PlaceLooks.js';
+import { notify, tellMood, banner } from '../ui/Effects.js';
 import { STORY } from '../data/story/part1.js';
 
 const value = (v) => (typeof v === 'function' ? v(gameLogic) : v);
@@ -57,19 +59,21 @@ class DialogueEngine {
 
         if (scene.at) mapManager.arrive(scene.at);
         this.apply(scene.do);
+        // 'place' in an ambience list means: whatever this place sounds like today.
+        const sounds = (list) => list.flatMap((name) => (name === 'place' ? lookOf(gameLogic, gameLogic.map.current).sounds || ['wind'] : name));
         let shown = null;
         const show = (step) => {
             const who = step.show || scene.show || 'place';
             const art = step.art || (step.show ? undefined : scene.art);
             if (`${who}|${art}` !== shown) {
                 shown = `${who}|${art}`;
-                characterManager.showScene({ show: who, art, place: scene.place }, gameLogic.map.current);
+                characterManager.showScene({ show: who, art, place: value(scene.place) }, gameLogic.map.current);
             }
             characterManager.showSpeaker(step.voice);
-            if (step.ambience) gameAudio.setAmbience(step.ambience);
+            if (step.ambience) gameAudio.setAmbience(sounds(step.ambience));
             if (step.sound) gameAudio.play(step.sound);
         };
-        gameAudio.setAmbience(scene.ambience || []);
+        gameAudio.setAmbience(sounds(scene.ambience || []));
 
         const texts = (value(scene.texts) || [])
             .map((t) => (typeof t === 'object' ? t : { content: t }))
@@ -91,22 +95,27 @@ class DialogueEngine {
         }
         if (!choices.length) return { next: value(scene.next), action: scene.action };
 
+        document.querySelectorAll('.float-text').forEach((old) => old.remove());
         this.inHub = Boolean(scene.hub);
+        if (this.inHub) mapManager.render();      // the map may already be open: unlock its Travel button
         const choice = await textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint) })));
         if (!live()) return null;
         this.inHub = false;
         this.apply(choice.do);
-        return { next: value(choice.next), battle: choice.battle, action: choice.action };
+        return { next: value(choice.next), battle: value(choice.battle), action: choice.action };
     }
 
     /** Apply the consequences written next to a line or a choice. */
     apply(effects) {
+        if (typeof effects === 'function') effects = effects(gameLogic);
         if (!effects) return;
         const g = gameLogic;
-        const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound, annoy, nudge } = effects;
+        const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound, annoy, nudge, remark, meet: where } = effects;
         if (flags) g.setFlags(flags);
+        if (where) meet(g, where);
         if (annoy) tellMood(g.annoy(annoy));
         if (nudge) g.addNudge(nudge);
+        if (remark) banner(remark.text, 'grudge', remark.who);
         if (light) g.tally.light += light;
         if (shadow) g.tally.shadow += shadow;
         if (gold) { g.modifyGold(gold); notify(`${gold > 0 ? '+' : ''}${gold} gold`, 'gold'); }

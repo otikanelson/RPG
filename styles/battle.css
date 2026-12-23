@@ -20,6 +20,31 @@
 
 .item-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 30px; }
 
+/* The picture starts under the health bar, so the bar never hides a face. */
+.stage:has(#monsterStats.open) .stage-art { top: 56px; }
+
+/* Somebody fighting beside you: a slash of their face across the picture, and gone. */
+.ally-strike {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    clip-path: polygon(0 24%, 100% 2%, 100% 62%, 0 88%);
+    background: #000;
+    animation: allyStrike 1.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.ally-strike img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 12%; animation: allyPan 1.9s ease-out both; }
+
+@keyframes allyStrike {
+    0% { transform: translateX(-104%) skewX(-10deg); filter: brightness(3); }
+    14% { transform: none; filter: brightness(1.5); }
+    24% { filter: none; }
+    82% { transform: none; opacity: 1; }
+    100% { transform: translateX(104%) skewX(-10deg); opacity: 0.7; }
+}
+@keyframes allyPan { from { transform: scale(1.18) translateX(-3%); } to { transform: scale(1.05) translateX(1%); } }
+
 /* ========== BATTLE BUTTONS ========== */
 .dialogueBtns .tone-item { background: linear-gradient(135deg, #0d3b1e 0%, #06200f 100%); }
 .dialogueBtns .tone-stance { background: linear-gradient(135deg, #3d2a08 0%, #211604 100%); }
@@ -76,6 +101,16 @@
 .stage-art.hit img,
 .stage-art.hit-big img { animation: hitFlash 0.35s ease; }
 .stage-art.phase-shift img { animation: phaseShift 1.4s ease; }
+
+/* Monster poses: each picture arrives with its own small movement */
+.stage-art .old-pose { position: absolute; inset: 0; animation: poseOut 0.25s ease forwards; }
+.stage-art[data-pose="attack"] img:not(.old-pose) { animation: poseAttack 0.4s ease-out; }
+.stage-art[data-pose="defend"] img:not(.old-pose) { animation: poseDefend 0.4s ease-out; }
+.stage-art[data-pose="magic"] img:not(.old-pose) { animation: poseCharge 1.6s ease-in-out infinite; }
+@keyframes poseOut { to { opacity: 0; } }
+@keyframes poseAttack { 0% { transform: scale(0.96); } 55% { transform: scale(1.09); } 100% { transform: scale(1); } }
+@keyframes poseDefend { 0% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes poseCharge { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
 
 @keyframes hitShake {
     0%, 100% { transform: translateX(0); }
@@ -300,6 +335,10 @@
 /* ========== SMALL SCREENS ========== */
 @media (max-width: 900px) {
     body { overflow: auto; }
+    /* In a fight the picture tells you what is coming, so it needs room, below the health bar. */
+    .stage:has(#monsterStats.open) { flex-basis: 262px; min-height: 0; }
+    .stage:has(#monsterStats.open) .stage-art { top: 40px; }
+    .in-battle #text { font-size: 15px; line-height: 1.4; }
     .float-text { font-size: 30px; }
     .float-text--big { font-size: 42px; }
     .equipment-modal-body { flex-direction: column; overflow: visible; }

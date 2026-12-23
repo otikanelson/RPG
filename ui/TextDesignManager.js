@@ -136,6 +136,8 @@ class TextManager {
                 this.pickFirst = () => pick(choices[0]);
                 this.setHint('SPACE to continue');
             }
+            // In a fight the last lines say what is coming, so never leave them below the edge.
+            if (layout === 'battle') this.scroller.scrollTop = this.scroller.scrollHeight;
         });
     }
 

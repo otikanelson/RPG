@@ -6,15 +6,34 @@ import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 export const SHADOW_BEAST_DATA = {
     id: "shadowbeast",
     name: "Shadow Beast",
-    image: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST,
-    stats: { level: 2, health: 70, power: 17, guard: 0.28, magic: 0.12, gold: 30, xp: 60 },
+    roams: true,
+    image: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST.idle,
+    poses: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST,
+    stats: { level: 2, health: 72, power: 19, guard: 0.28, magic: 0.12, gold: 14, xp: 20 },
 
     // What each move really is. This decides which answer beats it (see BattleCalculations.js).
     attackTypes: { lunge: 'precise', slash: 'heavy', engulf: 'sweeping', phase: 'sweeping' },
     defendTypes: { dissipate: 'shifting', absorb: 'shifting', counter: 'angled', reflect: 'hardened' },
     
     // Introduction text when battle begins
-    introText: "A nightmarish creature steps from the darkness, its form shifting and wavering as if composed of living shadow. Red eyes pierce through the gloom, tracking your every movement with predatory intent.",
+    sound: 'shadow',
+    arrives: [
+        "Your shadow is lying on the road in front of you. It takes you a moment to work out what is wrong with that. The light is in front of you as well.",
+        "There is a dark place in the road, like a puddle. You walk around it. When you look again it is still in front of you."
+    ],
+    introText: "It stands up out of the road, a little at a time, until it is much taller than you are. It has too much arm for one body. It leans on its knuckles, and it turns its head, and it looks at you with its mouth.",
+    // What a voice says when it is over. Nobody explains it, and nobody asks.
+    lastWords: [
+        "It comes apart, and there is a voice, quite an ordinary one, a little out of breath. \"Is somebody minding the shop?\" it says.",
+        "It comes apart, and somebody says, \"Tell the children to come in now.\" There is nobody there to have said it.",
+        "It comes apart, and a voice says, very politely, \"Sorry. I think that is my seat.\"",
+        "It comes apart slowly, from the outside in. \"I only went out for milk,\" says the last of it.",
+        "It comes apart. \"Is it Thursday?\" says a voice. It sounds as if a great deal depends on the answer."
+    ],
+    leaves: [
+        "Then there is only the road, and your own shadow, behind you, where it belongs. You check it again a little further on.",
+        "There is nothing left on the stones. You stand there for a while with your weapon in your hand, feeling as if you had walked in on something."
+    ],
     
     // Monster attack dialogues (when monster attacks player)
     attacks: {
@@ -202,4 +221,52 @@ export const SHADOW_BEAST_DATA = {
         "The creature's red eyes are the last thing you see as shadows engulf you completely.",
         "A triumphant shriek echoes through the alley as the beast claims its victory."
     ]
+};
+
+/** No two of them are alike. These share everything except what they look like. */
+export const SHADOW_BEAST_BURNT_DATA = {
+    ...SHADOW_BEAST_DATA,
+    key: 'Shadow Beast, burnt',
+    image: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST_BURNT.idle,
+    focus: '65% 5%',
+    poses: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST_BURNT,
+    introText: "It is standing with its head bowed, like somebody waiting to be spoken to. It is black all the way through, like a log at the end of the night, and here and there it is still burning. Only the hands are white."
+};
+export const SHADOW_BEAST_SMOKE_DATA = {
+    ...SHADOW_BEAST_DATA,
+    key: 'Shadow Beast, smoke',
+    image: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST_SMOKE.idle,
+    poses: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST_SMOKE,
+    introText: "The mist in front of you opens two eyes. Then you begin to see the rest of it, and you wish that it had stopped at the eyes. There are hands everywhere. The nearest one is already held out to you."
+};
+
+/**
+ * One of them is different, and you can only ever meet it once (see data/encounters.js).
+ * It goes by the same name, because nobody in the story knows any better.
+ */
+export const LAMPLIGHTER_DATA = {
+    ...SHADOW_BEAST_DATA,
+    key: 'Lamplighter',
+    image: VISUAL_ASSETS.MONSTERS.LAMPLIGHTER.idle,
+    focus: '92% 0%',      // which part of the picture must stay in view: the face and the lantern
+    poses: VISUAL_ASSETS.MONSTERS.LAMPLIGHTER,
+    stats: { ...SHADOW_BEAST_DATA.stats, health: 84, power: 20, gold: 41, xp: 30 },
+    sound: 'pole',
+    arrives: ["Something is coming along the road towards you, very slowly. It walks a little way, and it stops, and it reaches up as high as it can. Then it walks a little way further, and it stops again."],
+    introText: "It is the same darkness that you have seen before, with the same eyes in it. But this one is carrying a long pole with a hook at the end, and a little lantern hangs from the hook. The lantern is out. It holds the pole very carefully, like something that belongs to its employer.",
+    taunts: [
+        "It lifts the pole up as high as it will go, to a place where there is nothing, and waits, and lowers it again.",
+        "It makes a sound that could be the name of a street.",
+        "It takes a step to one side. You understand that it is trying to go around you."
+    ],
+    flavorText: {
+        lowHealth: ["It has begun to hurry. It keeps looking back along the road."],
+        fullHealth: ["It does not seem to be angry. It seems to be late."],
+        playerLowHealth: ["It bends down to look at you, the way you would look at a wick, to see if there is any more in it."],
+        stalemate: ["It moves the pole from one hand to the other."]
+    },
+    defeatDialogue: ["The pole slips. It reaches up with both hands, and it goes on reaching."],
+    victoryDialogue: ["It bends down over you, quite gently, and it breathes in, and it blows."],
+    lastWords: null,
+    after: 'LampOut'      // his own ending: data/story/road.js
 };

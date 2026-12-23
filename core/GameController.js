@@ -17,6 +17,7 @@ import textManager from '../ui/TextDesignManager.js';
 import shopModal from '../ui/ShopModal.js';
 import { notify, tellMood } from '../ui/Effects.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
+import { onTheRoad } from '../systems/Encounters.js';
 import { STORY, FIRST_SCENE } from '../data/story/part1.js';
 
 export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
@@ -84,7 +85,7 @@ class GameController {
         return flow === this.flow ? result.next || key : null;
     }
 
-    async fight({ monster, win, options }, flow) {
+    async fight({ monster, win, flee, options }, flow) {
         const before = gameLogic.exportState();
         for (let losses = 0; ; losses++) {
             this.state = GAME_STATES.BATTLE;
@@ -97,13 +98,15 @@ class GameController {
             tally.defeats += 1;
             gameLogic.importState({ ...before, knownMoves, tally, playSeconds });
             const canRetreat = gameLogic.map.discovered.includes('DROWNED_LANTERN') && gameLogic.flag('beastSlain');
-            await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${canRetreat ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
+            await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${canRetreat && !flee ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
             if (flow !== this.flow) return null;
             const choice = await textManager.choose([
                 { text: 'Fight again', hint: `Items restored. Start with ${Math.min(3, losses + 1)} Focus${gameLogic.flag('difficulty') === 'brutal' ? '' : ', and it hits softer'}` },
-                ...(canRetreat ? [{ text: 'Fall back to the Drowned Lantern', hint: 'Rest and prepare', retreat: true }] : [])
+                ...(flee ? [{ text: 'Run for it', hint: 'Leave it behind', flee }] : []),
+                ...(canRetreat && !flee ? [{ text: 'Fall back to the Drowned Lantern', hint: 'Rest and prepare', retreat: true }] : [])
             ]);
             if (flow !== this.flow) return null;
+            if (choice.flee) { gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.4) - gameLogic.stats.health)); return flee; }
             if (choice.retreat) return MAP_LOCATIONS.DROWNED_LANTERN.scene(gameLogic);
             gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.8) - gameLogic.stats.health));
         }
@@ -114,7 +117,7 @@ class GameController {
 
     travelTo(id) {
         if (!this.canTravel()) { notify('Finish this scene first', 'error'); return; }
-        this.goTo(MAP_LOCATIONS[id].scene(gameLogic));
+        this.goTo(onTheRoad(gameLogic, id) ? 'RoadEncounter' : MAP_LOCATIONS[id].scene(gameLogic));
     }
 }
 

@@ -46,7 +46,7 @@ export function tellMood(changes) {
 
 let banners;
 /** A larger message across the top of the picture. It stays long enough to be read. */
-function banner(text, kind, who) {
+export function banner(text, kind, who) {
     if (!banners) {
         banners = document.createElement('div');
         banners.className = 'mood-banners';

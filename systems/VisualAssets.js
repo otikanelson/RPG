@@ -25,6 +25,12 @@ export function asset(path) {
 /** A picture, by its folder and name: img('Monsters/RiftTroll.webp') */
 const img = (name) => asset(`Assets/Images/${name}`);
 
+/** The four pictures of a monster: poses('TideReaper') */
+const poses = (name) => ({
+    idle: img(`Monsters/${name}.webp`), attack: img(`Monsters/${name}Attack.webp`),
+    defend: img(`Monsters/${name}Defend.webp`), magic: img(`Monsters/${name}Charge.webp`)
+});
+
 export const VISUAL_ASSETS = {
     WEAPONS: {
         RUSTY_KNIFE: img('Items/RustyKnife.png'),
@@ -43,11 +49,17 @@ export const VISUAL_ASSETS = {
         SYLAS: img('Characters/Sylas.webp'),
         ERASMUS: img('Characters/Erasmus.webp')
     },
+    /** Somebody fighting beside you: flashes across the picture when they strike. */
+    ALLIES: {
+        Sylas: img('Characters/SylasFight.webp')
+    },
     /** Small faces for the box in the corner of the picture. */
     FACES: {
         "V'ial Imdall": img('Characters/Faces/FaceImdall.webp'),
         Ragnor: img('Characters/FaceRagnor.webp'),
         Eliza: img('Characters/FaceEliza.webp'),
+        Sylas: img('Characters/FaceSylas.webp'),
+        Tobin: img('Characters/FaceTobin.webp'),
         'The armoured man': img('Characters/FaceArmouredMan.webp')
     },
     /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
@@ -72,6 +84,21 @@ export const VISUAL_ASSETS = {
         BAZAAR_CROWD: img('Locations/BazaarCrowd.webp'),
         BAZAAR_MARKET: img('Locations/BazaarMarket.webp'),
         BAZAAR_LANTERNS: img('Locations/BazaarLanterns.webp'),
+        BAZAAR_TOWER: img('Locations/BazaarTower.webp'),
+        BAZAAR_CHILD: img('Locations/BazaarChild.webp'),
+        FROZEN_MAN: img('Scenes/FrozenMan.webp'),
+        FROZEN_WOMAN: img('Scenes/FrozenWoman.webp'),
+        TOBIN_LOOKING: img('Characters/TobinLooking.webp'),
+        TOBIN_FALLEN: img('Characters/TobinFallen.webp'),
+        SYLAS_HIDDEN: img('Characters/SylasHidden.webp'),
+        WAKING: img('Scenes/Waking.webp'),
+        SHARD: img('Scenes/Shard.webp'),
+        CHAPEL_NAVE: img('Locations/ChapelNave.webp'),
+        CHAPEL_RING: img('Locations/ChapelRing.webp'),
+        SATCHEL: img('Scenes/AlleySatchel.webp'),
+        LETTER: img('Scenes/AlleyLetter.webp'),
+        LAMP_MATCH: img('Scenes/LampMatch.webp'),
+        LAMP_MAN: img('Scenes/LampMan.webp'),
         VOID: img('Scenes/void.webp'),
         BOOK_CLOSED: img('Scenes/DeskBookClosed.webp'),
         BOOK_OPEN: img('Scenes/DeskBookOpen.webp'),
@@ -94,17 +121,31 @@ export const VISUAL_ASSETS = {
      * (0% top, 100% bottom), for pictures whose subject is low in the frame.
      */
     FOCUS: {
+        SHARD: '45%', CHAPEL_NAVE: '40%', CHAPEL_RING: '45%',
+        BAZAAR_CHILD: '88%', BAZAAR_TOWER: '18%', FROZEN_MAN: '35%', FROZEN_WOMAN: '35%', TOBIN_LOOKING: '40%', TOBIN_FALLEN: '30%',
+        SYLAS_HIDDEN: '55%', WAKING: '62%', LAMP_MAN: '30%', LAMP_MATCH: '25%', SATCHEL: '55%', LETTER: '50%',
         BOOK_CLOSED: '80%', BOOK_OPEN: '42%', BOOK_GLOWING: '42%', DESK_GLOWING: '55%',
         SHOP_COUNTER: '58%', SHOP_DESK: '82%', NIGHT_BUS: '55%',
         ELIZA_GRIEF: '78%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
     },
     MONSTERS: {
-        SHADOW_BEAST: img('Monsters/ShadowBeast.webp'),
-        SLIME_BEAST: img('Monsters/SlimeBeast.webp'),
-        HELL_HOUNDS: img('Monsters/HellDogs.webp'),
-        BLOOD_BEAST: img('Monsters/BloodBeast.webp'),
+        SHADOW_BEAST: poses('ShadowBeast'),
+        SHADOW_BEAST_BURNT: poses('ShadowBeastBurnt'),
+        SHADOW_BEAST_SMOKE: poses('ShadowBeastSmoke'),
+        LAMPLIGHTER: poses('Lamplighter'),
+        HOLLOW_ONES: poses('HollowOnes'),
+        WAILING_SHADE: poses('WailingShade'),
+        HOOKED_DROWNER: poses('HookedDrowner'),
+        TIDE_REAPER: poses('TideReaper'),
+        MANY_ARMED_DEAD: poses('ManyArmedDead'),
+        DISSOLVED: poses('Dissolved'),
+        DISSOLVED_GIANT: poses('DissolvedGiant'),
+        DISSOLVED_HEAP: poses('DissolvedHeap'),
+        HOUND_FOUR_EYES: poses('HoundFourEyes'),
+        HOUND_PALE: poses('HoundPale'),
+        BLOOD_BEAST: poses('BloodBeast'),
         RIFT_TROLL: img('Monsters/RiftTroll.webp'),
-        SHARD_WARDEN: img('Monsters/ShardWarden.webp')
+        SHARD_WARDEN: poses('ShardWarden')
     },
     LOCATIONS: {
         BOOKSHOP: img('Locations/ShopInside.webp'),
@@ -113,11 +154,16 @@ export const VISUAL_ASSETS = {
         JOURNEY: img('Locations/Journey.webp'),
         MERCHANT_SHOP: img('Locations/RagnorCellar.webp'),
         TAVERN: img('Locations/Tavern.webp'),
+        ALLEY_STEPS: img('Locations/AlleySteps.webp'),
+        ALLEY_YARD: img('Locations/AlleyYard.webp'),
+        ALLEY_RAIN: img('Locations/AlleyRain.webp'),
+        ROAD_MIST: img('Locations/RoadMist.webp'),
+        ROAD_ARCH: img('Locations/RoadArch.webp'),
         BAZAAR_STREETS: img('Locations/BazaarCrowd.webp'),
-        BUTCHERS_ROW: img('Locations/BazaarLanterns.webp'),
-        OLD_CHAPEL: img('Locations/BazaarMarket.webp'),
-        HIDDEN_PASSAGES: img('Locations/HiddenPassages.webp'),
-        SHARD_CHAMBER: img('Locations/ShardChamber.webp')
+        BUTCHERS_ROW: img('Locations/ButchersRow.webp'),
+        OLD_CHAPEL: img('Locations/Chapel.webp'),
+        HIDDEN_PASSAGES: img('Locations/Passages.webp'),
+        SHARD_CHAMBER: img('Locations/ShardHall.webp')
     },
     /** Wide pictures (16:9) for the start page. data/parts.js picks one for each part. */
     START: {

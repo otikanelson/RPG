@@ -2,12 +2,14 @@
  * CharacterManager.js - who or what the left panel shows.
  * People and places come from here; monsters come straight from the battle.
  */
+import { lookOf } from '../systems/PlaceLooks.js';
 import CharacterComponent from '../ui/CharacterComponent.js';
 import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 import { MONSTERS } from '../systems/BattleDialogue.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 import gameLogic from '../core/GameLogic.js';
 import { moodStep } from '../ui/Effects.js';
+import { atLevel } from '../systems/Encounters.js';
 
 const C = VISUAL_ASSETS.CHARACTERS;
 
@@ -29,8 +31,8 @@ const CHARACTERS = {
     },
     Sylas: {
         name: 'Sylas', image: C.SYLAS, rank: 'Rare',
-        description: "A shadow walker and master of the bazaar's hidden paths. His easy smile belies both his skills and the true extent of his knowledge. Every word he speaks seems carefully chosen, every gesture calculated.",
-        bio: 'A thief with intimate knowledge of the bazaar, and a price for sharing it.'
+        description: "A thief with a blue scarf, a good opinion of himself, and a bad knee that comes and goes. He has had the bazaar to himself for a month, and he has not run out of jokes. You have only just met him, and you are already tired.",
+        bio: 'He is charging you for this.'
     },
     Erasmus: {
         name: 'Erasmus', image: C.ERASMUS, rank: 'Unknown',
@@ -62,12 +64,12 @@ class CharacterManager {
     /** Pick the panel for a line: its own picture, a character, a monster, or the place itself. */
     showScene(node, placeId) {
         const who = node.show;
-        const place = node.place || MAP_LOCATIONS[placeId];
+        const place = node.place || { ...MAP_LOCATIONS[placeId], ...lookOf(gameLogic, placeId) };
         const art = VISUAL_ASSETS.SCENES[node.art];
         if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: '' });
         if (CHARACTERS[who]) return this.mount({ ...this.inMood(who), kind: 'character' });
         if (MONSTERS[who]) return this.showMonster(MONSTERS[who]);
-        return this.mount({ kind: 'location', name: place.name, image: place.art, description: place.about });
+        return this.mount({ kind: 'location', name: place.name, image: place.art, focus: place.focus, description: place.about });
     }
 
     /** Ragnor and Eliza show how they feel next to their name, and Ragnor stops smiling at people he dislikes. */
@@ -88,8 +90,9 @@ class CharacterManager {
         this.speaker.setAttribute('aria-label', `Speaking: ${face ? name : 'someone unknown'}`);
     }
 
-    showMonster(data) {
-        this.mount({ kind: 'monster', name: data.name, image: data.image, description: data.introText, rank: `Level ${data.stats.level}` });
+    showMonster(monster) {
+        const data = atLevel(monster, gameLogic.stats.level);
+        this.mount({ kind: 'monster', name: data.name, image: data.image, description: data.introText, rank: `Level ${data.stats.level}`, focus: data.focus || '50% 8%' });
     }
 }
 

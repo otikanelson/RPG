@@ -6,47 +6,49 @@ import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 export const BLOOD_BEAST_DATA = {
     id: "bloodbeast",
     name: "Blood Beast",
-    image: VISUAL_ASSETS.MONSTERS.BLOOD_BEAST,
+    image: VISUAL_ASSETS.MONSTERS.BLOOD_BEAST.idle,
+    poses: VISUAL_ASSETS.MONSTERS.BLOOD_BEAST,
+    focus: '50% 25%',
     stats: { level: 4, health: 138, power: 31, guard: 0.26, magic: 0.18, gold: 45, xp: 80 },
 
     attackTypes: { hammer: 'heavy', spear: 'precise', thresh: 'sweeping', smother: 'heavy' },
     defendTypes: { clot: 'hardened', coil: 'angled', liquefy: 'shifting' },
 
-    introText: "The thing under the altar unfolds. It was several people once, and it has not finished deciding which one to be. Tentacles drag wet lines across the flagstones as every one of its mouths finds the same breath.",
+    introText: "It is carrying a hill of skulls on its back, and on every skull there is a candle, and all of them are lit. The blood runs down between them like wax, and over its head, and off its chin. It has been bent over for so long that it has to turn sideways to look at you.",
 
     attacks: {
         any: {
-            hammer: "The Blood Beast knots three tentacles into one club of muscle and hauls it up towards the rafters, right above your head.",
-            spear: "A single tentacle draws back, thins, and hardens to a point. It is aiming at your throat, and it is in no hurry.",
-            thresh: "Every limb whips outward at once, a low red scythe that covers the whole nave from wall to wall.",
-            smother: "The beast rears back and simply lets its full weight fall towards you like a collapsing wall."
+            hammer: "It lifts one arm right off the ground, higher than you would have thought it could, and the blood runs back along it to the shoulder.",
+            spear: "It puts one long finger out in front of it, and closes one eye. It is choosing a place on you.",
+            thresh: "It swings its whole weight to one side, and the arm goes with it, along the floor, from one wall to the other.",
+            smother: "It rears up. Every candle on it leans back, and then it begins to come down."
         }
     },
     defends: {
         any: {
-            clot: "Its hide darkens and sets. In a breath, wet flesh has become something closer to brick.",
-            coil: "Tentacles wrap around the body in a slick, slanted lattice. A clumsy cut would slide right off.",
-            liquefy: "The beast sags and runs, its outline flowing out of the way of anything slow."
+            clot: "The blood on it goes dark, and then it goes dull. You could knock on it.",
+            coil: "It turns its shoulder to you. The blood is running so fast there that anything you put against it will slide.",
+            liquefy: "It sinks down into the red on the floor, until you are not sure which part of it is the beast."
         }
     },
     magics: {
-        selfBuff: "Old blood lifts out of the cracks in the floor and crawls back into the beast.",
-        attackBuff: "The beast's many hearts fall into one rhythm. You can hear it from here, and it is getting faster.",
-        playerDebuff: "All of its mouths speak one word together. Your arms suddenly remember every hour you have been awake."
+        selfBuff: "The blood on the floor stops, and thinks about it, and begins to run back up.",
+        attackBuff: "All of the candles burn up at once, and the wax boils.",
+        playerDebuff: "The skulls open their mouths, all together, and breathe out. Half of your strength goes out with the draught."
     },
     flavorText: {
         lowHealth: [
-            "The beast is leaking in places it cannot close. Two of its faces have already shut their eyes.",
-            "It staggers against a pew and the pew breaks. So, very nearly, does the beast."
+            "The candles are going out, one at a time, from the bottom. It keeps reaching back to feel for them.",
+            "It slips in its own blood, and it takes a long time to get its hands under it."
         ],
-        playerLowHealth: ["The beast smells how close you are. Its mouths begin, horribly, to smile."],
+        playerLowHealth: ["It bends down close. There is one skull on its shoulder that has no candle yet."],
         phase: []
     },
     taunts: [
-        "One of its faces mouths the word 'help'. The others hush it.",
-        "Wax drips from the hanging candles and stops halfway down, waiting for time to start again.",
-        "The beast circles the altar without ever turning its back on the key."
+        "Something drips on your neck. You do not look up.",
+        "It holds quite still for a moment, so that none of the flames will go out.",
+        "It goes around the altar without ever turning its back on the key."
     ],
-    defeatDialogue: ["The beast folds inward, and keeps folding, until only a dark stain and a long, grateful sigh are left."],
-    victoryDialogue: ["The last thing you see is one of the beast's quieter faces, looking sorry about it."]
+    defeatDialogue: ["It goes down on its elbows, slowly, so as not to spill anything. Then all of the candles go out together, and you hear it breathe out in the dark."],
+    victoryDialogue: ["You are lying on your back. It is leaning over you with great care, and it is holding a candle."]
 };

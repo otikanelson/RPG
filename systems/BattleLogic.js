@@ -2,6 +2,7 @@
  * BattleLogic.js - runs a battle on screen. The rules live in BattleActions.js; this file
  * shows them: intro, preparation, dice, rounds, buttons, health bars, rewards.
  */
+import { VISUAL_ASSETS } from './VisualAssets.js';
 import gameLogic from '../core/GameLogic.js';
 import textManager from '../ui/TextDesignManager.js';
 import characterManager from '../managers/CharacterManager.js';
@@ -13,6 +14,7 @@ import { BattleCalculations, STANCES, ACTIONS, RIFT_STRIKES, TYPE_NAMES, MAX_FOC
 import { getItem } from '../data/ItemRegistry.js';
 import { floatText } from '../ui/Effects.js';
 import { asset } from './VisualAssets.js';
+import { atLevel } from './Encounters.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,6 +32,7 @@ class BattleManager {
 
     close() {
         this.fight = null;
+        clearTimeout(this.poseTimer);
         this.hud.classList.remove('open');
         document.body.classList.remove('in-battle');
         this.dice.classList.remove('visible');
@@ -44,7 +47,11 @@ class BattleManager {
     async start(name, options = {}) {
         const run = ++this.run;
         const live = () => run === this.run;
-        const data = MONSTERS[name];
+        const data = atLevel(MONSTERS[name], gameLogic.stats.level);
+        // Load every pose now, so that they change without a flicker.
+        [...Object.values(data.poses || {}), VISUAL_ASSETS.ALLIES[options.ally]].filter(Boolean).forEach((src) => { new Image().src = src; });
+        clearTimeout(this.poseTimer);
+        this.poses = data.poses;
         const calc = new BattleCalculations();
 
         gameAudio.playMusic('battle');
@@ -63,9 +70,9 @@ class BattleManager {
 
         // A die roll decides who leads the first round. (The clip always lands on the same
         // face, so the text says who won instead of naming a number.)
-        this.fight.lead = options.exposed || calc.chance(0.58) ? 'player' : 'monster';
-        this.rollDice();
-        const opening = options.exposed ? 'Sylas whistles from the far side of the hall. The Warden turns its back on you. [[You strike first]]'
+        this.fight.lead = options.lead ? options.lead : options.exposed || calc.chance(0.58) ? 'player' : 'monster';
+        if (!options.lead) this.rollDice();
+        const opening = options.opening ? options.opening : options.exposed ? 'Sylas whistles from the far side of the hall. The Warden turns its back on you. [[You strike first]]'
             : `The die skips across the stones. ${this.fight.lead === 'player' ? '[[You strike first!]]' : `[[The first blow belongs to the ${data.name}!]]`}`;
 
         const over = await this.rounds(live, opening);
@@ -81,10 +88,12 @@ class BattleManager {
     async rounds(live, opening) {
         const fight = this.fight;
         let carry = [opening];
+        let carryPose = 0;                 // how long the last pose stays before the next one
         for (;;) {
             const start = fight.begin();
             this.showEffects(start.effects);
             this.renderHud();
+            this.pose(fight.intent?.kind || 'idle', carryPose);
             await textManager.type([...carry, ...start.lines].join('\n\n'));
             if (!live()) return null;
             if (start.over) { await textManager.continue(); return live() ? start.over : null; }
@@ -92,6 +101,8 @@ class BattleManager {
             const actionName = await this.askPlayer(live);
             if (!live()) return null;
             const result = fight.act(actionName);
+            if (fight.reaction) this.pose(fight.reaction.kind);
+            carryPose = fight.reaction ? 1300 : 700;
             this.showEffects(result.effects);
             this.renderHud();
             carry = [result.lines.join('\n')];
@@ -152,6 +163,16 @@ class BattleManager {
     }
 
     // ---------- what it looks like ----------
+    /** Show the monster attacking, defending, charging ('magic') or waiting ('idle'), after a pause. */
+    pose(kind, wait = 0) {
+        clearTimeout(this.poseTimer);
+        const src = this.poses?.[kind];
+        if (!src) return;
+        const card = characterManager.current;
+        if (wait) this.poseTimer = setTimeout(() => card?.pose(src, kind), wait);
+        else card?.pose(src, kind);
+    }
+
     rollDice() {
         gameAudio.play('dice');
         this.dice.classList.add('visible');
@@ -178,6 +199,20 @@ class BattleManager {
         } else if (fx.miss) floatText(host, 'Miss', 'miss');
         else if (fx.perfect) floatText(host, 'Perfect!', 'perfect');
         if (fx.phase) card?.animate('phase-shift');
+        if (fx.ally) this.showAlly(fx.ally);
+    }
+
+    /** The person beside you cuts across the picture and is gone again. */
+    showAlly(name) {
+        const src = VISUAL_ASSETS.ALLIES[name];
+        const stage = document.querySelector('.stage');
+        if (!src || !stage) return;
+        stage.querySelector('.ally-strike')?.remove();
+        const box = document.createElement('div');
+        box.className = 'ally-strike';
+        box.innerHTML = `<img src="${src}" alt="${name} strikes">`;
+        stage.append(box);
+        setTimeout(() => box.remove(), 1900);
     }
 
     flashScreen() {

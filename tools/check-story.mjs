@@ -19,6 +19,7 @@ const { Fight } = await import('../systems/BattleActions.js');
 const { STANCES, ACTIONS, MAX_FOCUS } = await import('../systems/BattleCalculations.js');
 
 const value = (v) => (typeof v === 'function' ? v(g) : v);
+const { onTheRoad, atLevel } = await import('../systems/Encounters.js');
 const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
@@ -34,7 +35,7 @@ function fight({ monster, options }) {
     let time = PACE.battleSetup + (words(MONSTERS[monster].introText) / PACE.wordsPerMinute) * 60;
     const before = g.exportState();
     for (let attempt = 1; ; attempt++) {
-        const f = new Fight(g, MONSTERS[monster], { ...options, brand: g.flag('brand'), difficulty: 'hard', nudge: g.nudge, losses: attempt - 1 });
+        const f = new Fight(g, atLevel(MONSTERS[monster], g.stats.level), { ...options, brand: g.flag('brand'), difficulty: 'hard', nudge: g.nudge, losses: attempt - 1 });
         f.lead = Math.random() < 0.5 ? 'player' : 'monster';
         let over = null;
         while (!over) {
@@ -63,7 +64,7 @@ function playthrough(direct) {
     g.reset();
     const run = { scenes: new Set(), words: 0, story: 0, battle: 0, fights: 0, defeats: 0 };
     let key = FIRST_SCENE;
-    for (let step = 0; step < 600; step++) {
+    for (let step = 0; step < 6000; step++) {
         const scene = STORY[key];
         if (!scene) throw new Error(`Dead link: scene "${key}" does not exist (from ${[...run.scenes].at(-1)})`);
         const seen = run.scenes.has(key);
@@ -94,9 +95,10 @@ function playthrough(direct) {
         const c = rand(pool);
         engine.apply(c.do);
         if (c.battle) {
-            const r = fight(c.battle);
+            const battle = value(c.battle);
+            const r = fight(battle);
             run.battle += r.time; run.fights += 1; run.defeats += r.attempts - 1;
-            key = c.battle.win;
+            key = battle.win;
         } else if (c.action === 'menu') return run;
         else if (c.action === 'shop') {
             run.story += PACE.shop;
@@ -106,7 +108,8 @@ function playthrough(direct) {
             key = value(c.next) || key;
         } else if (c.action === 'map') {
             run.story += PACE.map;
-            key = MAP_LOCATIONS[rand(g.map.discovered)].scene(g);
+            const to = rand(g.map.discovered);
+            key = onTheRoad(g, to) ? 'RoadEncounter' : MAP_LOCATIONS[to].scene(g);
         } else key = value(c.next);
     }
     throw new Error(`Never reached the end (last scene: ${key})`);

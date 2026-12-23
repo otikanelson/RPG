@@ -19,13 +19,15 @@ const freshState = () => ({
         equippedArmor: { head: null, chest: 'leather_cloak', accessory: null }
     },
     flags: {},                                   // story choices, e.g. { brand: 'light' }
-    map: { current: null, discovered: [], visited: [], objective: '' },
+    map: { current: null, discovered: [], visited: [], objective: '', looks: {} },
     knownMoves: {},                              // monster moves you have already seen
     tally: { light: 0, shadow: 0, fights: 0, perfect: 0, defeats: 0 },
     // How tired of you people are. Nobody says so out loud; it shows in what they say and sell.
     annoyed: { Ragnor: 0, Eliza: 0 },
     browsed: 0,                                  // times the shop was opened and nothing was bought
     nudge: 0,                                    // small difficulty change from the casual questions
+    encounter: { monster: null, to: null },      // what has found you on the road
+    roads: { quiet: 0, met: 0, justMet: false, rare: false },
     playSeconds: 0
 });
 
@@ -39,8 +41,8 @@ export class GameLogic {
     reset() { this.importState(freshState()); }
 
     exportState() {
-        const { stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, playSeconds } = this;
-        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, playSeconds }));
+        const { stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, encounter, roads, playSeconds } = this;
+        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, encounter, roads, playSeconds }));
     }
 
     importState(state) {

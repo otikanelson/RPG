@@ -9,7 +9,7 @@
  * Each call returns { lines, effects, over } so the interface can show it and tests can count it.
  */
 import { ACTIONS, STANCES, RIFT_STRIKES, DIFFICULTIES, MAX_FOCUS, BattleCalculations } from './BattleCalculations.js';
-import { monsterLine, playerLine, tauntLine, flavorLine } from './BattleDialogue.js';
+import { allyLine, monsterLine, playerLine, tauntLine, flavorLine } from './BattleDialogue.js';
 import { getItem } from '../data/ItemRegistry.js';
 
 const DEFENSE_TABLE = { Block: 'playerDefends', Parry: 'playerDefends', Dodge: 'playerDodges', Counter: 'playerCounters' };
@@ -72,8 +72,9 @@ export class Fight {
 
         if (this.ally && this.round % 3 === 0) {
             const damage = this.calc.roll(9, 15);
+            out.effects.push({ ally: this.ally, sound: 'steel' });
             this.hurtMonster(out, damage);
-            out.lines.push(`${this.ally} drops out of the dark, cuts once, and is gone again. [[${damage} damage]]`);
+            out.lines.push(`${allyLine(this.ally, this.round === 3 ? 'first' : 'strike')} [[${damage} damage]]`);
             if (this.over) { out.over = this.over; return out; }
         }
 
@@ -92,12 +93,14 @@ export class Fight {
     act(actionName) {
         const out = { lines: [], effects: [], over: null };
         const leading = this.lead === 'player';
+        this.reaction = null;
 
         if (actionName === 'Rift Strike') {
             this.riftStrike(out);
         } else {
             const action = ACTIONS[actionName];
             const move = leading ? this.reactTo(action) : this.intent;
+            if (leading) this.reaction = move;
             if (leading && move) this.describeReaction(out, move);
 
             if (!move) this.strike(out, actionName);                                  // caught in the open
@@ -349,10 +352,11 @@ export class Fight {
         m.power += 2;
         m.guard *= 0.7;
         out.effects.push({ sound: 'rift', target: 'monster', phase: true });
-        out.lines.push('The cracks in its chest blaze white. Whole plates of crystal slide off and shatter on the floor, and what steps out of them is thinner, faster, and no longer defending anything. [[The Warden is unbound: +2 power, fewer guards]]');
+        out.lines.push('The crack runs down the bell from top to bottom, and the light comes pouring out of it. The chains fall off its arms, all of them, one after another. It is not guarding itself any more. It is only trying to stop you. [[The Warden is unbound: +2 power, fewer guards]]');
         if (this.ally) {
             m.heals = 9; m.exposed = true;
-            out.lines.push(`"There! The bond!" ${this.ally} drives a blade into the glowing seam and twists. [[It can no longer heal, and it is wide open]]`);
+            out.effects.push({ ally: this.ally, sound: 'steel' });
+            out.lines.push(`${allyLine(this.ally, 'bond')} [[It can no longer heal, and it is wide open]]`);
         }
     }
 
