@@ -35,6 +35,8 @@ export const STORY = {
         place: SHOP, music: false, ambience: ['rain'], art: 'SHOP_INSIDE',
         texts: [
             { art: 'SHOP_STREET', content: 'You have missed the last bus. It is raining, it is twenty minutes on foot, and you left the kitchen light on this morning. You have been thinking about that light all day.' },
+            // Planted here for later: the Soulbrand, Eliza's question about her voice.
+            { art: 'SHOP_STREET', content: 'It was your mother\'s rule. Never leave a light on in an empty room. She used to say it on Sunday mornings, with her back to you, over the noise of the kettle. You are a grown adult, and you can still hear exactly how she said it.' },
             { art: 'SHOP_DOOR', content: 'You have walked down this street for years. There is a pharmacy, and then there is a laundrette. Tonight there is a door between them.' },
             { sound: 'bell', content: 'You step into the bookstore to get out of the rain. That is all. You will think about it later, how small a reason it was.' },
             { art: 'SHOP_COUNTER', content: 'The store is called The Last Page. There is nobody behind the counter. A lamp is on, and beside it is a cup of tea, still steaming, with a skin on it as though it has been there for days.' },
@@ -120,7 +122,7 @@ export const STORY = {
         place: { name: 'Nowhere', art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP, about: '' }, music: false, ambience: ['drone', 'heartbeat'], art: 'VOID',
         texts: [
             'You fall for a long time. There is no wind. There is only the sense of a great many people standing very close to you in the dark, being quiet so as not to frighten you.',
-            'You think about the kitchen light. You should have turned it off.',
+            'You think about the kitchen light. You should have turned it off. You try to hear your mother say so, and it takes you a moment to find her.',
             { voice: '?', content: 'Somewhere above you, or below, a voice is counting. It is in no hurry. "...five. Six. Seven..."' }
         ],
         next: 'Intro'
@@ -139,9 +141,9 @@ export const STORY = {
             { content: 'He lays two fingers against your throat, and waits, and listens to something that you cannot hear.\n\n"[[Does it hurt?]]"' }
         ],
         choices: [
-            { text: 'Everywhere', next: 'HeWrites', do: { flags: { difficulty: 'hard' } } },
+            { text: "I can't feel anything", next: 'HeWrites', do: { flags: { difficulty: 'hard' } } },
             { text: 'Only when I breathe', next: 'HeWrites', do: { flags: { difficulty: 'veryHard' } } },
-            { text: "I can't feel anything", next: 'HeWrites', do: { flags: { difficulty: 'brutal' } } }
+            { text: 'Everywhere', next: 'HeWrites', do: { flags: { difficulty: 'brutal' } } }
         ]
     },
     HeWrites: {
@@ -370,7 +372,33 @@ export const STORY = {
             { show: 'MerchantRagnor', content: '"She\'d go herself if I didn\'t lock the door," says Ragnor. "So I lock the door. She hasn\'t forgiven me. I\'d think less of her if she had."' },
             'Eliza unrolls a sheet of stained parchment on the counter, and holds the corners down with both hands. "This was his. Every street in Beggerit. It is yours, if you will look for him."'
         ],
+        next: 'InfoChoice'
+    },
+    TobinLike: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        do: { flags: { askedTobin: true } },
+        texts: [
+            '"He gives things away," says Eliza. "He gave my winter boots to a man who already had boots. I asked him why, and he said that the man had looked at them."',
+            { show: 'RagnorSmirk', content: '"He gave away a barrel of my nails," says Ragnor. "One at a time. To children. He told them that they were seeds."' },
+            '"He hums when he is frightened," says Eliza. "He doesn\'t know that he does it." She stops. You can see her listening, and you can see her notice that she is doing it. "It is very quiet in there," she says.'
+        ],
+        next: 'InfoChoice'
+    },
+    KeeperAsk: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        do: { flags: { askedKeeper: true } },
+        texts: [
+            '"He was the first to come," says Eliza. "It was the week after it happened. He sat with me for a whole afternoon. He wanted to know everything about Tobin. What he liked, and what he was afraid of. Nobody else had asked."',
+            { show: 'MerchantRagnor', content: '"He paid for his tea," says Ragnor. From him, that seems to be the highest praise there is.' }
+        ],
+        next: 'InfoChoice'
+    },
+    InfoChoice: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: ['The map lies on the counter between you. She has not let go of the corners.'],
         choices: [
+            { text: 'What is he like, your brother?', next: 'TobinLike', when: (g) => !g.flag('askedTobin') },
+            { text: 'Does the Keeper know about him?', next: 'KeeperAsk', when: (g) => !g.flag('askedKeeper') },
             { text: "I'll find him. I promise", next: 'TakeMap', do: { flags: { promise: true }, light: 1 } },
             { text: "I'll keep an eye out", next: 'TakeMap' },
             { text: 'What is it worth to you?', next: 'TakeMapPaid', do: { shadow: 1, gold: 20, annoy: { Ragnor: 1, Eliza: 1 }, flags: { greedy: true } } }
@@ -424,15 +452,237 @@ export const STORY = {
             '"Do you remember your mother\'s voice?"'
         ],
         choices: [
-            { text: 'Every word', next: 'ElizaAnswered', do: { nudge: 0.04, flags: { voiceAnswer: 'Every word' } } },
-            { text: 'The sound, but not the words', next: 'ElizaAnswered', do: { flags: { voiceAnswer: 'The sound, but not the words' } } },
-            { text: 'No', next: 'ElizaAnswered', do: { nudge: -0.04, flags: { voiceAnswer: 'No' } } }
+            { text: 'Yes, Every word. Why?', next: 'ElizaAnswered', do: { nudge: 0.04, flags: { voiceAnswer: 'Every word' } } },
+            { text: 'What? I hear a sound maybe, but not words', next: 'ElizaAnswered', do: { flags: { voiceAnswer: 'The sound, but not the words' } } },
+            { text: 'No? My mother? What do you mean?', next: 'ElizaAnswered', do: { nudge: -0.04, flags: { voiceAnswer: 'No' } } }
         ]
     },
     ElizaAnswered: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: [
             { sound: 'pen', content: '"Thank you," says Eliza. She writes it on a scrap of paper, folds it very small, and puts it in a jar with the others. It is a large jar.' }
+        ],
+        next: 'Supper'
+    },
+    // ---------- supper: nobody leaves without it. Who tells you what depends on how you have behaved. ----------
+    Supper: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: (g) => [
+            g.annoyed.Ragnor >= 2
+                ? { sound: 'thud', content: 'Ragnor comes through with a pot, and puts it down hard enough to make the candles jump. "She says you\'re to eat," he says. He gives you the chipped bowl. You can see that there are bowls which are not chipped.' }
+                : { show: 'RagnorSmirk', sound: 'thud', content: 'Ragnor comes through with a pot, and puts it down hard enough to make the candles jump. "You\'ll eat," he says. "Nobody goes up that alley hungry. If it has to be a last meal, I won\'t have it said that it was small."' },
+            { art: 'ARMOURED_MAN', content: g.flag('askedHelmet')
+                ? 'The armoured man is given a bowl as well. He turns his chair to the wall before he starts. You hear the spoon knock against metal, once, as if he had forgotten that it would.'
+                : 'The armoured man is given a bowl as well. He says thank you, and he does not touch it. The next time that you look, it is empty.' },
+            { art: 'EMPTY_CHAIR', content: g.flag('satInChair')
+                ? 'Eliza has set a fourth place for you. It is as far away from the empty chair as the table will allow.'
+                : 'Eliza fills a bowl for the empty chair too. It stands there and goes cold, and nobody mentions it.' }
+        ],
+        choices: [
+            { text: 'What was it like here, before?', next: (g) => (g.annoyed.Eliza >= 2 ? 'LanternRefused' : 'LanternStory') },
+            { text: 'Has this ever happened before?', next: (g) => (g.annoyed.Ragnor >= 2 ? 'PriceStory' : 'VossStory') },
+            { text: 'Eat, and say nothing', next: 'SilentSupper' }
+        ]
+    },
+    SilentSupper: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, art: 'EMPTY_CHAIR',
+        texts: [
+            'So you eat. It is hot, and it is mostly turnip. Four spoons, one clock. Nobody says anything, and after a while it turns into a sort of contest.',
+            { voice: 'Ragnor', content: 'Ragnor loses. "All right," he says, and he puts down his spoon. "All right. If nobody else is going to talk, I will."' }
+        ],
+        next: (g) => (g.annoyed.Ragnor >= 2 ? 'PriceStory' : 'VossStory')
+    },
+
+    // Eliza's story. The lamplighter matters later; nobody here knows that.
+    LanternStory: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        do: { flags: { heardLantern: true } },
+        texts: [
+            '"It was lighter," says Eliza. She thinks about it. "There were forty-one lanterns between the school and this door. Tobin counted them out loud every evening, and if he lost count we had to go back to the first one and start again."',
+            '"There was a man who lit them. Everybody called him Wick. I don\'t think that anybody ever asked him what his name was. He had a pole that was taller than the houses, and he said good evening to every lamp. Not to us. To the lamps."'
+        ],
+        choices: [
+            { text: 'Did Tobin really lose count?', next: 'LanternTobin' },
+            { text: 'What happened to Wick?', next: 'LanternWick' }
+        ]
+    },
+    LanternTobin: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: [
+            '"No," says Eliza. "He could count perfectly well." She smiles at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."',
+            '"Wick knew. He used to stand at the last lamp with his pole, and scratch his head, and pretend that he had forgotten how to light it. He would let us go round three times. He must have been so cold."',
+            { show: 'MerchantRagnor', content: 'Ragnor gets up to see to the fire. The fire does not need seeing to. He is there for some time.' }
+        ],
+        next: 'SupperMore'
+    },
+    LanternWick: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: [
+            '"He had done about half of them when the sky tore," says Eliza. "I was at the window. I saw him look up at it. He looked for quite a long time. And then he picked up his ladder, and he went on to the next lamp."',
+            '"Father shouted to him to come in. He said that the dark was no excuse." She turns her spoon over, and then back. "We found the ladder."',
+            { art: 'RAGNOR_STEPS', ambience: ['wind', 'clock'], content: 'Outside, at the far end of the lane, something makes a small, soft sound, like a breath. The line of light under the door gets a little weaker.' }
+        ],
+        next: 'SupperMore'
+    },
+    LanternRefused: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, ambience: ['clock'],
+        do: { flags: { heardLantern: true } },
+        texts: [
+            '"It was lighter," says Eliza.',
+            'You wait for the rest of it. She looks at you, quite politely, until you understand that there is a rest of it, and that you are not going to be told.'
+        ],
+        next: 'SupperMore'
+    },
+
+    // Ragnor's story, if he can stand you.
+    VossStory: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        do: { flags: { heardRagnor: true } },
+        texts: [
+            '"Once," says Ragnor. "In my grandfather\'s time. A smaller one. It only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
+            '"Her husband had been out at the well when it went over. And she\'d told him that she would keep his supper warm. So she stayed, and she kept it warm. A week. A month."',
+            '"Then one night there\'s a knock at the door, and it\'s him. Same coat. Same boots. He sits down, and he eats, and he says that it\'s very good."'
+        ],
+        choices: [
+            { text: 'She must have been happy', next: 'VossHappy' },
+            { text: 'Was it really him?', next: 'VossReally' }
+        ]
+    },
+    VossHappy: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            { show: 'RagnorSmirk', content: '"She was. That\'s the thing. My grandfather went by there every evening, and he said that you never saw a happier house."' },
+            '"It was only the supper," he says. "It was turnips. Her husband couldn\'t stand turnips, the whole street knew it. And this one ate them every night for a month, and said that they were very good."'
+        ],
+        next: 'VossEnd'
+    },
+    VossReally: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            '"Same face. Same voice. Knew where the spoons were." He looks at you, and then he looks at something else. "But he\'d ask her things. What did we eat at the wedding? What did my mother call me? Just in passing. Like a man going through his own pockets."'
+        ],
+        next: 'VossEnd'
+    },
+    VossEnd: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: [
+            '"So what happened?" you say.\n\n"Nothing happened," says Ragnor. "They lived there for forty years. She buried him, and she cried like anybody."',
+            '"My grandfather asked her about it, right at the end. He said, Marta, did you never know? And she said, of course I knew. She said, he was polite, and he came home. The other one never did either."',
+            { art: 'EMPTY_CHAIR', ambience: ['clock'], content: 'Nobody looks at the empty chair. You can hear all of them not looking at it.' }
+        ],
+        next: 'SupperMore'
+    },
+
+    // Ragnor's other story, for people he can't stand.
+    PriceStory: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        do: { flags: { heardRagnor: true } },
+        texts: [
+            '"There was a boy who came in here once," says Ragnor. He is not telling it to you. He is telling it to the pot. "Clean boy. Nice manners. He wanted to know what everything cost. Not to buy it. Only to know."',
+            '"The lamp. The bread. The door. So I told him, and he wrote it all down. Then he asked me what the dog cost. Then he asked me what I cost."'
+        ],
+        choices: [
+            { text: 'What did you say?', next: 'PriceSaid' },
+            { text: 'Is this about me?', next: 'PriceMe' },
+            { text: "I'm sorry for how I spoke", next: 'PriceSorry', do: { light: 1, flags: { apologised: true } } }
+        ]
+    },
+    PriceSaid: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: ['"I said, more than you\'ve got. And he thanked me, and bought one candle, and he went. I have never been so glad to see somebody\'s back."'],
+        next: 'PriceEnd'
+    },
+    PriceMe: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: ['"It\'s about a boy," says Ragnor. "I said so at the beginning." He scrapes the bottom of the pot for a while. It is a very unpleasant noise, and he does not hurry.'],
+        next: 'PriceEnd'
+    },
+    PriceSorry: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
+        texts: ['Ragnor looks at you properly, for the first time in a while. "I know you are," he says. "It\'s easy to be sorry with a spoon in your hand. The axe stays under the counter." But he fills your bowl again, up to the chip.'],
+        next: 'PriceEnd'
+    },
+    PriceEnd: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, ambience: ['clock'],
+        texts: [
+            { art: 'COINS', sound: 'coins', content: '"In the morning the dog was gone," says Ragnor. "And there was money on the step. I counted it. Then I counted it again."' },
+            '"It was exactly right," he says.'
+        ],
+        next: 'SupperMore'
+    },
+
+    SupperMore: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, art: 'RAGNOR_BACKROOM',
+        texts: (g) => [g.flag('heardLantern') && g.flag('heardRagnor')
+            ? 'The pot is empty. The candles have burned down, and somebody ought to say something, and nobody does.'
+            : 'For a while there are only the spoons. The pot is not quite empty yet, and nobody seems to be in a hurry to go back to the front of the shop.'],
+        choices: [
+            { text: 'What was it like here, before?', next: (g) => (g.annoyed.Eliza >= 2 ? 'LanternRefused' : 'LanternStory'), when: (g) => !g.flag('heardLantern') },
+            { text: 'Has this ever happened before?', next: (g) => (g.annoyed.Ragnor >= 2 ? 'PriceStory' : 'VossStory'), when: (g) => !g.flag('heardRagnor') },
+            { text: 'Help to clear the table', next: 'SupperHelp', do: { light: 1 } },
+            { text: 'Get up and leave the bowl', next: 'SupperLeave' }
+        ]
+    },
+    SupperHelp: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        texts: (g) => (g.annoyed.Eliza || g.annoyed.Ragnor ? [
+            { sound: 'glass', content: 'You carry the bowls to the basin. Eliza lets you. She washes, and you dry, and she does not say anything, but she does move over to make room.' }
+        ] : [
+            { sound: 'glass', content: 'You carry the bowls to the basin. She washes, and you dry. She stops at the one that nobody ate from, and holds it under the water for longer than it needs.' },
+            { do: { items: [['minor_health', 1]] }, content: '"The others never stayed until the end of the meal," she says. "They were always in such a hurry to be brave." She dries her hands, and takes a small bottle off the shelf, and puts it in your pocket herself.' }
+        ]),
+        next: 'ShopHub'
+    },
+    SupperLeave: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, art: 'EMPTY_CHAIR',
+        texts: ['You get up. Behind you, somebody picks up your bowl, and puts it down inside the one that nobody ate from. They fit together perfectly. They are from the same set.'],
+        next: 'ShopHub'
+    },
+
+    // ---------- the armoured man's card game (once) ----------
+    CardGame: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, art: 'ARMOURED_MAN',
+        do: { flags: { playedCards: true } },
+        texts: (g) => [
+            { voice: 'The armoured man', content: 'You sit down on the other side of his table, in front of the second hand of cards. He does not look up. "Those are not yours," he says. And then, after some time, "But you may hold them."' },
+            'They are good cards. Whoever they were dealt to was winning.',
+            ...(g.flag('askedHelmet') ? [{ voice: 'The armoured man', content: '"You asked him what is under the helmet," says the armoured man. "Nobody asks. They ask each other. You are the first one who said it where I could hear."' }] : [])
+        ],
+        choices: [
+            { text: 'Play the highest card', next: 'CardsHigh' },
+            { text: 'Play the lowest card', next: 'CardsLow', do: { light: 1 } },
+            { text: 'Whose cards are these?', next: 'CardsWhose' }
+        ]
+    },
+    CardsHigh: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, art: 'ARMOURED_MAN',
+        texts: [
+            { voice: 'The armoured man', content: '"Yes," he says. "That is what he would have done. He always spent everything at once." He turns over a card of his own. It is a three.' },
+            { sound: 'coins', do: { gold: 8 }, content: 'He counts eight coins out of a gauntlet, and pushes them across the table with one finger. "He would not have thanked me either," he says, before you can.' }
+        ],
+        next: 'CardsEnd'
+    },
+    CardsLow: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, art: 'ARMOURED_MAN',
+        texts: [
+            { voice: 'The armoured man', content: 'He looks at the card for a long time. "He never did that," he says. "Eleven years, and he never once let me win."' },
+            'His shoulders have begun to move. There is no sound coming out of the helmet, so you can\'t tell which one it is, laughing or the other thing. You decide not to ask.'
+        ],
+        next: 'CardsEnd'
+    },
+    CardsWhose: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, art: 'ARMOURED_MAN',
+        texts: [
+            { voice: 'The armoured man', content: '"We were on the gate," he says. "The two of us. Eleven years. When it went over, he was standing about as far away from me as you are now."' },
+            { voice: 'The armoured man', content: '"There was not very much to bury. So I dealt him in."' }
+        ],
+        next: 'CardsEnd'
+    },
+    CardsEnd: {
+        at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND, ambience: ['clock'], art: 'ARMOURED_MAN',
+        texts: [
+            { voice: 'The armoured man', content: '"I have not taken it off since then," he says. He touches the side of the helmet, very lightly, the way you would touch a sleeping animal. "I am not hiding anything. I am only afraid that it would come off [[too easily]]."' },
+            'He holds out his hand for the cards. When you give them back to him you notice that he does not add them to his own. He squares them up, and lays them face down in front of nobody, and waits for them to take their turn.'
         ],
         next: 'ShopHub'
     },
@@ -450,8 +700,9 @@ export const STORY = {
         choices: [
             { text: 'Browse the shelves', hint: 'Weapons, armor, potions', action: 'shop' },
             { text: 'Talk to Eliza', next: 'ElizaTalk' },
+            { text: 'Sit with the armoured man', next: 'CardGame', when: (g) => !g.flag('playedCards') },
             { text: 'Any advice for a fight?', next: 'RagnorAdvice' },
-            { text: 'Leave the shop', next: (g) => (g.flag('sleepAnswer') ? 'LeavingShop' : 'RagnorAsks') }
+            { text: 'Leave the shop', next: (g) => (g.annoyed.Ragnor >= 3 && !g.flag('sleepAnswer') ? 'RagnorAsks' : 'LeavingShop') }
         ]
     },
     RagnorAdvice: {
@@ -492,18 +743,19 @@ export const STORY = {
         ],
         next: 'ShopHub'
     },
+    // Only when he has had enough of you. It sounds like an insult, and it is one of the quiet questions.
     RagnorAsks: {
         at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
-        texts: ['You are halfway to the door when he says it, to the ledger and not to you.\n\n"How did you sleep?"'],
+        texts: ['You are halfway to the door when he says it, to the ledger and not to you.\n\n"How do you sleep at night?"'],
         choices: [
             { text: 'Like the dead', next: 'RagnorNods', do: { nudge: 0.04, flags: { sleepAnswer: 'Like the dead' } } },
-            { text: "I don't think I was asleep", next: 'RagnorNods', do: { flags: { sleepAnswer: "I don't think I was asleep" } } },
-            { text: 'I dreamed about a kitchen', next: 'RagnorNods', do: { nudge: -0.04, flags: { sleepAnswer: 'I dreamed about a kitchen' } } }
+            { text: "I don't think I do", next: 'RagnorNods', do: { flags: { sleepAnswer: "I don't think I do" } } },
+            { text: 'I dream about a kitchen', next: 'RagnorNods', do: { nudge: -0.04, flags: { sleepAnswer: 'I dream about a kitchen' } } }
         ]
     },
     RagnorNods: {
         at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
-        texts: [{ sound: 'pen', content: '"Hm," says Ragnor. He writes it down, in the column where he keeps what people owe. "Mind the third step."' }],
+        texts: [{ sound: 'pen', content: 'He had not expected an answer. He looks at you for a moment, and then he writes it down, in the column where he keeps what people owe. "Mind the third step," he says.' }],
         next: 'LeavingShop'
     },
     LeavingShop: {
