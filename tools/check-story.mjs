@@ -11,7 +11,7 @@ globalThis.setTimeout = () => 0;
 const { default: g } = await import('../core/GameLogic.js');
 const { default: engine } = await import('../systems/DialogueEngine.js');
 const { default: map } = await import('../systems/MapManager.js');
-const { STORY, FIRST_SCENE } = await import('../data/story/part1.js');
+const { STORY, FIRST_SCENE } = await import('../data/story/part1/index.js');
 const { MAP_LOCATIONS } = await import('../data/MapData.js');
 const { MERCHANT_STOCK, getItem } = await import('../data/ItemRegistry.js');
 const { MONSTERS } = await import('../systems/BattleDialogue.js');

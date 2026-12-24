@@ -1,0 +1,22 @@
+/* ========== SMALL SCREENS ========== */
+@media (max-width: 900px) {
+    body { overflow: auto; }
+    /* In a fight the picture tells you what is coming, so it needs room, below the health bar. */
+    .stage:has(#monsterStats.open) { flex-basis: 262px; min-height: 0; }
+    .stage:has(#monsterStats.open) .stage-art { top: 40px; }
+    .in-battle #text { font-size: 15px; line-height: 1.4; }
+    .float-text { font-size: 30px; }
+    .float-text--big { font-size: 42px; }
+    .equipment-modal-body { flex-direction: column; overflow: visible; }
+    .map-node { width: 30px; height: 30px; }
+    .map-node-label { top: 32px; width: 74px; padding: 1px 4px; font-size: 10px; line-height: 1.15; text-align: center; white-space: normal; }
+    .map-node.label-above .map-node-label { bottom: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage-art, .stage-art img, .float-text, .map-node.active, .dialogueBtns .tone-rift:not(:disabled) {
+        animation-duration: 0.01s !important;
+        animation-iteration-count: 1 !important;
+    }
+    #Game.player-hit::after { box-shadow: inset 0 0 0 4px rgba(220, 20, 20, 0.8); }
+}

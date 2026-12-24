@@ -1310,7 +1310,7 @@ export const STORY = {
     do: { flags: { askedTobin: true } },
     texts: [
       {
-        show: "ElizaHappy",
+        show: "ElizaWorried",
         content:
           '"He gives things away," says Eliza. "He gave my winter boots to a man who already had boots. I asked him why, and he said that the man had looked at them."',
       },
@@ -1607,9 +1607,9 @@ export const STORY = {
     ...SHOP_SOUND,
     texts: [
       {
-        show: "ElizaSmirk",
+        show: "ElizaWorried",
         content:
-          '"No," says Eliza. "He could count perfectly well." She smiles at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."',
+          '"No," says Eliza. "He could count perfectly well." She looks at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."',
       },
       {
         show: "ElizaWorried",
@@ -2127,7 +2127,7 @@ export const STORY = {
           {
             art: "ELIZA_GRIEF",
             content:
-              "You find her at the table with her face in her hands. When she hears you she takes them away, and she is smiling. It is a good smile. You would have believed it.",
+              "You find her at the table with her face in her hands. When she hears you she takes them away, and she is is trying not to look tearful. You would have believed it.",
           },
           {
             art: "ELIZA_GRIEF",

@@ -1,0 +1,310 @@
+/** The shop whenever you come back. */
+import { SHOP_SOUND } from "./shared.js";
+
+export const SHOP_SCENES = {
+  ShopHub: {
+    at: "MERCHANTS_SHOP",
+    hub: true,
+    show: "MerchantRagnor",
+    ...SHOP_SOUND,
+    texts: (g) => [
+      ...(g.flag("justBought") ?
+        [
+          g.flag("ledgerSeen") ?
+            {
+              do: { flags: { justBought: null } },
+              art: "COINS",
+              sound: "pen",
+              content:
+                "Ragnor writes it in the ledger, and blows on the ink, and waits until it is dry before he looks at you again.",
+            }
+          : {
+              do: { flags: { justBought: null, ledgerSeen: true } },
+              art: "COINS",
+              sound: "pen",
+              content:
+                "Ragnor writes it in the ledger. There are three kinds of handwriting on the page. One of them is round, and careless, and it stops halfway down. He sees you looking, and shuts the book.",
+            },
+        ]
+      : []),
+      // Dying a lot shows. They each notice it once.
+      g.tally.defeats >= 4 && !g.flag("elizaNoticed") ?
+        {
+          do: { flags: { elizaNoticed: true } },
+          show: g.annoyed.Eliza >= 2 ? "ElizaAnnoyed" : "ElizaWorried",
+          content:
+            g.annoyed.Eliza >= 2 ?
+              "Eliza looks at the state of you. She opens her mouth, and then she remembers that she is not talking to you, and she goes back to her bottles."
+            : 'Eliza takes one look at you and fetches a wet cloth. She cleans something off the side of your face. "You have to [[sleep]] sometimes," she says. "Go to the Lantern. Lie down. The sky will still be broken in the morning."',
+        }
+      : g.tally.defeats >= 10 && !g.flag("ragnorNoticed") ?
+        {
+          do: { flags: { ragnorNoticed: true } },
+          show: "MerchantRagnor",
+          content:
+            g.annoyed.Ragnor >= 2 ?
+              '"Don\'t bleed on the floor," says Ragnor.'
+            : '"Sit down before you fall down," says Ragnor. He looks at your arms, and your neck, and the way that you are standing. "I have seen men come off the wall looking better than that," he says. "And we were [[carrying]] those."',
+        }
+        // How they feel about you comes next; otherwise, what has happened.
+      : g.annoyed.Ragnor >= 2 ?
+        'There is an empty hook on the wall where the big axe used to hang. Ragnor sees you looking. "Sold," he says. You both know that nobody else has been in.'
+      : g.annoyed.Eliza >= 2 ?
+        {
+          art: "RAGNOR_BACKROOM",
+          content:
+            "Somebody has moved the strong potions to the top shelf, behind the lamp oil. Eliza is in the back room with the door half shut. She does not come out.",
+        }
+      : g.annoyed.Ragnor === 1 ?
+        '"You again," says Ragnor, without looking up. "The shelves haven\'t moved."'
+      : g.flag("tobin") === "saved" ?
+        {
+          art: "RAGNOR_CELLAR",
+          content:
+            "Tobin is standing by the fire with a blanket around him and one hand up. Ragnor says good morning to him, very quietly, when he thinks that nobody can hear.",
+        }
+      : g.flag("bazaarSeen") ?
+        {
+          show: "RagnorSmirk",
+          content:
+            "\"You've been inside,\" says Ragnor. It isn't a question. \"You're walking like them. Like you're waiting to be allowed.\" He pushes the good chair towards you with his foot.",
+        }
+      : g.tally.fights > 2 ?
+        {
+          show: "RagnorSmirk",
+          content:
+            'Ragnor looks you up and down and counts your limbs. "Still four," he says. "Good. Dead customers never come back. Mostly."',
+        }
+      : {
+          art: "RAGNOR_CELLAR",
+          content:
+            "The fire ticks, and the clock ticks, and now and then a card is turned over. Ragnor pretends to read his ledger. Eliza pretends that she is not watching the door.",
+        },
+    ],
+    choices: [
+      {
+        text: "Browse the shelves",
+        hint: "Weapons, armor, potions",
+        action: "shop",
+      },
+      { text: "Talk to Eliza", next: "ElizaTalk" },
+      {
+        text: "Sit with the armoured man",
+        next: "CardGame",
+        when: (g) => !g.flag("playedCards"),
+      },
+      { text: "Any advice for a fight?", next: "RagnorAdvice" },
+      {
+        text: "Leave the shop",
+        next: (g) =>
+          g.annoyed.Ragnor >= 3 && !g.flag("sleepAnswer") ?
+            "RagnorAsks"
+          : "LeavingShop",
+      },
+    ],
+  },
+
+  RagnorAdvice: {
+    at: "MERCHANTS_SHOP",
+    show: "RagnorSmirk",
+    ...SHOP_SOUND,
+    texts: (g) =>
+      g.annoyed.Ragnor >= 2 ?
+        [
+          '"Yes," says Ragnor. "Don\'t die in here." He turns a page of his ledger. When you go on standing there, he turns it back again, and reads it a second time.',
+        ]
+      : [
+          '"Advice is free. Good advice is on the second shelf." He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
+          '"Same with their guards. Hard ones want a heavy hand. Slanted ones want a deep thrust. If it goes to smoke on you, be [[quick]]. And change your footing. I\'ve buried three men who only knew the one stance, and I liked two of them."',
+          '"And the thing in the great hall, they call it the Warden," he says. "It\'s the only one that stands between you and that shard. Hit it hard, and get out, and shut that sky for us."',
+        ],
+    next: "ShopHub",
+  },
+
+  ElizaTalk: {
+    at: "MERCHANTS_SHOP",
+    show: "Eliza",
+    ...SHOP_SOUND,
+    texts: (g) =>
+      g.flag("tobin") === "saved" ?
+        [
+          {
+            show: "ElizaHappy",
+            content:
+              "Eliza has pulled her stool up next to him. She is telling him everything that he has missed, and when you come in she stops, and goes a little red.",
+          },
+          {
+            show: "ElizaSmirk",
+            content:
+              '"He is a much better listener like this," she says. "Go and start that clock. I have got to the part where he owes me an apology."',
+          },
+        ]
+      : g.flag("tobin") === "robbed" ?
+        [
+          {
+            content:
+              "She asks if you have seen him. You say that it is a big bazaar. Tobin's coins are very heavy in your pouch, and you have the odd feeling that she can hear them.",
+            do:
+              g.flag("elizaHeard") ?
+                {}
+              : { annoy: { Eliza: 2 }, flags: { elizaHeard: true } },
+          },
+          {
+            show: "ElizaAnnoyed",
+            content: '"Yes," says Eliza, after a moment. "I suppose it is."',
+          },
+        ]
+      : g.flag("tobin") === "heavy" ?
+        [
+          "You tell her that you have found him. You tell her about the beam, because she can see that there is something, and that he is too heavy for you by yourself.",
+          {
+            show: "ElizaWorried",
+            content:
+              '"Then find somebody," says Eliza. She has gone very white. "There must be [[somebody]] in there who can still walk. Please. Before that clock starts."',
+          },
+        ]
+      : g.flag("tobin") === "left" ?
+        [
+          "You tell her that you saw him. You tell her that he looked peaceful. You do not tell her about the beam.",
+          {
+            show: "ElizaWorried",
+            content:
+              '"But he was all right?" she says. You say that nothing can happen to him while the clock is stopped. It is perfectly true, and you leave very quickly.',
+          },
+        ]
+      : [
+          {
+            art: "ELIZA_GRIEF",
+            content:
+              "You find her at the table with her face in her hands. When she hears you she takes them away, and she is smiling. It is a good smile. You would have believed it.",
+          },
+          {
+            art: "ELIZA_GRIEF",
+            content:
+              "\"He is twenty-three,\" she says. \"He thinks that he is a poet. He is not a poet. He rhymed 'heart' with 'cart' four times in one verse, and I told him so. That was the last thing I told him.\"",
+          },
+          {
+            art: "ElizaWorried",
+            content: '"The scarf is red. Please just look for the red."',
+          },
+        ],
+    choices: (g) =>
+      g.flag("tobin") || g.flag("saidDead") ?
+        undefined
+      : [
+          { text: "I will look for the red", next: "ShopHub" },
+          {
+            text: "He is probably dead, Eliza",
+            next: "ElizaCold",
+            do: { annoy: { Eliza: 2 }, shadow: 1, flags: { saidDead: true } },
+          },
+        ],
+    next: "ShopHub",
+  },
+
+  ElizaCold: {
+    at: "MERCHANTS_SHOP",
+    show: "Eliza",
+    ...SHOP_SOUND,
+    ambience: ["clock"],
+    texts: [
+      {
+        art: "ELIZA_STANDING",
+        voice: "Eliza",
+        content:
+          "She does not cry. She nods, slowly, as if you had told her the price of something.",
+      },
+      {
+        art: "EMPTY_CHAIR",
+        voice: "Eliza",
+        content:
+          '"I would like you to go and stand in the other room now," she says. On the table behind her, one of the two candles has gone out.',
+      },
+    ],
+    next: "ShopHub",
+  },
+
+  // Only when he has had enough of you. It sounds like an insult, and it is one of the quiet questions.
+  RagnorAsks: {
+    at: "MERCHANTS_SHOP",
+    show: "MerchantRagnor",
+    ...SHOP_SOUND,
+    texts: [
+      'You are halfway to the door when he says it, to the ledger and not to you.\n\n"How do you sleep at night?"',
+    ],
+    choices: [
+      {
+        text: "Like the dead",
+        next: "RagnorNods",
+        do: { nudge: 0.04, flags: { sleepAnswer: "Like the dead" } },
+      },
+      {
+        text: "I don't think I do",
+        next: "RagnorNods",
+        do: { flags: { sleepAnswer: "I don't think I do" } },
+      },
+      {
+        text: "I dream about a kitchen",
+        next: "RagnorNods",
+        do: { nudge: -0.04, flags: { sleepAnswer: "I dream about a kitchen" } },
+      },
+    ],
+  },
+
+  RagnorNods: {
+    at: "MERCHANTS_SHOP",
+    show: "MerchantRagnor",
+    ...SHOP_SOUND,
+    texts: [
+      {
+        sound: "pen",
+        content:
+          'He had not expected an answer. He looks at you for a moment, and then he writes it down, in the column where he keeps what people owe. "Mind the third step," he says.',
+      },
+    ],
+    next: "LeavingShop",
+  },
+
+  LeavingShop: {
+    at: "MERCHANTS_SHOP",
+    hub: true,
+    show: "place",
+    music: false,
+    ambience: ["wind"],
+    art: "RAGNOR_STEPS",
+    texts: (g) => [
+      g.flag("beastSlain") ?
+        "You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. The alley is only a doorway now, and beyond it is the bazaar."
+      : "You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. Every shutter in the lane is closed, and there is no light behind any of them. The lane bends once and then narrows into the alley. You stand there for a moment and listen. Somebody in there has just stopped moving, too.",
+      ...(g.flag("tavernSeen") ?
+        []
+      : [
+          {
+            voice: "Ragnor",
+            content:
+              '"Lantern [[first]]," says Ragnor, through the door. "Left at the top, the tall one with the lights on. Sit down. Have some soup. I\'ve sold things to people who went straight in there, and I never got to sell them anything else."',
+          },
+        ]),
+    ],
+    choices: [
+      {
+        text: "Go to the Drowned Lantern",
+        hint: "Soup, a fire and a bed",
+        next: "TavernArrival",
+        when: (g) => !g.flag("tavernSeen"),
+      },
+      {
+        text: "Enter the Dark Alley",
+        next: "MonsterBattle",
+        when: (g) => !g.flag("beastSlain"),
+      },
+      {
+        text: "Go through to the bazaar",
+        next: (g) => (g.flag("bazaarSeen") ? "BazaarHub" : "BazaarExploration"),
+        when: (g) => g.flag("beastSlain"),
+      },
+      { text: "Open the map", hint: "Travel anywhere you know", action: "map" },
+      { text: "Go back inside", next: "ShopHub" },
+    ],
+  },
+};

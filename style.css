@@ -13,9 +13,13 @@
 @import url('styles/game-page.css');
 @import url('styles/character-components.css');
 @import url('styles/player-monster.css');
-@import url('styles/map-shop-modals.css');
+@import url('styles/map.css');
+@import url('styles/shop.css');
 @import url('styles/responsive.css');
 @import url('styles/battle.css');
+@import url('styles/battle-prep.css');
+@import url('styles/notices.css');
+@import url('styles/small-screens.css');  /* stays last: it corrects the files above on phones */
 
 /* 
    All styles are now organized in separate component files:
@@ -28,7 +32,12 @@
    - game-page.css: Top bar, game layout, story text, choices, player bar
    - character-components.css: The large picture and its caption
    - player-monster.css: Enemy bar over the picture
-   - map-shop-modals.css: World map and shop interfaces
-   - battle.css: Battle status and buttons, preparation window, notices, hit effects
+   - map.css: World map
+   - shop.css: The shop
+   - journal.css: The journal
+   - battle.css: Battle buttons, status, hit effects, monster poses
+   - battle-prep.css: The window before a battle, and the equipment window
+   - notices.css: Popups, save slots, and the small messages in the corner
+   - small-screens.css: Phones, and people who turn animations off
    - responsive.css: Media queries for all screen sizes
 */

@@ -2,7 +2,7 @@
  * encounters.js - who can find you when you travel on the world map, and how often.
  * The rules are in systems/Encounters.js. The scenes are in data/story/road.js.
  *
- * To add a monster: describe it in data/roadMonsters.js, list it in systems/BattleDialogue.js,
+ * To add a monster: describe it in data/monsters/roadMonsters.js, list it in systems/BattleDialogue.js,
  * and give it a line here. weight = how common it is. from = the player level it starts at.
  */
 export const ENCOUNTERS = {

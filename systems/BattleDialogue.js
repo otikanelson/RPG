@@ -4,14 +4,14 @@
  * Order of preference: this monster + this weapon -> this monster + any weapon
  * -> a general line. So a new monster only has to describe its own moves.
  */
-import { SHADOW_BEAST_DATA, SHADOW_BEAST_BURNT_DATA, SHADOW_BEAST_SMOKE_DATA, LAMPLIGHTER_DATA } from '../data/shadowBeast.js';
-import { SLIME_BEAST_DATA, DISSOLVED_GIANT_DATA, DISSOLVED_HEAP_DATA } from '../data/slimeBeast.js';
-import { SHARD_WARDEN_DATA } from '../data/shardWarden.js';
-import { BLOOD_BEAST_DATA } from '../data/bloodBeast.js';
-import { HELL_HOUNDS_DATA, HELL_HOUNDS_PALE_DATA } from '../data/hellHounds.js';
-import { RIFT_TROLL_DATA } from '../data/riftTroll.js';
+import { SHADOW_BEAST_DATA, SHADOW_BEAST_BURNT_DATA, SHADOW_BEAST_SMOKE_DATA, LAMPLIGHTER_DATA } from '../data/monsters/shadowBeast.js';
+import { SLIME_BEAST_DATA, DISSOLVED_GIANT_DATA, DISSOLVED_HEAP_DATA } from '../data/monsters/slimeBeast.js';
+import { SHARD_WARDEN_DATA } from '../data/monsters/shardWarden.js';
+import { BLOOD_BEAST_DATA } from '../data/monsters/bloodBeast.js';
+import { HELL_HOUNDS_DATA, HELL_HOUNDS_PALE_DATA } from '../data/monsters/hellHounds.js';
+import { RIFT_TROLL_DATA } from '../data/monsters/riftTroll.js';
 
-import * as ROAD_MONSTERS from '../data/roadMonsters.js';
+import * as ROAD_MONSTERS from '../data/monsters/roadMonsters.js';
 
 /** Every monster in the game. Add new ones here. The key is the name, unless the monster has its own key. */
 export const MONSTERS = Object.fromEntries([

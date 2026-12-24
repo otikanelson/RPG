@@ -19,7 +19,7 @@ import { notify, tellMood } from '../ui/Effects.js';
 import { MONSTERS } from '../systems/BattleDialogue.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 import { onTheRoad } from '../systems/Encounters.js';
-import { STORY, FIRST_SCENE } from '../data/story/part1.js';
+import { STORY, FIRST_SCENE } from '../data/story/part1/index.js';
 
 export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
 

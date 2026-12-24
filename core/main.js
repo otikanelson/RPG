@@ -15,7 +15,7 @@ import battlePreparation from '../systems/BattlePreparation.js';
 import battleManager from '../systems/BattleLogic.js';
 import mapManager from '../systems/MapManager.js';
 import { readAhead } from '../systems/PictureLoader.js';
-import { STORY, FIRST_SCENE } from '../data/story/part1.js';
+import { STORY, FIRST_SCENE } from '../data/story/part1/index.js';
 import { CHARACTERS } from '../managers/CharacterManager.js';
 
 textManager.init();

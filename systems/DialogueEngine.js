@@ -1,5 +1,5 @@
 /**
- * DialogueEngine.js - plays the scenes written in data/story/part1.js.
+ * DialogueEngine.js - plays the scenes written in data/story.
  *
  * A scene:
  *   {
@@ -32,7 +32,7 @@ import { getItem } from '../data/ItemRegistry.js';
 import { meet } from './Encounters.js';
 import { lookOf } from './PlaceLooks.js';
 import { notify, tellMood, tellDifficulty, banner } from '../ui/Effects.js';
-import { STORY } from '../data/story/part1.js';
+import { STORY } from '../data/story/part1/index.js';
 import { CHARACTERS } from '../managers/CharacterManager.js';
 import { readAhead } from './PictureLoader.js';
 
