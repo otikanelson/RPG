@@ -16,11 +16,18 @@ import gameAudio from '../systems/GameAudio.js';
 import textManager from '../ui/TextDesignManager.js';
 import shopModal from '../ui/ShopModal.js';
 import { notify, tellMood } from '../ui/Effects.js';
+import { MONSTERS } from '../systems/BattleDialogue.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 import { onTheRoad } from '../systems/Encounters.js';
 import { STORY, FIRST_SCENE } from '../data/story/part1.js';
 
 export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
+
+/** What dying cost, for the text on the screen. */
+function deathCost({ health, gold, lasting }) {
+    const lost = [health && `${health} maximum health until you sleep`, gold && `${gold} gold`].filter(Boolean).join(' and ');
+    return `${lost ? `\n\nIt takes you longer to get up this time. [[You lose ${lost}.]]` : ''}${lasting ? `\n\nThis one leaves a mark that sleep will not close. [[You lose ${lasting} maximum health for good.]]` : ''}`;
+}
 
 class GameController {
     constructor() {
@@ -79,6 +86,7 @@ class GameController {
         if (result.action === 'shop') {
             const visit = await shopModal.open('MerchantRagnor');
             tellMood(gameLogic.leftShop(visit.bought, visit.couldBuy));
+            gameLogic.setFlags({ justBought: visit.bought });      // Ragnor writes it down
         }
         if (result.action === 'map') mapManager.open();
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
@@ -86,30 +94,44 @@ class GameController {
     }
 
     async fight({ monster, win, flee, options }, flow) {
-        const before = gameLogic.exportState();
+        let before = gameLogic.exportState();
         for (let losses = 0; ; losses++) {
             this.state = GAME_STATES.BATTLE;
             const outcome = await battleManager.start(monster, { ...options, losses });
             if (!outcome || flow !== this.flow) return null;
             if (outcome === 'win') return win;
 
-            // Everything spent in the lost fight comes back. What you learned stays.
-            const { knownMoves, tally, playSeconds } = gameLogic.exportState();
-            tally.defeats += 1;
+            // What you learned stays, and what you drank is gone. The very first fights are free,
+            // because there is no tavern yet where the scars could be slept off.
+            const { knownMoves, tally, playSeconds, inventory } = gameLogic.exportState();
             gameLogic.importState({ ...before, knownMoves, tally, playSeconds });
             const canRetreat = gameLogic.map.discovered.includes('DROWNED_LANTERN') && gameLogic.flag('beastSlain');
-            await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${canRetreat && !flee ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
+            if (canRetreat) gameLogic.inventory.consumables = inventory.consumables;
+            const cost = canRetreat ? deathCost(gameLogic.die()) : '';
+            if (!canRetreat) gameLogic.tally.defeats += 1;
+            before = gameLogic.exportState();
+            this.keepDeath(before);
+            await textManager.type(`Not yet. The amulet drags you back to the moment before the first blow.${cost}${canRetreat && !flee ? '\n\nYou could try again. Or you could be somewhere with a fire, a bed and a shop nearby.' : ''}`);
             if (flow !== this.flow) return null;
             const choice = await textManager.choose([
-                { text: 'Fight again', hint: `Items restored. Start with ${Math.min(3, losses + 1)} Focus${gameLogic.flag('difficulty') === 'brutal' ? '' : ', and it hits softer'}` },
+                { text: 'Fight again', hint: `${canRetreat ? '' : 'Items restored. '}Start with ${Math.min(3, losses + 1)} Focus${gameLogic.flag('difficulty') === 'brutal' || MONSTERS[monster].stats.stubborn ? '' : ', and it hits softer'}` },
                 ...(flee ? [{ text: 'Run for it', hint: 'Leave it behind', flee }] : []),
-                ...(canRetreat && !flee ? [{ text: 'Fall back to the Drowned Lantern', hint: 'Rest and prepare', retreat: true }] : [])
+                ...(canRetreat && !flee ? [{ text: 'Fall back to the Drowned Lantern', hint: gameLogic.falls.scars ? 'Sleep there to get your health back' : 'Rest and prepare', retreat: true }] : [])
             ]);
             if (flow !== this.flow) return null;
             if (choice.flee) { gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.4) - gameLogic.stats.health)); return flee; }
             if (choice.retreat) return MAP_LOCATIONS.DROWNED_LANTERN.scene(gameLogic);
             gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.8) - gameLogic.stats.health));
         }
+    }
+
+    /** Write a death into the save as well, so that refreshing the page does not undo it. */
+    keepDeath({ stats, falls, tally, inventory, knownMoves }) {
+        const { state } = this.checkpoint;
+        Object.assign(state.stats, { gold: Math.min(state.stats.gold, stats.gold), maxHealth: stats.maxHealth, health: Math.min(state.stats.health, stats.maxHealth) });
+        for (const [id, n] of Object.entries(state.inventory.consumables)) state.inventory.consumables[id] = Math.min(n, inventory.consumables[id] || 0);
+        Object.assign(state, { falls, knownMoves, tally: { ...state.tally, defeats: tally.defeats } });
+        this.saveGame('auto');
     }
 
     // ---------- map ----------

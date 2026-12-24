@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shadow of the Arcane</title>
     <link rel="icon" href="Assets/Images/Витая Бездна.jpg">
+    <script src="core/ThemeEarly.js"></script>
     <style>
         body {
             margin: 0;
@@ -20,8 +21,8 @@
             width: 14px;
             height: 14px;
             border-radius: 50%;
-            background: #b57bff;
-            box-shadow: 0 0 10px #a35cff, 0 0 26px #8a3dff, 0 0 52px rgba(122, 43, 255, 0.7);
+            background: hsl(calc(266 + var(--theme-shift, 0)) calc(100% * var(--theme-sat, 1)) 74%);
+            box-shadow: 0 0 10px hsl(calc(266 + var(--theme-shift, 0)) calc(100% * var(--theme-sat, 1)) 68%), 0 0 26px hsl(calc(264 + var(--theme-shift, 0)) calc(100% * var(--theme-sat, 1)) 62%), 0 0 52px hsl(calc(262 + var(--theme-shift, 0)) calc(100% * var(--theme-sat, 1)) 58% / 0.7);
             animation: glow 1.5s ease-in-out infinite;
         }
 

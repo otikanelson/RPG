@@ -8,7 +8,7 @@
     overflow: hidden;
     border: 2px solid rgba(0, 0, 0, 0.8);
     border-radius: var(--radius-md);
-    background: rgb(4, 1, 23);
+    background: hsl(calc(212 + 36 * var(--theme-spread) + var(--theme-shift)) calc(92% * var(--theme-sat)) 4.7%);
     box-shadow: var(--shadow-lg);
 }
 
@@ -29,8 +29,8 @@
     position: absolute;
     inset: auto 0 0;
     padding: 90px 20px 16px;
-    background: linear-gradient(to top, rgba(4, 1, 23, 0.97) 0%, rgba(4, 1, 23, 0.85) 45%, transparent 100%);
-    color: #e2e8f0;
+    background: linear-gradient(to top, hsl(calc(212 + 36 * var(--theme-spread) + var(--theme-shift)) calc(92% * var(--theme-sat)) 4.7% / 0.97) 0%, hsl(calc(212 + 36 * var(--theme-spread) + var(--theme-shift)) calc(92% * var(--theme-sat)) 4.7% / 0.85) 45%, transparent 100%);
+    color: hsl(calc(212 + 2 * var(--theme-spread) + var(--theme-shift)) calc(32% * var(--theme-sat)) 91.4%);
 }
 
 .stage-title { display: flex; align-items: center; gap: 14px; }
@@ -39,7 +39,7 @@
     font-family: 'EnglishTowne', serif;
     font-size: 34px;
     line-height: 1.1;
-    color: #6fb0ff;
+    color: hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 71.8%);
     text-shadow: 2px 2px 4px #000;
 }
 
@@ -49,7 +49,11 @@
 
 /* "Ragnor didn't like that." - messages about how people feel, over the top of the picture */
 .mood-banners {
-    flex-shrink: 0;
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 6;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -65,21 +69,18 @@
     border-radius: 4px;
     background: rgba(28, 5, 7, 0.94);
     color: #ffd9d2;
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1.35;
-    animation: moodIn 0.45s ease-out, moodGlow 0.9s ease-in-out 0.45s 3, moodOut 0.8s ease-in 8.2s forwards;
+    animation: moodIn 0.45s ease-out, moodOut 0.8s ease-in 6.2s forwards;
 }
 
 .mood-banner.mended { border-color: #4fae6a; background: rgba(5, 24, 12, 0.94); color: #d5f5dd; }
 .mood-banner.harder { border-color: #e58a2b; background: rgba(38, 18, 3, 0.94); color: #ffe2bd; }
 .mood-banner.easier { border-color: #4a90e2; background: rgba(4, 16, 38, 0.94); color: #d3e6ff; }
-.mood-banner b { padding-left: 8px; font-family: sans-serif; }
-.mood-banner:last-child { margin-bottom: 4px; }
-.mood-banners:empty { display: none; }
+.mood-banner b { padding: 6px 0 6px 8px; font-family: sans-serif; }
 .mood-banner img { width: 52px; height: 57px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
 
 @keyframes moodIn { from { transform: translateY(-24px); opacity: 0; } }
-@keyframes moodGlow { 50% { box-shadow: 0 0 22px 2px rgba(216, 67, 58, 0.55); } }
 @keyframes moodOut { to { opacity: 0; } }
 
 @media (max-width: 900px) {
@@ -88,7 +89,7 @@
 }
 .stage-about { margin-top: 6px; font-size: 16px; line-height: 1.5; }
 .stage-about[hidden] { display: none; }
-.stage-about em { display: block; margin-top: 6px; color: #a9b8cf; }
+.stage-about em { display: block; margin-top: 6px; color: hsl(calc(212 + 4 * var(--theme-spread) + var(--theme-shift)) calc(28% * var(--theme-sat)) 73.7%); }
 
 .character-info-btn {
     flex-shrink: 0;
@@ -96,14 +97,14 @@
     height: 30px;
     margin-left: auto;
     padding: 5px;
-    border: 2px solid #4a90e2;
+    border: 2px solid hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8%);
     border-radius: 50%;
-    background: rgba(8, 2, 46, 0.8);
+    background: hsl(calc(212 + 36 * var(--theme-spread) + var(--theme-shift)) calc(92% * var(--theme-sat)) 9.4% / 0.8);
     cursor: pointer;
 }
 
-.character-info-btn:hover { background: rgba(74, 144, 226, 0.5); }
-.info-icon { display: block; width: 100%; height: 100%; fill: #6fb0ff; }
+.character-info-btn:hover { background: hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8% / 0.5); }
+.info-icon { display: block; width: 100%; height: 100%; fill: hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 71.8%); }
 
 /* ========== WHO IS TALKING ========== */
 #speaker {

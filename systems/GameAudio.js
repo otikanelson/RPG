@@ -236,6 +236,11 @@ class GameAudio {
                 o.start(t);
                 o.stop(t + 1);
             });
+        } else if (name === 'voices' || name === 'crowd') { // people talking, too far away to make out the words
+            const many = name === 'crowd';
+            noise('bandpass', 380, 0.8, level(many ? 0.16 : 0.05));
+            every(many ? 150 : 420, () => { if (Math.random() < 0.7) hit(120 + Math.random() * 190, 0.1 + Math.random() * 0.12, many ? 0.07 : 0.05, Math.random() * 0.2); });
+            if (many) every(2600, () => { if (Math.random() < 0.5) hit(1500 + Math.random() * 900, 0.05, 0.06); });      // a mug on a table
         } else if (name === 'upstairs') {                   // somebody crosses a room, and stops
             every(9000, () => { for (let i = 0; i < 6; i++) { hit(74 - (i % 2) * 8, 0.2, 0.34, 1.5 + i * 0.68); hit(190, 0.05, 0.05, 1.52 + i * 0.68); } });
         } else if (name === 'heartbeat') {

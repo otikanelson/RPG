@@ -70,10 +70,14 @@ function fight({ monster, options }) {
             time += (words(text) / PACE.wordsPerMinute) * 60 + PACE.battleChoice;
         }
         if (over === 'win') { (won[monster] ||= []).push(g.stats.level); const { stats } = atLevel(MONSTERS[monster], g.stats.level); g.modifyGold(stats.gold); g.addExperience(stats.xp); return { time, attempts: attempt }; }
+        const { consumables } = g.exportState().inventory;
         g.importState(before);
+        if (g.flag('beastSlain')) { g.inventory.consumables = consumables; g.die(); before = g.exportState(); }
+        // After losing twice, a sensible person sleeps the scars off. If it was not something from the road,
+        // they also go and get stronger before they try again.
+        if (attempt % 2 === 0) { g.mend(); before = g.exportState(); }
         g.heal(999);
-        // Losing twice to one of the great monsters sends a sensible person back to the roads to get stronger.
-        if (MONSTERS[monster].stats.stubborn && attempt % 2 === 0) {
+        if (attempt % 2 === 0 && monster !== g.encounter.monster && g.flag('beastSlain')) {
             for (let i = 0; i < 2; i++) {
                 meet(g, 'road');
                 const trained = fight({ monster: g.encounter.monster, options: {} });
@@ -81,7 +85,7 @@ function fight({ monster, options }) {
                 training.fights += 1; training.time += trained.time + PACE.map * 2;
                 g.heal(999);
             }
-            shopTrip(); gearUp();
+            g.mend(); g.heal(999); shopTrip(); gearUp();
             before = g.exportState();
         }
         if (attempt > 200) throw new Error(`${monster} looks unbeatable`);

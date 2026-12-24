@@ -29,8 +29,8 @@ export function notify(message, kind = 'success') {
 
 // ---------- how people feel about you ----------
 const MOOD_LINES = {
-    Ragnor: ["Ragnor didn't like that.", 'Ragnor has taken the big axe off the wall. He will not sell it to you.', 'Ragnor has had enough of you.'],
-    Eliza: ["Eliza didn't like that.", 'Eliza has put the strong potions away. She will not sell them to you.', 'Eliza has had enough of you.']
+    Ragnor: ["Ragnor didn't like that. Weapons and armor will cost you more.", 'Ragnor has taken the big axe off the wall, and put his prices up.', 'Ragnor has had enough of you. His prices go up again.'],
+    Eliza: ["Eliza didn't like that. Potions will cost you more.", 'Eliza has put the strong potions away, and the others cost more.', 'Eliza has had enough of you. Her prices go up again.']
 };
 /** The step somebody is on: 0 fine, 1 annoyed, 2 or more has started to refuse you things. */
 export const moodStep = (amount) => Math.min(2, amount || 0);
@@ -39,7 +39,7 @@ export const moodStep = (amount) => Math.min(2, amount || 0);
 export function tellMood(changes) {
     for (const { who, before, now } of changes || []) {
         const lines = MOOD_LINES[who];
-        if (now < before) { if (before >= 1) banner(`${who} has forgiven you.`, 'mended', who); continue; }
+        if (now < before) { banner(now ? `${who} is a little less angry with you.` : `${who} has forgiven you.`, 'mended', who); continue; }
         banner(moodStep(before) >= 2 ? lines[2] : lines[moodStep(now) - 1], 'grudge', who);
     }
 }
@@ -51,20 +51,20 @@ export function tellDifficulty(change) {
 }
 
 let banners;
-/** A larger message above the story text, where the player is reading. It stays long enough to be read. */
+/** A larger message across the top of the picture. It stays long enough to be read. */
 export function banner(text, kind, who = kind) {
     if (!banners) {
         banners = document.createElement('div');
         banners.className = 'mood-banners';
         banners.setAttribute('role', 'status');
     }
-    (document.querySelector('.story-panel') || document.body).prepend(banners);
+    (document.querySelector('.stage') || document.body).appendChild(banners);
     const el = document.createElement('div');
     el.className = `mood-banner ${kind}`;
     // One message per person at a time, and one about the difficulty.
     el.dataset.who = /harder|easier/.test(kind) ? 'difficulty' : who;
     banners.querySelector(`[data-who="${el.dataset.who}"]`)?.remove();
-    const face = VISUAL_ASSETS.FACES[who];
+    const face = VISUAL_ASSETS.FACES[`${who}:${{ mended: 'happy', grudge: 'cross' }[kind]}`] || VISUAL_ASSETS.FACES[who];
     el.innerHTML = `${face ? `<img src="${face}" alt="">` : ''}${/harder|easier/.test(kind) ? `<b aria-hidden="true">${kind === 'harder' ? '▲' : '▼'}</b>` : ''}<span></span>`;
     el.querySelector('span').textContent = text;
     banners.appendChild(el);

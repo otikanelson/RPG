@@ -2,6 +2,7 @@
  * GameSettings.js - top bar buttons, popups, volume sliders and the start page sidebars.
  * Used by both screens/start.html and screens/game.html.
  */
+import { addThemePicker } from './Theme.js';
 import gameAudio from '../systems/GameAudio.js';
 import gameStorage from './GameStorage.js';
 import { notify } from '../ui/Effects.js';
@@ -11,6 +12,7 @@ const $ = (selector) => document.querySelector(selector);
 
 class SettingsManager {
     constructor() {
+        addThemePicker($('#popup1 .functions, #settingsSidebar .functions'));
         this.bindVolume('.music-slider', 'music');
         this.bindVolume('.volume-slider', 'sfx');
         this.bindSidebars();

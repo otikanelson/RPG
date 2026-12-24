@@ -9,7 +9,7 @@ export const BLOOD_BEAST_DATA = {
     image: VISUAL_ASSETS.MONSTERS.BLOOD_BEAST.idle,
     poses: VISUAL_ASSETS.MONSTERS.BLOOD_BEAST,
     focus: '50% 25%',
-    stats: { level: 6, health: 240, power: 49, guard: 0.26, magic: 0.18, gold: 60, xp: 110, stubborn: true },
+    stats: { level: 6, health: 280, power: 56, guard: 0.26, magic: 0.18, gold: 60, xp: 110, stubborn: true },
 
     attackTypes: { hammer: 'heavy', spear: 'precise', thresh: 'sweeping', smother: 'heavy' },
     defendTypes: { clot: 'hardened', coil: 'angled', liquefy: 'shifting' },

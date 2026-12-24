@@ -6,7 +6,7 @@
  * a local server or Vercel.
  *
  * Folders inside Assets/Images:
- *   Characters   people (Characters/Faces: small faces for the corner box)
+ *   Characters   people (Characters/Faces: small faces for the corner box, Characters/Tavern: the people in the tavern)
  *   Monsters     what you fight
  *   Locations    places
  *   Scenes       close-ups a single line can switch to
@@ -45,9 +45,25 @@ export const VISUAL_ASSETS = {
         ELIZA: img('Characters/Eliza.webp'),
         VIAL_IMDALL: img('Characters/ImdallPipe.webp'),
         MERCHANT_RAGNOR: img('Characters/Ragnor.webp'),
-        RAGNOR_SMIRK: img('Characters/RagnorSmirk.webp'),
         SYLAS: img('Characters/Sylas.webp'),
         ERASMUS: img('Characters/Erasmus.webp')
+    },
+    /**
+     * The same person with another expression. A line asks for one by name: { show: 'ElizaHappy', content: '...' }
+     * To add one, put the picture in Characters, and one line here: name: [who it is, picture].
+     */
+    EXPRESSIONS: {
+        RagnorSmirk: ['MerchantRagnor', img('Characters/RagnorSmirk.webp')],
+        ElizaHappy: ['Eliza', img('Characters/ElizaHappy.webp')],
+        ElizaSmirk: ['Eliza', img('Characters/ElizaSmirk.webp')],
+        ElizaWorried: ['Eliza', img('Characters/ElizaWorried.webp')],
+        ElizaAnnoyed: ['Eliza', img('Characters/ElizaAnnoyed.webp')],
+        SylasSmirk: ['Sylas', img('Characters/SylasSmirk.webp')],
+        SylasAnnoyed: ['Sylas', img('Characters/SylasAnnoyed.webp')],
+        ErasmusSmile: ['Erasmus', img('Characters/ErasmusSmile.webp')],
+        ErasmusSkeptical: ['Erasmus', img('Characters/ErasmusSkeptical.webp')],
+        ErasmusWarning: ['Erasmus', img('Characters/ErasmusWarning.webp')],
+        ErasmusAgitated: ['Erasmus', img('Characters/ErasmusAgitated.webp')]
     },
     /** Somebody fighting beside you: flashes across the picture when they strike. */
     ALLIES: {
@@ -58,6 +74,20 @@ export const VISUAL_ASSETS = {
         "V'ial Imdall": img('Characters/Faces/FaceImdall.webp'),
         Ragnor: img('Characters/Faces/FaceRagnor.webp'),
         Eliza: img('Characters/Faces/FaceEliza.webp'),
+        // The same faces in another mood: 'Name:happy' when they forgive you, 'Name:cross' when you have been rude.
+        'Ragnor:happy': img('Characters/Faces/FaceRagnorSmirk.webp'),
+        'Eliza:happy': img('Characters/Faces/FaceElizaHappy.webp'),
+        'Eliza:cross': img('Characters/Faces/FaceElizaAnnoyed.webp'),
+        'Sylas:happy': img('Characters/Faces/FaceSylasSmirk.webp'),
+        'Sylas:cross': img('Characters/Faces/FaceSylasAnnoyed.webp'),
+        Hesta: img('Characters/Faces/FaceHesta.webp'),
+        'Nan': img('Characters/Tavern/FaceCook.webp'),
+        'Pell': img('Characters/Tavern/FaceHoodedDrinker.webp'),
+        'Dunstan': img('Characters/Tavern/FaceMerryMan.webp'),
+        'Corbet': img('Characters/Tavern/FaceGateMan.webp'),
+        'Sir Emmerich': img('Characters/Tavern/FaceOldKnight.webp'),
+        'Tam Voll': img('Characters/Tavern/FaceBurnedMan.webp'),
+        'Garrick': img('Characters/Tavern/FaceMugMan.webp'),
         Sylas: img('Characters/Faces/FaceSylas.webp'),
         Tobin: img('Characters/Faces/FaceTobin.webp'),
         'The armoured man': img('Characters/Faces/FaceArmouredMan.webp')
@@ -76,6 +106,21 @@ export const VISUAL_ASSETS = {
         RAGNOR_BACKROOM: img('Locations/RagnorBackroom.webp'),
         ELIZA_STANDING: img('Characters/ElizaStanding.webp'),
         ELIZA_GRIEF: img('Characters/ElizaGrief.webp'),
+        HESTA: img('Characters/Hesta.webp'),
+        HESTA_CLOSE: img('Characters/HestaClose.webp'),
+        TAVERN_OUTSIDE: img('Locations/TavernOutside.webp'),
+        TAVERN_BAR: img('Locations/TavernBar.webp'),
+        TAVERN_COUNTER: img('Locations/TavernCounter.webp'),
+        TAVERN_FIRE: img('Locations/TavernFire.webp'),
+        TAVERN_CROWD: img('Locations/TavernCrowd.webp'),
+        // the people in data/story/tavern.js
+        TAVERN_NAN: img('Characters/Tavern/Cook.webp'),
+        TAVERN_PELL: img('Characters/Tavern/HoodedDrinker.webp'),
+        TAVERN_DUNSTAN: img('Characters/Tavern/MerryMan.webp'),
+        TAVERN_CORBET: img('Characters/Tavern/GateMan.webp'),
+        TAVERN_EMMERICH: img('Characters/Tavern/OldKnight.webp'),
+        TAVERN_TAM: img('Characters/Tavern/BurnedMan.webp'),
+        TAVERN_GARRICK: img('Characters/Tavern/MugMan.webp'),
         ARMOURED_MAN: img('Characters/ArmouredMan.webp'),
         EMPTY_CHAIR: img('Scenes/EmptyChair.webp'),
         HERBS: img('Scenes/Herbs.webp'),
@@ -126,7 +171,7 @@ export const VISUAL_ASSETS = {
         SYLAS_HIDDEN: '55%', WAKING: '72%', LAMP_MAN: '30%', LAMP_MATCH: '25%', SATCHEL: '55%', LETTER: '50%',
         BOOK_CLOSED: '80%', BOOK_OPEN: '42%', BOOK_GLOWING: '42%', DESK_GLOWING: '55%',
         SHOP_COUNTER: '58%', SHOP_DESK: '82%', NIGHT_BUS: '55%',
-        ELIZA_GRIEF: '78%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
+        ELIZA_GRIEF: '70%', ELIZA_STANDING: '22%', TAVERN_BAR: '70%', TAVERN_FIRE: '60%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
     },
     MONSTERS: {
         SHADOW_BEAST: poses('ShadowBeast'),
@@ -153,7 +198,7 @@ export const VISUAL_ASSETS = {
         BURNING_SQUARE: img('Locations/SquareBurning.webp'),
         JOURNEY: img('Locations/Journey.webp'),
         MERCHANT_SHOP: img('Locations/RagnorCellar.webp'),
-        TAVERN: img('Locations/Tavern.webp'),
+        TAVERN: img('Locations/TavernBar.webp'),
         ALLEY_STEPS: img('Locations/AlleySteps.webp'),
         ALLEY_YARD: img('Locations/AlleyYard.webp'),
         ALLEY_RAIN: img('Locations/AlleyRain.webp'),

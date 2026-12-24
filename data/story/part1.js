@@ -11,6 +11,7 @@ import { DIFFICULTIES } from '../../systems/BattleCalculations.js';
 import { MONSTERS } from '../../systems/BattleDialogue.js';
 import { wardenSays } from '../shardWarden.js';
 import { onTheWay } from '../../systems/Encounters.js';
+import { TAVERN_SCENES, TAVERN_LEVEL } from './tavern.js';
 import { ROAD_SCENES, HALL_STREETS, lineFor } from './road.js';
 
 export const FIRST_SCENE = 'Prologue';
@@ -58,6 +59,7 @@ const onTheWayHome = (g) => ({
 
 export const STORY = {
     // Things that find you while you travel on the map (data/story/road.js)
+    ...TAVERN_SCENES,
     ...ROAD_SCENES,
 
     // =====================================================================
@@ -201,10 +203,10 @@ export const STORY = {
         texts: [
             '"[[V\'ial Imdall]]," he says, and holds out his hand. It takes you a moment to understand that it is a name. "Keeper of this city. It sounds very grand. It is mostly ledgers, and drains."',
             'He goes on shaking your hand for a little too long. Then he turns it over and looks at the back of it, and presses each of the knuckles with his thumb, one after another. "Good," he says. He says it to the hand.',
-            { art: 'SQUARE_BURNING', content: 'Behind him the town is on fire. It is quieter than you would have thought. It ticks, and it settles, and now and then a whole wall sits down with a sigh. People are going past with buckets, in a line, with wet cloths over their mouths, and an old woman is shouting at them to go faster.' },
+            { art: 'SQUARE_BURNING', content: 'Behind him the town is on fire. It is quieter than you would have thought. It ticks, and it settles, and now and then a whole wall sits down with a sigh. People are going past with buckets, in a line, with wet cloths over their mouths, and a woman with dark hair is shouting at them to go faster.' },
             { art: 'STREET_BURNING', voice: "V'ial Imdall", content: '"This is [[Beggerit]]," he says. "You are not seeing it at its best. In the spring there are flowers in all of the windows."' },
-            { art: 'STREET_BURNING', voice: '?', content: 'The old woman stops to look at you, and hands you a cup of water without being asked. "Is this the one?" she says to him. "Looks half dead. Have you given them anything to eat?"' },
-            '"I was getting to it," says Imdall. He asks her how her knee is, and she tells him, at some length. He listens with his eyes shut, and his lips move a little, as if he were learning it by heart.'
+            { art: 'HESTA', voice: '?', content: 'The woman puts down her bucket to look at you, and hands you a cup of water without being asked. "Is this the one?" she says to him. "Looks half dead. Have you given them anything to eat?"' },
+            '"I was getting to it," says Imdall. He asks her how her mother\'s knee is, and she tells him, at some length. He listens with his eyes shut, and his lips move a little, as if he were learning it by heart.'
         ],
         choices: [
             { text: 'What happened here?', next: 'avatarDefined' },
@@ -265,7 +267,66 @@ export const STORY = {
             { art: 'IMDALL_PIPE', content: '"You live here," you say. "You know the way. Why haven\'t you got them yourself?"\n\n"Oh, one tries," says Imdall. "One does try. But sometimes a person needs a little..." He turns his hand over in the air, looking for the word. "[[Help]]," he says, and he seems pleased with it. "Everybody does, sometimes. It is nothing to be ashamed of. And so I..."' },
             { art: 'IMDALL_PIPE', content: 'He stops, with his head on one side, like somebody who has heard his name called in another room.\n\n"Goodness, is that the time?" he says. There is no clock. "Off you go. Quickly, now. I have my own part to do, you know, while you are doing yours. It is no good at all if they are not done [[together]]."' },
             { art: 'STREET_BURNING', content: '"What part?" you say, but he is already going, stepping over things and waving to people. "Eat something!" he calls, without turning around. "You will be [[fine]]! I have a good feeling about you!"' },
-            { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'The square is very big without him. The line of buckets has moved on to another street. A shop sign is swinging, a door is open, and on one of the doorsteps there is a pair of boots that somebody put out to be cleaned.' },
+            { art: 'STREET_RUINS', ambience: ['wind'], content: 'You go after him. He is an old man in a heavy cloak, and he is not even walking fast. He goes around the corner, next to a cart with no horse. You go around the corner, next to the cart.' },
+            { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'It is a long, straight street with a high wall on both sides. There is nobody in it. A little pipe smoke is still hanging in the air, at about the height of his mouth. You put your hand through it, and then that has gone as well.' }
+        ],
+        next: 'HestaMeets'
+    },
+
+    // The woman with the bucket. She knows no more than anybody else, and she says so. Then she sends you on your way.
+    HestaMeets: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['fire', 'wind'], art: 'HESTA',
+        texts: [
+            { voice: '?', content: '"He does that," says somebody. It is the woman who gave you the water. She has put her bucket down, and she is looking along the empty street without much interest. "You turn around, and he has gone to see to something. You get used to it."' },
+            { art: 'HESTA_CLOSE', voice: 'Hesta', content: 'She pulls her blue cloak tighter around her, and shivers. She is younger than you thought. She has not slept, and she has not stopped, and she looks as if she might bite the next person who asks her to. "[[Hesta]]," she says.' },
+            { art: 'HESTA_CLOSE', voice: 'Hesta', content: '"He didn\'t tell me anything," you say.\n\n"No," says Hesta. "But that is all there is. There is a hole in the sky. Three shards will shut it, and one of them is in our bazaar. I could say it again more slowly, but it would not get any longer."' }
+        ],
+        next: 'HestaAsk'
+    },
+    HestaAsk: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['fire', 'wind'], art: 'HESTA_CLOSE',
+        texts: (g) => [g.flag('hestaAsked') ? { voice: 'Hesta', content: 'She looks at the smoke, and then at you. "Well?" she says.' }
+            : { voice: 'Hesta', content: '"Go on, then," she says. "You have got until that roof comes down."' }],
+        choices: [
+            { text: 'Where do I go first?', next: 'HestaFood', when: (g) => !g.flag('hestaFood') },
+            { text: 'Is there nobody else who can do it?', next: 'HestaElse', when: (g) => !g.flag('hestaElse') },
+            { text: 'Let me help with the buckets', next: 'HestaBuckets', when: (g) => !g.flag('hestaBuckets'), do: { light: 1, xp: 10 } },
+            { text: 'I should go', next: 'HestaGoes' }
+        ]
+    },
+    HestaFood: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['fire', 'wind'], art: 'HESTA_CLOSE',
+        do: { flags: { hestaAsked: true, hestaFood: true } },
+        texts: [
+            { voice: 'Hesta', content: '"Ragnor\'s," says Hesta. "Down some steps, off the crooked lane. He sells everything, and he will tell you what it cost him. He would open for the end of the world, as long as it had money. He did, in fact."' },
+            { voice: 'Hesta', content: '"And then the [[Drowned Lantern]]. The tall, crooked house with the lights on. Get something hot inside you, and sit down for ten minutes. You are the color of a candle." She pushes your collar straight, quite hard. "Everybody wants to be brave first, and eat afterwards. It should be the other way around."' }
+        ],
+        next: 'HestaAsk'
+    },
+    HestaElse: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['fire', 'wind'], art: 'HESTA_CLOSE',
+        do: { flags: { hestaAsked: true, hestaElse: true } },
+        texts: [
+            { art: 'STREET_BURNING', voice: 'Hesta', content: '"Look at them," says Hesta. There are eleven people in the line. One of them is a boy with a saucepan. "That is the baker. That one teaches sums. We can put out a fire, if it is not a very big one, and we can sweep. We are good at sweeping."' },
+            { voice: 'Hesta', content: '"I don\'t know anything about shards. I know about buckets. You do yours, and I will do mine, and then I am going to lie down for a week."' }
+        ],
+        next: 'HestaAsk'
+    },
+    HestaBuckets: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['fire', 'wind'], art: 'STREET_BURNING',
+        do: { flags: { hestaAsked: true, hestaBuckets: true } },
+        texts: [
+            { sound: 'glass', content: 'You stand in the line, between the baker and the boy with the saucepan. The buckets come from the left, and they are heavy, and they go away to the right, and they come back light. Nobody talks. After a while your arms are shaking, and your new hands have got blisters on them. That makes them feel a little more like yours.' },
+            { art: 'HESTA', voice: 'Hesta', content: 'The house is still burning. The one next to it isn\'t. "That will do," says Hesta. From the look on the baker\'s face, she does not say it often.' }
+        ],
+        next: 'HestaAsk'
+    },
+    HestaGoes: {
+        at: 'TOWN_SQUARE', music: false, ambience: ['fire', 'wind'], art: 'HESTA_CLOSE',
+        texts: [
+            { voice: 'Hesta', content: '"Go on, then," says Hesta. "Shut that hole, and I will never carry another bucket as long as I live."' },
+            { art: 'STREET_BURNING', sound: 'timber', content: 'There is a long crack from the next street, and a great many sparks go up. Somebody screams her name. She has already picked up the bucket, and she runs towards it, with the cloak coming off one shoulder, and the whole line runs after her.' },
+            { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'The square is very big without them. A shop sign is swinging, a door is open, and on one of the doorsteps there is a pair of boots that somebody put out to be cleaned.' },
             { art: 'SHOP_STREET', ambience: ['rain'], content: 'You think: the light is still on in the kitchen. It is a stupid thing to think. There is a hole in the sky. But you can see it quite clearly, the one bulb, and the cup in the sink, and the chair with your other coat on it. [[I\'ll turn it off when I get in,]] you tell yourself, as if you were only late.' },
             { art: 'STREET_RUINS', ambience: ['wind', 'drone'], content: 'You have a rusty knife in your belt that you do not remember owning. You have two hands that are not yours, and a job to do. It has started to snow, or else it is still only ash.' }
         ],
@@ -309,10 +370,10 @@ export const STORY = {
         do: { heal: 'full', flags: { metEliza: true, rescued: true } },
         texts: [
             { art: 'RAGNOR_BACKROOM', content: 'The world comes back in pieces. A ceiling hung with dead flowers. Something boiling. Two fingers on the inside of your wrist, and somebody counting under their breath.' },
-            '"There you are," she says. She has hair the color of autumn leaves, and she has not slept. "I am [[Eliza]]. You were lying in the road. People were stepping over you."',
+            { show: 'ElizaWorried', content: '"There you are," she says. She has hair the color of autumn leaves, and she has not slept. "I am [[Eliza]]. You were lying in the road. People were stepping over you."' },
             { sound: 'glass', content: 'She gives you a cup of water. You drink it, and she watches the whole way down, as if she were not sure that it would stay in.' },
             { show: 'RagnorSmirk', sound: 'pen', content: '"One blanket," says a man in the doorway. He is writing it down. "One cup. One cup of water." Then he looks up. "[[Ragnor]]. It\'s my floor that you were bleeding on."' },
-            '"He will not charge you," says Eliza. "He only likes to count things. It helps."'
+            { show: 'ElizaSmirk', content: '"He will not charge you," says Eliza. "He only likes to count things. It helps."' }
         ],
         choices: [
             { text: 'Where am I?', next: 'MoreInfo' },
@@ -393,7 +454,7 @@ export const STORY = {
             '"This is Beggerit," says Eliza. "What is left. There used to be lanterns across every street. My brother and I used to count them on the way home."',
             { show: 'MerchantRagnor', content: '"Then [[T\'Kr]] came through," says Ragnor. "Went over us the way a cart goes over a frog. I don\'t think it knew. There was one in my grandfather\'s time as well. You sweep up."' },
             { voice: 'Ragnor', content: '"It left a hole in the sky," he says. "The Keeper says that it takes three shards to shut it. One of them is in our own bazaar. I\'d get it myself, if I had the knees."' },
-            '"Most people got out. Not all of them." She folds a cloth in half, and then in half again, until it will not go any smaller. "The Keeper is writing everybody down. He has been very kind about it. He came here himself."'
+            { show: 'ElizaWorried', content: '"Most people got out. Not all of them." She folds a cloth in half, and then in half again, until it will not go any smaller. "The Keeper is writing everybody down. He has been very kind about it. He came here himself."' }
         ],
         choices: [
             { text: 'Show me what you have', action: 'shop', next: 'ShopFirstVisit' },
@@ -403,8 +464,10 @@ export const STORY = {
     ShopFirstVisit: {
         at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
         texts: [
-            { art: 'COINS', sound: 'pen', content: 'Ragnor writes it in the ledger. There are three kinds of handwriting on the page. One of them is round, and careless, and it stops halfway down.' },
-            'He sees you looking, and shuts the book. "The bazaar," he says. "You\'d better hear it from her."'
+            { do: { flags: { justBought: null, ledgerSeen: true } }, art: 'COINS', sound: 'pen', when: (g) => g.flag('justBought'), content: 'Ragnor writes it in the ledger. There are three kinds of handwriting on the page. One of them is round, and careless, and it stops halfway down.' },
+            { when: (g) => !g.flag('justBought') && !g.flag('ledgerSeen'), content: '"Only looking," says Ragnor. "That\'s free. It\'s the only thing in here that is." He straightens a bottle that was already straight.' },
+            { when: (g) => g.flag('justBought'), content: 'He sees you looking, and shuts the book.' },
+            '"The bazaar," he says. "You\'d better hear it from her."'
         ],
         next: 'Info'
     },
@@ -412,10 +475,10 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         do: { flags: { metEliza: true } },
         texts: [
-            { art: 'RAGNOR_BACKROOM', content: 'A young woman is standing in the door of the back room with her arms full of herbs. You do not know how long she has been there. "My daughter," says Ragnor, much more quietly. "[[Eliza]]."', when: (g) => !g.flag('rescued') },
+            { art: 'ELIZA_STANDING', content: 'A young woman is standing in the door of the back room with her arms full of herbs. You do not know how long she has been there. "My daughter," says Ragnor, much more quietly. "[[Eliza]]."', when: (g) => !g.flag('rescued') },
             '"The bazaar did not burn," says Eliza. "That is the strange part. When the sky tore, the market clock began to strike, and it never finished. Everybody who was in there is [[still]] in there. Standing up. With their eyes open."',
             { art: 'HERBS', content: '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust, and she goes on grinding.' },
-            '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."',
+            { show: 'ElizaWorried', content: '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."' },
             { show: 'MerchantRagnor', content: '"And the shard\'s in there with them," says Ragnor. "You bring that out, and the clock starts, and they all come home. Then it\'s two more, and that hole shuts for good. That\'s the job. It\'s a good job. I\'d be proud to have it on my gravestone."' },
             { show: 'MerchantRagnor', content: '"She\'d go herself if I didn\'t lock the door," says Ragnor. "So I lock the door. She hasn\'t forgiven me. I\'d think less of her if she had."' },
             'Eliza unrolls a sheet of stained parchment on the counter, and holds the corners down with both hands. "This was his. Every street in Beggerit. It is yours, if you will look for him."'
@@ -426,9 +489,9 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         do: { flags: { askedTobin: true } },
         texts: [
-            '"He gives things away," says Eliza. "He gave my winter boots to a man who already had boots. I asked him why, and he said that the man had looked at them."',
+            { show: 'ElizaHappy', content: '"He gives things away," says Eliza. "He gave my winter boots to a man who already had boots. I asked him why, and he said that the man had looked at them."' },
             { show: 'RagnorSmirk', content: '"He gave away a barrel of my nails," says Ragnor. "One at a time. To children. He told them that they were seeds."' },
-            '"He hums when he is frightened," says Eliza. "He doesn\'t know that he does it." She stops. You can see her listening, and you can see her notice that she is doing it. "It is very quiet in there," she says.'
+            { show: 'ElizaWorried', content: '"He hums when he is frightened," says Eliza. "He doesn\'t know that he does it." She stops. You can see her listening, and you can see her notice that she is doing it. "It is very quiet in there," she says.' }
         ],
         next: 'InfoChoice'
     },
@@ -464,13 +527,14 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         do: {
             discover: ['ASHEN_ROAD', 'TOWN_SQUARE', 'MERCHANTS_SHOP', 'DARK_ALLEY', 'DROWNED_LANTERN', 'BAZAAR_STREETS'],
-            objective: 'Go through the Dark Alley to reach the bazaar', items: [['minor_health', 1]], flags: { hasMap: true }
+            objective: (g) => (g.flag('beastSlain') ? 'Go through the alley to the bazaar' : 'Eat something at the Drowned Lantern, then go through the Dark Alley to the bazaar'), flags: { hasMap: true }
         },
         texts: [
             'The map is covered in round, careless handwriting: which doors stick, which dogs bite, which grandmothers will try to feed you. Somebody has gone over it afterwards, in ink, and crossed out some of the grandmothers.',
-            '"The scroll at the top of your sight will open it," says Eliza. "If a place is marked, you can walk to it. The [[Drowned Lantern]] is safe, if you have to sleep. The fire there has not gone out. We don\'t know who is feeding it."',
-            { sound: 'glass', content: '"The only way into the bazaar now is through the alley." She gives you a potion, and closes your fingers around it. "Things have moved in there. They are not always the same ones."', when: (g) => !g.flag('beastSlain') },
-            { sound: 'glass', content: '"The only way into the bazaar is through the alley. It has been quieter." She looks at the fresh cuts on your hands. She gives you a potion, and she does not ask.', when: (g) => g.flag('beastSlain') }
+            '"The scroll at the top of your sight will open it," says Eliza. "If a place is marked, you can walk to it. Go to the [[Drowned Lantern]] before you do anything else. There is soup, and a fire, and you can sleep there as often as you like. Nobody should go in there on an empty stomach."',
+            { when: (g) => g.annoyed.Eliza >= 1, content: '"The only way into the bazaar is through the alley. Things have moved in there." There is a potion in her hand. She looks at it, and then she looks at you, and she puts it back in her apron.' },
+            { do: { items: [['minor_health', 1]] }, sound: 'glass', content: '"The only way into the bazaar now is through the alley." She gives you a potion, and closes your fingers around it. "Things have moved in there. They are not always the same ones."', when: (g) => !g.annoyed.Eliza && !g.flag('beastSlain') },
+            { do: { items: [['minor_health', 1]] }, sound: 'glass', content: '"The only way into the bazaar is through the alley. It has been quieter." She looks at the fresh cuts on your hands. She gives you a potion, and she does not ask.', when: (g) => !g.annoyed.Eliza && g.flag('beastSlain') }
         ],
         next: 'ElizaTable'
     },
@@ -497,8 +561,8 @@ export const STORY = {
     ElizaAsks: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: [
-            '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
-            '"Do you remember your mother\'s voice?"'
+            { show: 'ElizaWorried', content: '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."' },
+            { show: 'Eliza', content: '"Do you remember your mother\'s voice?"' }
         ],
         choices: [
             { text: 'Yes, Every word. Why?', next: 'ElizaAnswered', do: { nudge: 0.04, flags: { voiceAnswer: 'Every word' } } },
@@ -558,8 +622,8 @@ export const STORY = {
     LanternTobin: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: [
-            '"No," says Eliza. "He could count perfectly well." She smiles at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."',
-            '"Wick knew. He used to stand at the last lamp with his pole, and scratch his head, and pretend that he had forgotten how to light it. He would let us go round three times. He must have been so cold."',
+            { show: 'ElizaSmirk', content: '"No," says Eliza. "He could count perfectly well." She smiles at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."' },
+            { show: 'ElizaWorried', content: '"Wick knew. He used to stand at the last lamp with his pole, and scratch his head, and pretend that he had forgotten how to light it. He would let us go round three times. He must have been so cold."' },
             { show: 'MerchantRagnor', content: 'Ragnor gets up to see to the fire. The fire does not need seeing to. He is there for some time.' }
         ],
         next: 'SupperMore'
@@ -568,7 +632,7 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: [
             '"He had done about half of them when the sky tore," says Eliza. "I was at the window. I saw him look up at it. He looked for quite a long time. And then he picked up his ladder, and he went on to the next lamp."',
-            '"Father shouted to him to come in. He said that the dark was no excuse." She turns her spoon over, and then back. "We found the ladder."',
+            { show: 'ElizaWorried', content: '"Father shouted to him to come in. He said that the dark was no excuse." She turns her spoon over, and then back. "We found the ladder."' },
             { art: 'RAGNOR_STEPS', ambience: ['wind', 'clock'], content: 'Outside, at the far end of the lane, something makes a small, soft sound, like a breath. The line of light under the door gets a little weaker.' }
         ],
         next: 'SupperMore'
@@ -674,11 +738,16 @@ export const STORY = {
     },
     SupperHelp: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
-        texts: (g) => (g.annoyed.Eliza || g.annoyed.Ragnor ? [
+        texts: (g) => (g.annoyed.Eliza ? [
+            { sound: 'glass', content: 'You carry the bowls to the basin. Eliza lets you. She washes, and you dry, and she does not say anything, but she does move over to make room.' },
+            { do: { annoy: { Eliza: -1 } }, content: g.flag('satInChair')
+                ? '"It is Tobin\'s chair," she says, to the water. "I should have told you. You weren\'t to know." She gives you the next bowl. It is the one that nobody ate from. "Be careful with that one," she says.'
+                : '"You missed a bit," she says, after a while. It is not very friendly. But she holds the bowl still for you while you do it again.' }
+        ] : g.annoyed.Ragnor ? [
             { sound: 'glass', content: 'You carry the bowls to the basin. Eliza lets you. She washes, and you dry, and she does not say anything, but she does move over to make room.' }
         ] : [
             { sound: 'glass', content: 'You carry the bowls to the basin. She washes, and you dry. She stops at the one that nobody ate from, and holds it under the water for longer than it needs.' },
-            { do: { items: [['minor_health', 1]] }, content: '"The others never stayed until the end of the meal," she says. "They were always in such a hurry to be brave." She dries her hands, and takes a small bottle off the shelf, and puts it in your pocket herself.' }
+            { show: 'ElizaSmirk', do: { items: [['minor_health', 1]] }, content: '"The others never stayed until the end of the meal," she says. "They were always in such a hurry to be brave." She dries her hands, and takes a small bottle off the shelf, and puts it in your pocket herself.' }
         ]),
         next: 'ShopHub'
     },
@@ -738,8 +807,18 @@ export const STORY = {
     ShopHub: {
         at: 'MERCHANTS_SHOP', hub: true, show: 'MerchantRagnor', ...SHOP_SOUND,
         texts: (g) => [
-            // How they feel about you comes first; otherwise, what has happened.
-            g.annoyed.Ragnor >= 2 ? 'There is an empty hook on the wall where the big axe used to hang. Ragnor sees you looking. "Sold," he says. You both know that nobody else has been in.'
+            ...(g.flag('justBought') ? [g.flag('ledgerSeen')
+                ? { do: { flags: { justBought: null } }, art: 'COINS', sound: 'pen', content: 'Ragnor writes it in the ledger, and blows on the ink, and waits until it is dry before he looks at you again.' }
+                : { do: { flags: { justBought: null, ledgerSeen: true } }, art: 'COINS', sound: 'pen', content: 'Ragnor writes it in the ledger. There are three kinds of handwriting on the page. One of them is round, and careless, and it stops halfway down. He sees you looking, and shuts the book.' }] : []),
+            // Dying a lot shows. They each notice it once.
+            g.tally.defeats >= 4 && !g.flag('elizaNoticed') ? { do: { flags: { elizaNoticed: true } }, show: g.annoyed.Eliza >= 2 ? 'ElizaAnnoyed' : 'ElizaWorried', content: g.annoyed.Eliza >= 2
+                ? 'Eliza looks at the state of you. She opens her mouth, and then she remembers that she is not talking to you, and she goes back to her bottles.'
+                : 'Eliza takes one look at you and fetches a wet cloth. She cleans something off the side of your face. "You have to [[sleep]] sometimes," she says. "Go to the Lantern. Lie down. The sky will still be broken in the morning."' }
+                : g.tally.defeats >= 10 && !g.flag('ragnorNoticed') ? { do: { flags: { ragnorNoticed: true } }, show: 'MerchantRagnor', content: g.annoyed.Ragnor >= 2
+                    ? '"Don\'t bleed on the floor," says Ragnor.'
+                    : '"Sit down before you fall down," says Ragnor. He looks at your arms, and your neck, and the way that you are standing. "I have seen men come off the wall looking better than that," he says. "And we were [[carrying]] those."' }
+                // How they feel about you comes next; otherwise, what has happened.
+                :             g.annoyed.Ragnor >= 2 ? 'There is an empty hook on the wall where the big axe used to hang. Ragnor sees you looking. "Sold," he says. You both know that nobody else has been in.'
                 : g.annoyed.Eliza >= 2 ? { art: 'RAGNOR_BACKROOM', content: 'Somebody has moved the strong potions to the top shelf, behind the lamp oil. Eliza is in the back room with the door half shut. She does not come out.' }
                 : g.annoyed.Ragnor === 1 ? '"You again," says Ragnor, without looking up. "The shelves haven\'t moved."'
                 : g.flag('tobin') === 'saved' ? { art: 'RAGNOR_CELLAR', content: 'Tobin is standing by the fire with a blanket around him and one hand up. Ragnor says good morning to him, very quietly, when he thinks that nobody can hear.' }
@@ -757,31 +836,33 @@ export const STORY = {
     },
     RagnorAdvice: {
         at: 'MERCHANTS_SHOP', show: 'RagnorSmirk', ...SHOP_SOUND,
-        texts: [
+        texts: (g) => (g.annoyed.Ragnor >= 2 ? [
+            '"Yes," says Ragnor. "Don\'t die in here." He turns a page of his ledger. When you go on standing there, he turns it back again, and reads it a second time.'
+        ] : [
             '"Advice is free. Good advice is on the second shelf." He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
             '"Same with their guards. Hard ones want a heavy hand. Slanted ones want a deep thrust. If it goes to smoke on you, be [[quick]]. And change your footing. I\'ve buried three men who only knew the one stance, and I liked two of them."',
             '"And the thing in the great hall, they call it the Warden," he says. "It\'s the only one that stands between you and that shard. Hit it hard, and get out, and shut that sky for us."'
-        ],
+        ]),
         next: 'ShopHub'
     },
     ElizaTalk: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: (g) => (g.flag('tobin') === 'saved' ? [
-            'Eliza has pulled her stool up next to him. She is telling him everything that he has missed, and when you come in she stops, and goes a little red.',
-            '"He is a much better listener like this," she says. "Go and start that clock. I have got to the part where he owes me an apology."'
+            { show: 'ElizaHappy', content: 'Eliza has pulled her stool up next to him. She is telling him everything that he has missed, and when you come in she stops, and goes a little red.' },
+            { show: 'ElizaSmirk', content: '"He is a much better listener like this," she says. "Go and start that clock. I have got to the part where he owes me an apology."' }
         ] : g.flag('tobin') === 'robbed' ? [
             { content: 'She asks if you have seen him. You say that it is a big bazaar. Tobin\'s coins are very heavy in your pouch, and you have the odd feeling that she can hear them.', do: g.flag('elizaHeard') ? {} : { annoy: { Eliza: 2 }, flags: { elizaHeard: true } } },
-            '"Yes," says Eliza, after a moment. "I suppose it is."'
+            { show: 'ElizaAnnoyed', content: '"Yes," says Eliza, after a moment. "I suppose it is."' }
         ] : g.flag('tobin') === 'heavy' ? [
             'You tell her that you have found him. You tell her about the beam, because she can see that there is something, and that he is too heavy for you by yourself.',
-            { art: 'ELIZA_GRIEF', content: '"Then find somebody," says Eliza. She has gone very white. "There must be [[somebody]] in there who can still walk. Please. Before that clock starts."' }
+            { show: 'ElizaWorried', content: '"Then find somebody," says Eliza. She has gone very white. "There must be [[somebody]] in there who can still walk. Please. Before that clock starts."' }
         ] : g.flag('tobin') === 'left' ? [
             'You tell her that you saw him. You tell her that he looked peaceful. You do not tell her about the beam.',
-            '"But he was all right?" she says. You say that nothing can happen to him while the clock is stopped. It is perfectly true, and you leave very quickly.'
+            { show: 'ElizaWorried', content: '"But he was all right?" she says. You say that nothing can happen to him while the clock is stopped. It is perfectly true, and you leave very quickly.' }
         ] : [
             { art: 'ELIZA_GRIEF', content: 'You find her at the table with her face in her hands. When she hears you she takes them away, and she is smiling. It is a good smile. You would have believed it.' },
-            '"He is twenty-three," she says. "He thinks that he is a poet. He is not a poet. He rhymed \'heart\' with \'cart\' four times in one verse, and I told him so. That was the last thing I told him."',
-            '"The scarf is red. Please just look for the red."'
+            { show: 'ElizaSmirk', content: '"He is twenty-three," she says. "He thinks that he is a poet. He is not a poet. He rhymed \'heart\' with \'cart\' four times in one verse, and I told him so. That was the last thing I told him."' },
+            { show: 'ElizaWorried', content: '"The scarf is red. Please just look for the red."' }
         ]),
         choices: (g) => (g.flag('tobin') || g.flag('saidDead') ? undefined : [
             { text: 'I will look for the red', next: 'ShopHub' },
@@ -792,7 +873,7 @@ export const STORY = {
     ElizaCold: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND, ambience: ['clock'],
         texts: [
-            'She does not cry. She nods, slowly, as if you had told her the price of something.',
+            { art: 'ELIZA_STANDING', voice: 'Eliza', content: 'She does not cry. She nods, slowly, as if you had told her the price of something.' },
             { art: 'EMPTY_CHAIR', voice: 'Eliza', content: '"I would like you to go and stand in the other room now," she says. On the table behind her, one of the two candles has gone out.' }
         ],
         next: 'ShopHub'
@@ -816,9 +897,11 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', hub: true, show: 'place', music: false, ambience: ['wind'], art: 'RAGNOR_STEPS',
         texts: (g) => [
             g.flag('beastSlain') ? 'You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. The alley is only a doorway now, and beyond it is the bazaar.'
-                : 'You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. Every shutter in the lane is closed, and there is no light behind any of them. The lane bends once and then narrows into the alley. You stand there for a moment and listen. Somebody in there has just stopped moving, too.'
+                : 'You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. Every shutter in the lane is closed, and there is no light behind any of them. The lane bends once and then narrows into the alley. You stand there for a moment and listen. Somebody in there has just stopped moving, too.',
+            ...(g.flag('tavernSeen') ? [] : [{ voice: 'Ragnor', content: '"Lantern [[first]]," says Ragnor, through the door. "Left at the top, the tall one with the lights on. Sit down. Have some soup. I\'ve sold things to people who went straight in there, and I never got to sell them anything else."' }])
         ],
         choices: [
+            { text: 'Go to the Drowned Lantern', hint: 'Soup, a fire and a bed', next: 'TavernArrival', when: (g) => !g.flag('tavernSeen') },
             { text: 'Enter the Dark Alley', next: 'MonsterBattle', when: (g) => !g.flag('beastSlain') },
             { text: 'Go through to the bazaar', next: (g) => (g.flag('bazaarSeen') ? 'BazaarHub' : 'BazaarExploration'), when: (g) => g.flag('beastSlain') },
             { text: 'Open the map', hint: 'Travel anywhere you know', action: 'map' },
@@ -959,37 +1042,42 @@ export const STORY = {
         ]
     },
     TavernArrival: {
-        at: 'DROWNED_LANTERN',
-        do: { flags: { tavernSeen: true } },
+        at: 'DROWNED_LANTERN', music: false, ambience: ['fire', 'creak'],
+        do: (g) => ({ flags: { tavernSeen: true }, ...(g.flag('beastSlain') ? {} : { objective: 'Go through the Dark Alley to the bazaar' }) }),
         texts: [
-            'The Drowned Lantern stands on a corner where three lanes meet. The sign is a green lamp with a painted wave going over it, and it creaks. All the other windows in the street are black. This one is yellow, and there is a smell of onions.',
-            'The Drowned Lantern is warm. That is the first wrong thing. The fire is burning, there is soup on the hook above it, and every chair is pushed back as though the whole room stood up together to look at something outside.',
-            { show: 'Erasmus', content: 'One person did not stand up. He sits by the window with a full glass in front of him, a long gaunt man with eyes like lit windows, and he turns his head when you come in. It takes you a moment to understand why that is so frightening. Nothing else in this part of town turns its head.' },
-            { show: 'Erasmus', content: '"Sit, sit. The beds are free and so is the soup. My name is [[Erasmus]]." He considers you. "Oh, he has put you in a [[used]] one. That is getting careless."' }
+            { art: 'TAVERN_OUTSIDE', ambience: ['rain', 'creak'], content: 'It has begun to rain. It is the first thing to come down all day that is not ash. The Drowned Lantern stands where three lanes meet, four floors of it, each one leaning out a little further than the one below. The sign swings on its chains. All the other houses in the street are dark, and this one has a light in every window that you can see.' },
+            { art: 'TAVERN_OUTSIDE', ambience: ['rain', 'creak'], content: 'Under the low roof at the side there is a hatch, with a fire behind it, and somebody is handing out mugs of soup to people with black hands and wet hair. They drink it standing up. Then they pick up their buckets, and go back down the hill.' },
+            { art: 'TAVERN_BAR', content: 'The door sticks, and then it doesn\'t. It is warm inside. There is a big stone fireplace with the fire going, and soup on a hook above it, and a red rug that somebody has been proud of. All of the chairs are pushed back, as though the whole room had got up in the middle of supper to go and carry buckets.' },
+            { art: 'TAVERN_COUNTER', content: 'There is a long bar, with stools, and a slate on the wall with a great many names on it. You stand there with your hands held out to the fire. You had not noticed that they were cold. You had not noticed that they were yours.' },
+            { show: 'Erasmus', content: 'One person has stayed behind. He is sitting by the window, a long, thin, bald man with small round glasses. He has a candle, and a full glass, and more books than the table was made for. He is frowning at a page, and he does not look up.' },
+            { show: 'ErasmusSkeptical', content: '"Shut the door, please. The candle doesn\'t like it," he says. Then he does look up, and he looks for some time. He takes the books off the other chair, one by one, and pushes it out for you with his foot. "[[Erasmus]]. The beds are free, and so is the soup. You had better sit down before you fall down."' }
         ],
         choices: [
-            { text: 'What do you mean, used?', next: 'ErasmusTalk' },
-            { text: "Who is 'he'?", next: 'ErasmusTalk' },
+            { text: 'Eat the soup, and listen', hint: 'Restores all health', next: 'ErasmusTalk', do: { heal: 'full' } },
             { text: 'I only came to rest', next: 'TavernHub' }
         ]
     },
     ErasmusTalk: {
-        at: 'DROWNED_LANTERN', show: 'Erasmus',
+        at: 'DROWNED_LANTERN', show: 'Erasmus', music: false, ambience: ['fire'],
         do: { flags: { erasmus: true }, xp: 15 },
         texts: [
-            '"I keep the rift," says Erasmus. "Somebody has to. A door wants a doorkeeper. I have done it since before there was a town here to complain about the draught."',
-            '"Now, that is odd," you say, "because somebody else told me that he was the Keeper."',
-            '"Did he?" The lit eyes crinkle. "The Keeper of the city, I expect he said. It is a real title. Night watch, mostly. Gutters. It has nothing whatever to do with rifts." He turns his glass a quarter turn. "I would ask a man like that how he knows so much about them."',
-            '"I can\'t take sides, you understand. I am more or less furniture. But I will tell you one true thing for nothing. The Warden you are going to kill is not guarding the shard [[from]] you. Think about who it might be guarding it from. Then have some soup."'
+            { show: 'ErasmusSmile', content: '"This is the best tavern in Beggerit," says Erasmus, and he turns a page. "It is also the worst one. The other two fell down." One corner of his mouth goes up, and then he puts it back.' },
+            { show: 'ErasmusSkeptical', content: '"So you are going for the shard. Good. Somebody ought to." He looks at you over the top of his glasses. "The Keeper sent you, did he? With the pipe?" He keeps one finger on the page, so that he will not lose his place. "He is always very polite," he says. "[[He is also a liar.]]"' },
+            { show: 'ErasmusWarning', content: '"What did he lie about?" you say.\n\n"I can\'t prove anything. He told me once that he can\'t swim. A week later he told me about a long swim that he had had, and how cold it was." He holds up one finger, and then he does not seem to know what to do with it. "It is not a crime. I only noticed."' },
+            { show: 'ErasmusSmile', sound: 'glass', do: { items: [['elixir_of_force', 1]] }, content: 'He pours his glass into a small bottle, without spilling any, and puts the cork in. "Take it. I never touch it. I only like to have something to hold while I read," he says. "It goes down like a house falling over, but you will hit things much [[harder]]. And eat the soup. I have been looking at it all day, and it deserves somebody."' }
         ],
         next: 'TavernHub'
     },
     TavernHub: {
-        at: 'DROWNED_LANTERN', hub: true,
-        texts: (g) => [g.flag('slept') ? 'The fire is exactly the same height it was before. The soup is still hot. By the window, Erasmus lifts his glass an inch in greeting, and does not drink.'
-            : 'The fire crackles. There are beds upstairs with the covers turned down. It is the only place in Beggerit that does not feel as if it is holding its breath.'],
+        at: 'DROWNED_LANTERN', hub: true, music: false, ambience: ['fire', 'creak'],
+        texts: (g) => [{
+            empty: { art: 'TAVERN_BAR', content: 'The fire crackles. There are beds upstairs with the covers turned down, and there is a bench by the fire that looks even better. In here, nothing is broken.' },
+            few: { art: 'TAVERN_FIRE', content: 'The bench by the fire is free. The soup is hot, and nobody is asking you for anything.' },
+            full: { art: 'TAVERN_CROWD', content: 'Somebody has kept you a place on the bench by the fire. It is not possible to hear yourself think in here. It is a great relief.' }
+        }[TAVERN_LEVEL(g)]],
         choices: [
-            { text: 'Sleep by the fire', hint: 'Restores all health', next: 'TavernRest', do: { heal: 'full', flags: { slept: true } } },
+            { text: 'Sleep by the fire', hint: (g) => (g.falls.scars ? 'Restores all health, and closes your scars' : 'Restores all health'), next: 'TavernRest', do: (g) => ({ flags: { slept: true, mended: g.mend() }, heal: 'full' }) },
+            { text: 'See who is here', next: 'TavernPeople', when: (g) => TAVERN_LEVEL(g) !== 'empty' },
             { text: 'Talk to Erasmus', next: 'ErasmusTalk', when: (g) => !g.flag('erasmus') },
             { text: 'Ask Erasmus about the sword', next: 'ErasmusSword', when: (g) => g.flag('ninth') && !g.flag('askedSword') },
             { text: 'Open the map', action: 'map' },
@@ -999,15 +1087,17 @@ export const STORY = {
     TavernRest: {
         at: 'DROWNED_LANTERN',
         texts: (g) => [g.flag('bazaarSeen') ? 'You lie down on the bench by the fire, with your boots on. You sleep, and dream of a market where everyone is moving except you. A young man in a red scarf keeps trying to hand you a loaf of bread. You wake up rested, and sad, and very hungry.'
-            : 'You lie down on the bench by the fire, with your boots on, and you mean to close your eyes for a minute. The wood settles, and the sign creaks outside. You dream about the bookshop. The rain is still hanging in the window, and behind the counter someone with your face is reading a blank page. You wake up rested.'],
-        next: 'TavernHub'
+            : 'You lie down on the bench by the fire, with your boots on, and you mean to close your eyes for a minute. The wood settles, and the sign creaks outside. You dream about the bookshop. The rain is still hanging in the window, and behind the counter someone with your face is reading a blank page. You wake up rested.',
+            ...(g.flag('mended') ? ['You move your shoulders, one at a time, and nothing pulls. The scars have closed while you slept.'] : [])],
+        next: 'TavernWake'
     },
     ErasmusSword: {
         at: 'DROWNED_LANTERN', show: 'Erasmus',
         do: { flags: { askedSword: true } },
         texts: [
-            'You lay the red blade on the table. For the first time, Erasmus looks old.',
-            '"Yes. She sat where you are sitting," he says. "She took the light as well. She worked it out sooner than you have, and she went to him and [[said so]]." He slides the sword back across the table with one finger. "So work it out by all means. But I should be careful who I told."'
+            { show: 'ErasmusAgitated', content: 'You lay the red blade on the table. "Not on the [[books]]," says Erasmus, and then he sees what it is, and he leaves it where it is.' },
+            { show: 'ErasmusSmile', content: '"That has been in here before," he says. "On that very chair. A tall girl. She beat me at darts, twice, and she sang about it."' },
+            '"She was off to see the Keeper about something. She never came back for her change." He slides the sword across to you again with one finger, and he straightens the books that it was lying on. "It was four coins. I have still got them. If you see her, you might tell her so."'
         ],
         next: 'TavernHub'
     },
@@ -1157,7 +1247,7 @@ export const STORY = {
     TobinCarry: {
         ...BAZAAR,
         texts: [
-            { art: 'TOBIN_LOOKING', voice: 'Sylas', content: '"You want me to [[carry]] somebody," says Sylas. "For nothing. Say it again, slowly. I want to remember it when I am old." He walks around Tobin once, and pats his pockets, and finds the bread, and puts it back with a look of great disappointment. Then he takes the feet.' },
+            { art: 'TOBIN_LOOKING', voice: 'Sylas:cross', content: '"You want me to [[carry]] somebody," says Sylas. "For nothing. Say it again, slowly. I want to remember it when I am old." He walks around Tobin once, and pats his pockets, and finds the bread, and puts it back with a look of great disappointment. Then he takes the feet.' },
             { art: 'TOBIN_FALLEN', sound: 'thud', content: 'It takes both of you, and it takes a long time. Something tears in your shoulder. When he is clear you have to put him down in the road, and you sit there next to him. The beam is still hanging in the air behind you. There is nobody under it now.' }
         ],
         next: 'TobinStreets'
@@ -1165,7 +1255,7 @@ export const STORY = {
     TobinStreets: {
         ...BAZAAR,
         texts: [
-            { art: 'BAZAAR_LANTERNS', voice: 'Sylas', content: '"Left. No, [[my]] left," says Sylas. He complains in every street. It is his knee, and then it is his back, and then it is the way that you breathe. Tobin goes along between you with one hand up in front of him, looking at the sky.' },
+            { art: 'BAZAAR_LANTERNS', voice: 'Sylas:cross', content: '"Left. No, [[my]] left," says Sylas. He complains in every street. It is his knee, and then it is his back, and then it is the way that you breathe. Tobin goes along between you with one hand up in front of him, looking at the sky.' },
             { show: 'Sylas', ambience: ['wind', 'drone'], content: 'In the alley Sylas stops, and you nearly drop your end. He is trying on Tobin\'s hat. "He is not using it," he says.' }
         ],
         next: 'TobinHome'
@@ -1177,7 +1267,7 @@ export const STORY = {
             { art: 'RAGNOR_STEPS', sound: 'thud', ambience: ['wind'], content: 'You knock with your foot, because your hands are full. When the door opens, Sylas is not there any more. You did not see him go. You are holding up all of Tobin by yourself.' },
             { show: 'MerchantRagnor', content: 'Ragnor does not say anything. He looks. Then he puts the axe down on the floor, and he takes his son out of your arms, as if he weighed nothing at all.' },
             { art: 'EMPTY_CHAIR', content: 'He will not bend, so he cannot sit. They stand him up by the fire, next to the empty chair, with a blanket around him. He still has the bread.' },
-            { art: 'ELIZA_STANDING', do: { annoy: { Ragnor: -9, Eliza: -9 } }, content: 'Eliza puts both of her hands on his face. She is laughing, and it takes her a while to stop. "He went back for the [[bread]]," she says. "He is so stupid." It is the first time that you have seen her face with nothing in front of it.' },
+            { show: 'ElizaHappy', do: { annoy: { Ragnor: -9, Eliza: -9 } }, content: 'Eliza puts both of her hands on his face. She is laughing, and it takes her a while to stop. "He went back for the [[bread]]," she says. "He is so stupid." It is the first time that you have seen her face with nothing in front of it.' },
             '"He won\'t wake up until the clock starts," you say.\n\n"I know," says Eliza. She puts his scarf straight. "But now I can wait in the same room."'
         ],
         next: 'ShopHub'
@@ -1233,7 +1323,7 @@ export const STORY = {
             { art: 'BAZAAR_MARKET', content: 'You keep to the walls, behind the stalls, where the customers never look. It is all barrels here, and rope, and back doors, and it smells of fish and lamp oil. The gold light does not reach this far. You have gone the length of the street before you understand what is wrong with it. You have been counting the people who are leaning in doorways, and there is one more than there was.' },
             { art: 'SYLAS_HIDDEN', voice: '?', ambience: ['hush', 'heartbeat'], content: '"Don\'t move," somebody says, right beside your ear. "There is something enormous behind you."' },
             { art: 'SYLAS_HIDDEN', content: 'You don\'t move. You don\'t breathe. Your heart is going like a drum. It is a long time before you notice that the hood next to you is shaking, and that it is trying not to laugh.' },
-            { show: 'Sylas', content: '"Your [[face]]," he says. "Oh, that was good. A month I have been in here, and nobody has jumped at anything." He wipes his eyes. "[[Sylas.]] You will have heard of me. No? Well, you are not from here, and it shows, it is mostly the walk. You have come for the shard."' }
+            { show: 'SylasSmirk', content: '"Your [[face]]," he says. "Oh, that was good. A month I have been in here, and nobody has jumped at anything." He wipes his eyes. "[[Sylas.]] You will have heard of me. No? Well, you are not from here, and it shows, it is mostly the walk. You have come for the shard."' }
         ],
         choices: [
             { text: 'How do you know about the shard?', next: 'SylasExplanation' },
@@ -1244,8 +1334,8 @@ export const STORY = {
     SylasInsulted: {
         ...BAZAAR, show: 'Sylas',
         texts: [
-            { sound: 'coins', content: 'You put your hand to your belt. The purse is there. When you look up he is holding both his hands in the air, with the fingers spread, and he looks delighted.' },
-            '"[[Thief]]," he says. "You have known me for one minute. I had not even [[started]]." He puts a hand on his heart. "No, no. I am not hurt. I am going to think about it very quietly, at some point when you need me."'
+            { show: 'SylasSmirk', sound: 'coins', content: 'You put your hand to your belt. The purse is there. When you look up he is holding both his hands in the air, with the fingers spread, and he looks delighted.' },
+            { show: 'SylasAnnoyed', content: '"[[Thief]]," he says. "You have known me for one minute. I had not even [[started]]." He puts a hand on his heart. "No, no. I am not hurt. I am going to think about it very quietly, at some point when you need me."' }
         ],
         choices: [
             { text: 'How do you know about the shard?', next: 'SylasExplanation' },
@@ -1255,7 +1345,7 @@ export const STORY = {
     SylasAlonePlace: {
         ...BAZAAR, show: 'Sylas',
         texts: [
-            '"A month. It has been wonderful. Four hundred people, and not one of them interrupts." He takes an apple out of a frozen man\'s hand, bites it, makes a face, and puts it back with the bite turned inwards. "This one owes me money. He has been avoiding me by standing still."',
+            { show: 'SylasSmirk', content: '"A month. It has been wonderful. Four hundred people, and not one of them interrupts." He takes an apple out of a frozen man\'s hand, bites it, makes a face, and puts it back with the bite turned inwards. "This one owes me money. He has been avoiding me by standing still."' },
             '"I had my hand in his coat when it happened. I felt his heart stop, just between one beat and the next. I thought, well, that is me hanged." He pats the man on the cheek. It goes on a little too long. "And then I looked around, and I thought, hanged by [[who]]?"'
         ],
         choices: [
@@ -1288,11 +1378,11 @@ export const STORY = {
             '"Two locks on the hall. The [[Crypt Key]] is in the chapel. You can get that one. It is dark and there are stairs, and I have a bad knee, on and off. But the [[Beast Talisman]] belongs to me. I found it. I found it in somebody\'s house, in a box, under a floor."',
             { content: '"And I know a way in, under the streets. It will not see us coming. It will see [[you]], eventually, but by then I will be behind you."', when: (g) => !g.has('beast_talisman') },
             { content: 'He sees the talisman at your belt, and he stops. "You went to see the dogs," he says. "By yourself. With [[that]]." He is looking at your weapon. For a moment he cannot think of anything funny. It passes. "Well, I still know a way in under the streets. It will not see us coming."', when: (g) => g.has('beast_talisman') },
-            '"Half of whatever we find. That is the friendly price. There is no other price, I only call it that so that you feel special."'
+            { show: 'SylasSmirk', content: '"Half of whatever we find. That is the friendly price. There is no other price, I only call it that so that you feel special."' }
         ],
         choices: [
             { text: 'Half, and not a coin more', hint: 'Easier fights, half the treasure', next: 'AcceptSylasHelp', do: { flags: { sylas: 'ally' }, discover: ['HIDDEN_PASSAGES'] } },
-            { text: "Fine. I don't care about the money", hint: 'Easier fights', next: 'AcceptSylasHelp', do: (g) => ({ flags: { sylas: 'ally', sylasCut: g.flag('sylasCut') || 'money' }, discover: ['HIDDEN_PASSAGES'], remark: { who: 'Sylas', text: 'Sylas looks very pleased about something.' } }) },
+            { text: "Fine. I don't care about the money", hint: 'Easier fights', next: 'AcceptSylasHelp', do: (g) => ({ flags: { sylas: 'ally', sylasCut: g.flag('sylasCut') || 'money' }, discover: ['HIDDEN_PASSAGES'], remark: { who: 'Sylas:happy', text: 'Sylas looks very pleased about something.' } }) },
             { text: 'Refuse and go alone', hint: 'Harder fights, all the treasure', next: 'RefuseSylas', do: { flags: { sylas: 'refused' }, discover: ['BUTCHERS_ROW'] } }
         ]
     },
@@ -1300,7 +1390,7 @@ export const STORY = {
         ...BAZAAR,
         texts: [
             { art: 'SYLAS_HIDDEN', content: 'You do not find him. You say his name once, to an empty doorway, and the doorway sighs with happiness.' },
-            { show: 'Sylas', content: '"I heard howling," he says. "I said to myself, Sylas, that is the sound of somebody coming back to say sorry. The price has gone up. It is most of it now. I would write it down for you, but I would only have to charge you for the paper."' }
+            { show: 'SylasSmirk', content: '"I heard howling," he says. "I said to myself, Sylas, that is the sound of somebody coming back to say sorry. The price has gone up. It is most of it now. I would write it down for you, but I would only have to charge you for the paper."' }
         ],
         choices: [
             { text: 'Fine. Most of it', hint: 'Easier fights, very little treasure', next: (g) => (g.has('beast_talisman') ? 'BazaarHub' : 'AcceptSylasHelp'), do: { flags: { sylas: 'ally', sylasCut: 'late' }, discover: ['HIDDEN_PASSAGES'] } },
@@ -1311,7 +1401,7 @@ export const STORY = {
         ...BAZAAR, show: 'Sylas',
         do: { objective: nextGoal },
         texts: [
-            '"By yourself," says Sylas. "Lovely. Can I have your boots? Afterwards, I mean. I am not a monster." He measures them against his own foot. "There is another talisman, if you like pain. It is on a collar, and the collar is on a dog. [[Butcher\'s Row]], at the south end. That one is free. I want to watch."',
+            { show: 'SylasAnnoyed', content: '"By yourself," says Sylas. "Lovely. Can I have your boots? Afterwards, I mean. I am not a monster." He measures them against his own foot. "There is another talisman, if you like pain. It is on a collar, and the collar is on a dog. [[Butcher\'s Row]], at the south end. That one is free. I want to watch."' },
             { art: 'BAZAAR_MARKET', content: 'Then there is only a wall. The bazaar feels larger than it did a minute ago. You can hear somebody whistling, two streets away, and it is not until he stops that you wish he would go on.' }
         ],
         next: 'BazaarHub'
@@ -1361,10 +1451,10 @@ export const STORY = {
         at: 'HIDDEN_PASSAGES', music: false, ambience: ['drip', 'drone'],
         do: { meet: 'cache' },
         texts: (g) => (g.flag('cacheSeen') ? [
-            { show: 'Sylas', content: 'Sylas is sitting at the top of the steps with his chin in his hands. "It is still in there," he says. "It is still in my [[money]]."' },
+            { show: 'SylasAnnoyed', content: 'Sylas is sitting at the top of the steps with his chin in his hands. "It is still in there," he says. "It is still in my [[money]]."' },
             { show: g.encounter.monster, sound: 'dragging', ambience: ['drip', 'drone', 'heartbeat'], content: MONSTERS[g.encounter.monster].introText }
         ] : [
-            { do: { flags: { cacheSeen: true } }, show: 'Sylas', content: '"Partners!" says Sylas. He spits in his hand and holds it out, and takes it away again just before you get there. "You were really going to. That is disgusting." Two streets further on he lifts up a paving stone. "You first. Mind the third step. There isn\'t one."' },
+            { do: { flags: { cacheSeen: true } }, show: 'SylasSmirk', content: '"Partners!" says Sylas. He spits in his hand and holds it out, and takes it away again just before you get there. "You were really going to. That is disgusting." Two streets further on he lifts up a paving stone. "You first. Mind the third step. There isn\'t one."' },
             { voice: 'Sylas', content: 'The old drains run under the market like the roots of something. It smells of iron, and old rain. Grey light comes down through the gratings, and when you look up you can see the soles of people\'s shoes. Water is falling here. It is the first thing that you have seen move all day. "Yes, yes, water," says Sylas. "I come down here to listen to it, sometimes. For my [[knee]]."' },
             { show: 'Sylas', content: `He stops at an iron door. "My private bank," he says. ${g.has('beast_talisman') ? '"You have your own talisman, so I only want the money out.' : '"The talisman is on the shelf at the back.'} Don\'t touch anything else. I have counted it, and I will count [[you]] on the way out." He puts his hand on the door, and it moves. He looks at that. "I shut this," he says.` },
             { voice: 'Sylas', ambience: ['drip', 'drone', 'heartbeat'], content: 'The floor is wet, and it is red, and it is moving. There are a great many coins in it. "That is my [[retirement]]," says Sylas faintly.' },
@@ -1382,14 +1472,14 @@ export const STORY = {
         texts: (g) => [
             { show: 'place', content: 'It is only a wet floor now. Sylas asks you to go in first, because of his knee. By the time that you come out, he has found a box of coins, and he is sitting on the bottom step, counting it, with his back to you.' },
             ...(g.flag('sylasCut') ? [
-                { sound: 'coins', content: 'There are three piles. "This one is mine," says Sylas. "This one is yours. And this big one here is for my [[feelings]]." He sweeps the two larger ones into his coat before you have sat down.' },
+                { show: 'SylasSmirk', sound: 'coins', content: 'There are three piles. "This one is mine," says Sylas. "This one is yours. And this big one here is for my [[feelings]]." He sweeps the two larger ones into his coat before you have sat down.' },
                 {
                     thief: '"You called me a thief," he says kindly. "I could not sleep if I had made a liar of you."',
                     money: '"You said that you did not care about the money. I was very moved. I have told several people."',
                     late: '"Most of it, we said. This is what [[most]] looks like. A lot of people have never seen it up close."'
                 }[g.flag('sylasCut')]
             ] : [
-                { sound: 'coins', content: 'There are two piles. One of them is much bigger. "That one only [[looks]] bigger," says Sylas. "It is the light. And I have a larger pocket, so it would be silly not to use it. And I did most of the shouting."' }
+                { show: 'SylasSmirk', sound: 'coins', content: 'There are two piles. One of them is much bigger. "That one only [[looks]] bigger," says Sylas. "It is the light. And I have a larger pocket, so it would be silly not to use it. And I did most of the shouting."' }
             ])
         ],
         choices: (g) => (g.flag('sylasCut') ? [
@@ -1403,10 +1493,10 @@ export const STORY = {
         at: 'HIDDEN_PASSAGES', music: false, ambience: ['drip'], show: 'Sylas',
         do: { objective: nextGoal },
         texts: (g) => [
-            g.flag('sylasCut') ? '"Don\'t sulk," says Sylas. "It makes you look like my sister, and she still owes me for the horse." He jingles when he stands up. He does it twice, to make sure that you heard.'
-                : g.flag('sylasFriend') ? '"Really?" he says. "You are not going to argue? I had a whole [[speech]]." He looks at the pile, and at you, and he is quite put out. He gives you the speech anyway. It has a rhyme in it.'
-                : '"[[Half]]," he says, in your voice, and it is a good imitation. He pushes fifteen coins across the step, one at a time, saying goodbye to each of them by name.',
-            '"I could have gone out through the wall, that first night. I had one leg over it. And then I thought, all those pockets." He is throwing coins into the falling water, one after another, and you do not think that he knows he is doing it. "Here is a stupid question. Say that you got out. There is a door, and you are through it, and it is warm in there. [[Would you come back?]]"'
+            g.flag('sylasCut') ? { show: 'SylasSmirk', content: '"Don\'t sulk," says Sylas. "It makes you look like my sister, and she still owes me for the horse." He jingles when he stands up. He does it twice, to make sure that you heard.' }
+                : g.flag('sylasFriend') ? { show: 'SylasAnnoyed', content: '"Really?" he says. "You are not going to argue? I had a whole [[speech]]." He looks at the pile, and at you, and he is quite put out. He gives you the speech anyway. It has a rhyme in it.' }
+                : { show: 'SylasAnnoyed', content: '"[[Half]]," he says, in your voice, and it is a good imitation. He pushes fifteen coins across the step, one at a time, saying goodbye to each of them by name.' },
+            { show: 'Sylas', content: '"I could have gone out through the wall, that first night. I had one leg over it. And then I thought, all those pockets." He is throwing coins into the falling water, one after another, and you do not think that he knows he is doing it. "Here is a stupid question. Say that you got out. There is a door, and you are through it, and it is warm in there. [[Would you come back?]]"' }
         ],
         choices: [
             { text: 'Yes', next: 'CacheAnswered', do: { nudge: 0.04, flags: { comeBack: 'Yes' } } },
@@ -1417,7 +1507,7 @@ export const STORY = {
     CacheAnswered: {
         at: 'HIDDEN_PASSAGES', music: false, ambience: ['drip'], show: 'Sylas',
         texts: [
-            '"Ha," says Sylas. "Wrong. The right answer is, how much?" He laughs at that for longer than it deserves, and then he stops, and he looks at the water for a while.',
+            { show: 'SylasSmirk', content: '"Ha," says Sylas. "Wrong. The right answer is, how much?" He laughs at that for longer than it deserves, and then he stops, and he looks at the water for a while.' },
             (g) => `"${g.has('crypt_key') ? 'You have the key already. I saw it. I am trying not to look impressed,' : 'Go and get your key,'}" he says. "I will be at the hall. I would come with you, but I have thought about it, and I don't want to. If you die, please do it somewhere that I can find you. I have my eye on those boots."`
         ],
         next: 'BazaarHub'
@@ -1465,10 +1555,11 @@ export const STORY = {
     },
     DoorKills: {
         at: 'OLD_CHAPEL', art: 'CHAPEL_RING', music: false, ambience: ['heartbeat'],
-        do: (g) => { g.tally.defeats += 1; },
-        texts: [
+        do: (g) => { const paid = g.die(); g.setFlags({ doorCost: paid.health + paid.lasting }); },
+        texts: (g) => [
             { sound: 'defeat', content: 'The cold goes in, and this time it does not come out again. You sit down on the floor in front of the door. You had not decided to. You can see all four of the saints from here, and then three, and then one.' },
-            { ambience: ['hush'], do: (g) => ({ heal: Math.round(g.stats.maxHealth * 0.4) }), content: 'The amulet drags you back. You are lying on the chapel steps, and your teeth are knocking together. There is not much of you left. Behind you the door is waiting, and it will ask you everything again from the beginning.' }
+            { ambience: ['hush'], do: (g) => ({ heal: Math.round(g.stats.maxHealth * 0.4) }), content: 'The amulet drags you back. You are lying on the chapel steps, and your teeth are knocking together. There is not much of you left. Behind you the door is waiting, and it will ask you everything again from the beginning.' },
+            ...(g.flag('doorCost') ? [`It takes you longer to get up this time. [[You lose ${g.flag('doorCost')} maximum health.]]${g.falls.scars ? ' Most of that will close again if you sleep.' : ''}`] : [])
         ],
         next: 'DoorAgain'
     },
@@ -1639,7 +1730,7 @@ export const STORY = {
         at: 'SHARD_CHAMBER', show: 'Sylas', music: false, ambience: ['hush', 'drone'],
         texts: [
             { art: 'SYLAS_HIDDEN', voice: '?', content: '"Both locks," says a voice, from somewhere above your head. "By [[yourself]]. I had a bet on you. I had it with myself, so I have lost, and I have also won."' },
-            '"[[Sylas]]," he says, letting himself down from the stone over the door. He has a blue scarf and a smirk. "I have been watching you since the arch. You talk to yourself, did you know? I have been trying to kill that thing for a month, and it takes two. I will take half of whatever it is sitting on. You can take the half that it hits."'
+            { show: 'SylasSmirk', content: '"[[Sylas]]," he says, letting himself down from the stone over the door. He has a blue scarf and a smirk. "I have been watching you since the arch. You talk to yourself, did you know? I have been trying to kill that thing for a month, and it takes two. I will take half of whatever it is sitting on. You can take the half that it hits."' }
         ],
         choices: [
             { text: 'Half, then. Come on', hint: 'Easier fight, half the treasure', next: 'ApproachShardChamber', do: { flags: { sylas: 'ally' } } },
@@ -1652,8 +1743,8 @@ export const STORY = {
         texts: [
             { show: 'place', content: 'Behind the doors there is a long passage of black stone, worn smooth down the middle by a great many feet. It is very cold. There is a light at the far end that gets brighter and dimmer, brighter and dimmer, like something asleep.' },
             { show: 'place', content: 'You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. [[I\'ll need it to see by,]] you think, [[when I get back.]]' },
-            'Sylas is waiting under the last archway, eating somebody\'s lunch. "You took your time," he says. "I have two plans. They are both brilliant, and in one of them you do all the work."',
-            '"One. I make a noise at the back, and it goes to look, and you hit it from behind as hard as you can. It will start the fight hurt. Then you are by yourself, because I will be running. I run beautifully. You should watch, if you have a moment."',
+            { show: 'SylasAnnoyed', content: 'Sylas is waiting under the last archway, eating somebody\'s lunch. "You took your time," he says. "I have two plans. They are both brilliant, and in one of them you do all the work."' },
+            { show: 'SylasSmirk', content: '"One. I make a noise at the back, and it goes to look, and you hit it from behind as hard as you can. It will start the fight hurt. Then you are by yourself, because I will be running. I run beautifully. You should watch, if you have a moment."' },
             '"Two. We do it together, like idiots. I stay in the dark and cut it when I can. That one is longer." He wraps up the rest of the lunch and puts it away carefully. "It is also the one where [[I]] might get hurt. I want you to understand how serious that is."'
         ],
         choices: [
@@ -1753,7 +1844,7 @@ export const STORY = {
     SylasShare: {
         at: 'SHARD_CHAMBER', show: 'Sylas',
         texts: (g) => [
-            'Somebody is clapping, slowly. Sylas comes out from behind a pillar with blood on his sleeve and dust in his hair, and he is limping on the wrong leg. "We did it!" he says. "I say [[we]]. I am being generous. Did you see me? You should have seen me."',
+            { show: 'SylasSmirk', content: 'Somebody is clapping, slowly. Sylas comes out from behind a pillar with blood on his sleeve and dust in his hair, and he is limping on the wrong leg. "We did it!" he says. "I say [[we]]. I am being generous. Did you see me? You should have seen me."' },
             g.flag('sylasCut') ? '"Now. Our arrangement," he says. He has already done the sum. He has done it on the wall, in chalk, and it takes up most of the wall.'
                 : '"Now. Our arrangement," he says, and he holds out his hand, and wiggles the fingers.'
         ],
@@ -1775,7 +1866,7 @@ export const STORY = {
     EndSequenceOneBad: {
         at: 'SHARD_CHAMBER', show: 'Sylas',
         texts: [
-            '"No?" says Sylas. He waits for you to say that you are joking. It is strange to see him wait for somebody else\'s joke. "[[No.]] I see. That is what I would have done. I just would have done it with more style."',
+            { show: 'SylasAnnoyed', content: '"No?" says Sylas. He waits for you to say that you are joking. It is strange to see him wait for somebody else\'s joke. "[[No.]] I see. That is what I would have done. I just would have done it with more style."' },
             '"I cheat people, you know. I am very good at it. I had not got around to cheating you yet." He pulls the hood down over his eyes. "Keep it. It is a long way to the forest, and it is [[dark]], and I know every inch of it."',
             { art: 'BAZAAR_MARKET', content: 'He is gone. A moment later you check your pouch. The gold is all there. There is a note tucked in beside it that was not there before. It says, "I could have." Under that, it says, "Boots."' }
         ],
@@ -1785,7 +1876,7 @@ export const STORY = {
         at: 'SHARD_CHAMBER', show: 'Sylas',
         do: { flags: { sylasEnd: 'respect' } },
         texts: [
-            'Somebody is clapping, slowly. Sylas is sitting high up in the rock with his legs hanging down. He has brought something to eat. "I would have helped," he says. "But I was so [[comfortable]]."',
+            { show: 'SylasSmirk', content: 'Somebody is clapping, slowly. Sylas is sitting high up in the rock with his legs hanging down. He has brought something to eat. "I would have helped," he says. "But I was so [[comfortable]]."' },
             '"I had already picked out what I was going to do with your boots. I am quite upset." He looks at the bell on the floor, and then at the one who is hanging from the chain, and then he is very busy with his sandwich. "The others never got this far. I always had to go and find another chair."',
             '"Go to the forest in the east," he says. "Find [[Aria]]. And there are whispers in there. Don\'t answer them, even when they sound like you. That was free. I feel ill."'
         ],
@@ -1812,7 +1903,7 @@ export const STORY = {
             { show: 'place', content: 'You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. It is only one night. There will be the email, and the washing, and a letter from the bank. [[Two more,]] you think. [[Then the washing.]] You have never looked forward to it so much.' },
             'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." "Has anybody seen my hat?" A young man in a red scarf is being hugged hard enough to change his shape.',
             ...(g.flag('purse') ? [{ voice: 'Tobin', content: '"I had a purse," says Tobin. He is patting his belt. "Eliza, you made it for me. I must have dropped it." He looks at you, and he smiles, because he does not know you, and you are the person who carried him home. You put your hand over your own belt.' }] : []),
-            { art: 'ELIZA_STANDING', content: 'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."' },
+            { show: 'ElizaHappy', content: 'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."' },
             { show: 'RagnorSmirk', content: g.flag('greedy') ? 'Ragnor blows his nose like a trumpet. Then he puts twenty gold on the counter, next to the twenty that he gave you before. "I had you wrong," he says gruffly. "I don\'t often. Take it before I recover."'
                 : 'Ragnor blows his nose like a trumpet, reaches under the counter, and puts down two of the good potions and a heap of coins. "No charge," he says. It clearly causes him physical pain. "Don\'t [[ever]] tell anyone that I said that."' }
         ]),
@@ -1820,7 +1911,7 @@ export const STORY = {
     },
     ShopGift: {
         at: 'MERCHANTS_SHOP', show: 'Eliza',
-        do: { heal: 'full', gold: 30, items: [['major_health', 2]] },
+        do: (g) => { g.mend(); return { heal: 'full', gold: 30, items: [['major_health', 2]] }; },
         texts: ['You stay for supper. There is soup, and the famous bread, which is a month old and has to be sawn. Tobin recites something that he has composed for the occasion. He rhymes "shard" with "cart". Nobody has the heart to stop him, and for about an hour you forget to be afraid.',
             'Afterwards you dry the plates, because you can\'t sit still while somebody else does it. You were brought up that way. You put them in the wrong cupboard. At home they go on the left, over the kettle. Eliza moves them without a word, and then she lights the lamp in the window, and you have to look at something else for a while.'],
         next: 'ImdallReturns'
@@ -1834,7 +1925,7 @@ export const STORY = {
             '"Did you do your part?" you say.\n\n"My...? Oh! Yes. Yes, that went very nicely, thank you for asking." You wait for the rest of it, but that seems to be all.',
             'He holds out his hand for it. He does it so naturally, so kindly, that your arm has begun to move before you have told it to.',
             g.flag('ninth') || g.flag('hasList') ? 'You think of a grey cloak at the bottom of a hole, and nine neat crosses in a row. [[Asked too many questions.]]'
-                : g.flag('erasmus') ? 'You think of a man with lit eyes turning a glass that he never drinks from. [[I would ask a man like that how he knows so much about them.]]'
+                : g.flag('erasmus') ? 'You think of a long, thin man by a window, laughing into his sleeve. [[Lovely man. Terrible liar.]]'
                 : 'You think of the bell, and the way that it looked at you. You wonder what you did to it.'
         ],
         choices: (g) => [

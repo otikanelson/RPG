@@ -89,7 +89,7 @@
 
 #size-6:hover {
     transform: scale(1.1);
-    filter: drop-shadow(0 0 5px rgba(74, 144, 226, 0.8));
+    filter: drop-shadow(0 0 5px hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8% / 0.8));
 }
 
 .closeBtn, .savebtn {
@@ -105,7 +105,7 @@
 }
 
 .closeBtn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, hsl(calc(212 + 17 * var(--theme-spread) + var(--theme-shift)) calc(76% * var(--theme-sat)) 65.9%) 0%, hsl(calc(212 + 58 * var(--theme-spread) + var(--theme-shift)) calc(37% * var(--theme-sat)) 46.5%) 100%);
     color: white;
     margin-top: var(--spacing-md);
 }
@@ -129,3 +129,12 @@
     transform: scale(1.05);
     box-shadow: var(--shadow-glow);
 }
+
+/* ========== COLOUR THEME (core/Theme.js) ========== */
+.theme-picker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 300px; margin: 6px auto 14px; }
+.theme-swatch { width: 30px; height: 30px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 2px solid rgba(0, 0, 0, 0.35); border-radius: 50%; box-shadow: none; cursor: pointer; }
+.theme-swatch.chosen { outline: 3px solid #f6c204; outline-offset: 1px; }
+.theme-own { display: flex; align-items: center; gap: 8px; font-size: 16px; cursor: pointer; }
+.theme-own input { width: 40px; height: 30px; padding: 0; border: 2px solid rgba(0, 0, 0, 0.35); border-radius: 6px; background: none; cursor: pointer; }
+.theme-own.chosen input { outline: 3px solid #f6c204; outline-offset: 1px; }
+.nav-sidebar .theme-own { color: #eddde0; }

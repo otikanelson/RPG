@@ -45,7 +45,7 @@ export const SHARD_WARDEN_DATA = {
     image: M.SHARD_WARDEN.idle,
     poses: M.SHARD_WARDEN,
     focus: '50% 14%',
-    stats: { level: 7, health: 350, power: 48, guard: 0.28, magic: 0.14, gold: 80, xp: 150, boss: true, stubborn: true },
+    stats: { level: 7, health: 370, power: 52, guard: 0.28, magic: 0.14, gold: 80, xp: 150, boss: true, stubborn: true },
 
     // What each move really is. This decides which answer beats it (see BattleCalculations.js).
     attackTypes: { crush: 'heavy', pierce: 'precise', shatter: 'sweeping', resonance: 'heavy' },

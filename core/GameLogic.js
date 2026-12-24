@@ -8,6 +8,15 @@ import { getItem } from '../data/ItemRegistry.js';
 
 export const XP_PER_LEVEL = 100;
 
+/**
+ * What dying costs. The first death since you last slept only costs the potions you used.
+ * After that each one is a scar: less maximum health, and some gold, until you sleep at the tavern.
+ * Every fifth death of the game takes a little maximum health for good. Both have a limit.
+ */
+export const DEATH = { scar: 0.05, maxScars: 5, gold: 0.1, lastingEvery: 5, lasting: 5, maxLasting: 20 };
+/** How much dearer things get for each time that you annoyed the seller, and the most that they will add. */
+export const GRUDGE_PRICE = { step: 0.25, max: 0.75 };
+
 const freshState = () => ({
     stats: { health: 100, maxHealth: 100, gold: 50, xp: 0, level: 1 },
     inventory: {
@@ -24,6 +33,7 @@ const freshState = () => ({
     tally: { light: 0, shadow: 0, fights: 0, perfect: 0, defeats: 0 },
     // How tired of you people are. Nobody says so out loud; it shows in what they say and sell.
     annoyed: { Ragnor: 0, Eliza: 0 },
+    falls: { sinceRest: 0, scars: 0, scarHealth: 0, lasting: 0 },
     browsed: 0,                                  // times the shop was opened and nothing was bought
     nudge: 0,                                    // small difficulty change from the casual questions
     encounter: { monster: null, to: null },      // what has found you on the road
@@ -41,8 +51,8 @@ export class GameLogic {
     reset() { this.importState(freshState()); }
 
     exportState() {
-        const { stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, encounter, roads, playSeconds } = this;
-        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, browsed, nudge, encounter, roads, playSeconds }));
+        const { stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, playSeconds } = this;
+        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, playSeconds }));
     }
 
     importState(state) {
@@ -164,17 +174,62 @@ export class GameLogic {
         return this.heal(item.effect.value);
     }
 
+    /** Who sells it: Ragnor has the weapons and armor, Eliza makes the potions. */
+    seller(id) { return getItem(id)?.type === 'consumable' ? 'Eliza' : 'Ragnor'; }
+
+    /** The price for you. People who dislike you charge more. */
+    price(id) {
+        const grudge = Math.min(GRUDGE_PRICE.max, this.annoyed[this.seller(id)] * GRUDGE_PRICE.step);
+        return Math.ceil((getItem(id)?.cost || 0) * (1 + grudge));
+    }
+
     buy(id) {
         const item = getItem(id);
         if (!item?.cost) return { success: false, error: 'That is not for sale.' };
         if (this.withheld(id)) return { success: false, error: this.withheld(id) };
         if (item.type !== 'consumable' && this.has(id)) return { success: false, error: `You already own the ${item.name}.` };
-        if (this.stats.gold < item.cost) {
-            return { success: false, error: `Not enough gold. You need ${item.cost - this.stats.gold} more.` };
+        const cost = this.price(id);
+        if (this.stats.gold < cost) {
+            return { success: false, error: `Not enough gold. You need ${cost - this.stats.gold} more.` };
         }
-        this.stats.gold -= item.cost;
+        this.stats.gold -= cost;
         this.addItem(id);
         return { success: true, item };
+    }
+
+    // ---------- dying ----------
+    /** Count a death and take what it costs. Returns { health, gold, lasting } so that the player can be told. */
+    die() {
+        const f = this.falls;
+        const paid = { health: 0, gold: 0, lasting: 0 };
+        this.tally.defeats += 1;
+        f.sinceRest += 1;
+        if (f.sinceRest > 1) {
+            paid.gold = Math.floor(this.stats.gold * DEATH.gold);
+            this.stats.gold -= paid.gold;
+            if (f.scars < DEATH.maxScars) {
+                paid.health = Math.round((this.stats.maxHealth + f.scarHealth) * DEATH.scar);
+                f.scars += 1;
+                f.scarHealth += paid.health;
+            }
+        }
+        if (this.tally.defeats % DEATH.lastingEvery === 0 && f.lasting < DEATH.maxLasting) {
+            paid.lasting = DEATH.lasting;
+            f.lasting += paid.lasting;
+        }
+        this.stats.maxHealth -= paid.health + paid.lasting;
+        this.stats.health = Math.min(this.stats.health, this.stats.maxHealth);
+        this.changed();
+        return paid;
+    }
+
+    /** A night's sleep closes the scars. Returns the maximum health that came back. */
+    mend() {
+        const back = this.falls.scarHealth;
+        this.stats.maxHealth += back;
+        Object.assign(this.falls, { sinceRest: 0, scars: 0, scarHealth: 0 });
+        this.changed();
+        return back;
     }
 
     // ---------- numbers ----------

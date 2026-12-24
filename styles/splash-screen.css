@@ -28,7 +28,7 @@
     font-size: 20px;
     line-height: 1.8;
     text-align: center;
-    color: #a99bc9;
+    color: hsl(calc(212 + 46 * var(--theme-spread) + var(--theme-shift)) calc(30% * var(--theme-sat)) 69.8%);
     animation: splashFade 2s ease-in 0.4s both;
 }
 
@@ -49,9 +49,9 @@
     padding: 14px 40px;
     font-family: 'Seagram', sans-serif;
     font-size: 20px;
-    color: #e6dcff;
+    color: hsl(calc(212 + 45 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 93.1%);
     background: transparent;
-    border: 1px solid rgba(163, 92, 255, 0.55);
+    border: 1px solid hsl(calc(212 + 54 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 68.0% / 0.55);
     border-radius: 8px;
     cursor: pointer;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -61,8 +61,8 @@
 .splash-continue:hover,
 .splash-continue:focus-visible {
     outline: none;
-    border-color: #b57bff;
-    box-shadow: 0 0 24px rgba(138, 61, 255, 0.55);
+    border-color: hsl(calc(212 + 54 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 74.1%);
+    box-shadow: 0 0 24px hsl(calc(212 + 52 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 62.0% / 0.55);
 }
 
 @keyframes splashFade {

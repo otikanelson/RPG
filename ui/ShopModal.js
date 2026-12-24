@@ -56,7 +56,7 @@ class ShopModal {
 
     close() {
         this.el.classList.remove('open');
-        const couldBuy = Boolean(this.merchant?.items.map(getItem).some((i) => i.cost <= gameLogic.stats.gold && !gameLogic.withheld(i.id) && (i.type === 'consumable' || !gameLogic.has(i.id))));
+        const couldBuy = Boolean(this.merchant?.items.map(getItem).some((i) => gameLogic.price(i.id) <= gameLogic.stats.gold && !gameLogic.withheld(i.id) && (i.type === 'consumable' || !gameLogic.has(i.id))));
         this.resolve?.({ bought: this.bought, couldBuy });
         this.resolve = null;
     }
@@ -81,12 +81,14 @@ class ShopModal {
                 const stat = i.type === 'weapon' ? `Damage ${i.damage}` : i.type === 'armor' ? `Defense ${i.defense}` : i.effect.type === 'heal' ? `Restores ${i.effect.value}` : `+${i.effect.value} damage`;
                 const owned = i.type !== 'consumable' && gameLogic.has(i.id);
                 const refused = gameLogic.withheld(i.id);
-                const label = owned ? 'Owned' : refused ? '🔒 Refused' : `Buy for ${i.cost}g`;
+                const price = gameLogic.price(i.id);
+                const grudge = !owned && !refused && price > i.cost ? ` <em class="shop-grudge">It was ${i.cost} gold. ${gameLogic.seller(i.id)} has put the price up for you.</em>` : '';
+                const label = owned ? 'Owned' : refused ? '🔒 Refused' : `Buy for ${price}g`;
                 const have = i.type === 'consumable' && gameLogic.count(i.id) ? ` (you have ${gameLogic.count(i.id)})` : '';
                 return `<div class="shop-item-card${refused ? ' refused' : ''}">${itemArt(i, 'shop-item-img')}
                     <div class="shop-item-details"><div class="shop-item-title">${i.name}${have}</div>
-                    <div class="shop-item-stat-badge">${stat}</div><div class="shop-item-description">${refused || i.description}</div></div>
-                    <button class="shop-buy-action-btn" data-key="${i.id}" ${owned || refused || gameLogic.stats.gold < i.cost ? 'disabled' : ''}>${label}</button></div>`;
+                    <div class="shop-item-stat-badge">${stat}</div><div class="shop-item-description">${refused || i.description}${grudge}</div></div>
+                    <button class="shop-buy-action-btn" data-key="${i.id}" ${owned || refused || gameLogic.stats.gold < price ? 'disabled' : ''}>${label}</button></div>`;
             }).join('');
     }
 }

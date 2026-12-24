@@ -17,12 +17,19 @@
 
 /* ========== ROOT VARIABLES ========== */
 :root {
+    /* The colour theme. Every blue and purple in these files is turned by --theme-shift degrees
+       and made stronger or greyer by --theme-sat. --theme-spread keeps the shades of a new theme close
+       together. Set by core/Theme.js; 0, 1 and 1 are the original blue. */
+    --theme-shift: 0;
+    --theme-spread: 1;
+    --theme-sat: 1;
+
     /* Color Palette */
-    --primary-blue: #007BFF;
-    --primary-blue-dark: #0056b3;
-    --primary-blue-light: #4a90e2;
-    --secondary-purple: #5c3d9e;
-    --secondary-purple-dark: #3d2668;
+    --primary-blue: hsl(calc(212 - 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 50.0%);
+    --primary-blue-dark: hsl(calc(212 - 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 35.1%);
+    --primary-blue-light: hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8%);
+    --secondary-purple: hsl(calc(212 + 47 * var(--theme-spread) + var(--theme-shift)) calc(44% * var(--theme-sat)) 42.9%);
+    --secondary-purple-dark: hsl(calc(212 + 49 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) 27.8%);
     
     --success-green: #0ec20e;
     --success-green-dark: #0a9b0a;
@@ -31,9 +38,9 @@
     --warning-yellow: #f6c204;
     
     --text-light: #EdddE0;
-    --text-dark: #11135c;
-    --text-blue: #074bb1;
-    --text-cyan: #0195ff;
+    --text-dark: hsl(calc(212 + 26 * var(--theme-spread) + var(--theme-shift)) calc(69% * var(--theme-sat)) 21.4%);
+    --text-blue: hsl(calc(212 + 4 * var(--theme-spread) + var(--theme-shift)) calc(92% * var(--theme-sat)) 36.1%);
+    --text-cyan: hsl(calc(212 - 7 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 50.2%);
     
     --bg-dark: #0a0808;
     --bg-darker: rgba(10, 10, 10, 0.87);
@@ -61,7 +68,7 @@
     --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
     --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
     --shadow-lg: 5px 5px 10px rgba(0, 0, 0, 0.459);
-    --shadow-glow: 0 0 10px rgba(74, 144, 226, 0.5);
+    --shadow-glow: 0 0 10px hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8% / 0.5);
 }
 
 /* ========== BASE STYLES ========== */
@@ -114,10 +121,10 @@ body::-webkit-scrollbar {
 
 @keyframes glow {
     0%, 100% {
-        box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        box-shadow: 0 0 10px hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8% / 0.5);
     }
     50% {
-        box-shadow: 0 0 20px rgba(74, 144, 226, 1);
+        box-shadow: 0 0 20px hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8% / 1);
     }
 }
 
@@ -141,11 +148,11 @@ body::-webkit-scrollbar {
 @keyframes pulse {
     0%, 100% {
         transform: translate(-50%, -50%) scale(1);
-        box-shadow: 0 10px 30px rgba(0, 123, 255, 0.4);
+        box-shadow: 0 10px 30px hsl(calc(212 - 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 50.0% / 0.4);
     }
     50% {
         transform: translate(-50%, -50%) scale(1.05);
-        box-shadow: 0 15px 40px rgba(0, 123, 255, 0.6);
+        box-shadow: 0 15px 40px hsl(calc(212 - 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 50.0% / 0.6);
     }
 }
 

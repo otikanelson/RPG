@@ -32,8 +32,8 @@ export const MAP_LOCATIONS = {
     },
     DROWNED_LANTERN: {
         name: 'The Drowned Lantern', icon: '🍺', x: 34, y: 79, connections: ['DARK_ALLEY'], art: L.TAVERN,
-        about: 'A tavern with the fire still lit and nobody left to tend it. A safe place to rest.',
-        scene: (g) => (g.flag('tavernSeen') ? 'TavernHub' : 'TavernArrival')
+        about: 'A tall, crooked tavern where three lanes meet. The fire is always lit. A safe place to rest.',
+        scene: (g) => (g.flag('tavernSeen') ? 'TavernEnter' : 'TavernArrival')
     },
     DARK_ALLEY: {
         name: 'Dark Alley', icon: '🌑', x: 46, y: 50, labelAbove: true, connections: ['BAZAAR_STREETS'], art: L.ALLEY_STEPS,

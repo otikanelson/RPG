@@ -20,7 +20,7 @@ const CHARACTERS = {
         bio: 'He says that it is mostly ledgers.'
     },
     Eliza: {
-        name: 'Eliza', image: C.ELIZA, rank: 'Healer',
+        name: 'Eliza', image: C.ELIZA, rank: 'Healer', focus: '50% 46%',
         description: "Ragnor's daughter. Hair the color of autumn leaves, and hands that smell of herbs. She pulls strangers out of the road, and she does not sleep much.",
         bio: 'Her brother Tobin went to the bazaar for bread the day the clocks stopped.'
     },
@@ -36,13 +36,13 @@ const CHARACTERS = {
     },
     Erasmus: {
         name: 'Erasmus', image: C.ERASMUS, rank: 'Unknown',
-        description: 'A gaunt man with eyes like lit windows. He sits in a tavern full of stopped people and is not stopped. He calls himself a Keeper, which is odd, because so does somebody else.',
-        bio: 'He never touches his drink.'
+        description: 'A long, thin man with small round glasses and too many books. He does not get up for anybody, but he will make room at the table. He notices things, and he cannot prove any of them.',
+        bio: 'He only likes to hold the glass.'
     }
 };
 
-/** The same man in a better mood: for his jokes, and for when he is being kind. */
-CHARACTERS.RagnorSmirk = { ...CHARACTERS.MerchantRagnor, image: C.RAGNOR_SMIRK };
+/** The same people with other expressions: ElizaHappy, SylasSmirk... The list is in VisualAssets.js. */
+for (const [name, [who, image]] of Object.entries(VISUAL_ASSETS.EXPRESSIONS)) CHARACTERS[name] = { ...CHARACTERS[who], image };
 
 const BUBBLE = '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M6 3h36a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H22L11 42v-9H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><circle cx="14" cy="18" r="3"/><circle cx="24" cy="18" r="3"/><circle cx="34" cy="18" r="3"/></svg>';
 
@@ -72,12 +72,12 @@ class CharacterManager {
         return this.mount({ kind: 'location', name: place.name, image: place.art, focus: place.focus, description: place.about });
     }
 
-    /** Ragnor and Eliza show how they feel next to their name, and Ragnor stops smiling at people he dislikes. */
+    /** Ragnor and Eliza show how they feel next to their name. Ragnor stops smiling at people he dislikes, and Eliza looks cross, unless the line asks for another expression. */
     inMood(who) {
-        const name = who === 'Eliza' ? 'Eliza' : /Ragnor/.test(who) ? 'Ragnor' : null;
+        const name = /^Eliza/.test(who) ? 'Eliza' : /Ragnor/.test(who) ? 'Ragnor' : null;
         const step = name ? moodStep(gameLogic.annoyed[name]) : 0;
         if (!step) return CHARACTERS[who];
-        const base = CHARACTERS[who === 'RagnorSmirk' ? 'MerchantRagnor' : who];
+        const base = CHARACTERS[{ RagnorSmirk: 'MerchantRagnor', Eliza: 'ElizaAnnoyed' }[who] || who];
         return { ...base, rank: ['', 'Annoyed with you', "Doesn't trust you"][step], mood: step };
     }
 
@@ -87,7 +87,7 @@ class CharacterManager {
         this.speaker.hidden = !name;
         if (!name) return;
         this.speaker.innerHTML = face ? `<img src="${face}" alt="">` : BUBBLE;
-        this.speaker.setAttribute('aria-label', `Speaking: ${face ? name : 'someone unknown'}`);
+        this.speaker.setAttribute('aria-label', `Speaking: ${face ? name.split(':')[0] : 'someone unknown'}`);
     }
 
     showMonster(monster) {
