@@ -10,7 +10,8 @@ import { VISUAL_ASSETS } from '../../systems/VisualAssets.js';
 import { DIFFICULTIES } from '../../systems/BattleCalculations.js';
 import { MONSTERS } from '../../systems/BattleDialogue.js';
 import { wardenSays } from '../shardWarden.js';
-import { ROAD_SCENES, lineFor } from './road.js';
+import { onTheWay } from '../../systems/Encounters.js';
+import { ROAD_SCENES, HALL_STREETS, lineFor } from './road.js';
 
 export const FIRST_SCENE = 'Prologue';
 
@@ -29,16 +30,31 @@ const SHOP_SOUND = { music: false, ambience: ['fire', 'clock'] };
 /** Everywhere among the frozen people: no music, only the ringing in your ears. */
 const BAZAAR = { at: 'BAZAAR_STREETS', music: false, ambience: ['hush'] };
 
-/** Tobin can be saved twice: when you find him, and once more if you go back. Never after that. */
-const secondChance = (g) => (g.flag('tobin') === 'left' || g.flag('tobin') === 'robbed') && !g.flag('tobinTwice');
-const inTheCrowd = (g) => !g.flag('tobin') || secondChance(g) || !g.flag('childSeen') || (g.flag('letter') && !g.flag('letterDone'));
+/** A wrong answer at the chapel door takes a quarter of your full health, so four of them kill you. */
+const doorAnswer = (scene) => (g) => (g.stats.health > 0 ? scene : 'DoorKills');
+
+/**
+ * Tobin only lives if he is carried home, and that takes two people: you, and Sylas once you work with him.
+ * If you could have carried him and did not, you get one more chance and never a third.
+ * flag tobin: undefined | 'heavy' (you tried by yourself) | 'left' | 'robbed' | 'saved' (he is in the shop)
+ */
+const withSylas = (g) => g.flag('sylas') === 'ally';
+const canSaveTobin = (g) => g.flag('tobin') !== 'saved' && !g.flag('tobinTwice');
+const secondChance = (g) => (g.flag('tobin') === 'left' || g.flag('tobin') === 'robbed') && !g.flag('tobinTwice') && (withSylas(g) || !g.flag('tobinHeavy'));
+const inTheCrowd = (g) => !g.flag('tobin') || (g.flag('tobin') === 'heavy' && withSylas(g)) || secondChance(g) || !g.flag('childSeen') || (g.flag('letter') && !g.flag('letterDone'));
+
+/** The empty streets between the crowd and the great hall. */
+const hallStreet = (g) => ({ name: 'The way to the great hall', about: '', ...HALL_STREETS[g.flag('hallAt') === 'far' ? 1 : 0] });
 
 /** What became of the woman with the letter. */
 const onTheWayHome = (g) => ({
     given: [{ art: 'FROZEN_WOMAN', content: 'There is a woman in a blue hood standing quite still in the middle of all of it, and for a moment your stomach turns over. Then you see that she is reading. She gets to the end, and she looks up, and she starts to ask people about an old gentleman who writes everything down.' }],
     bottle: [{ art: 'FROZEN_WOMAN', content: 'There is a woman in a blue hood sitting on a step with a letter in her lap. She is coughing. She is going through the straw in her basket with one hand, over and over, as if she might have missed something.' }],
     torn: [{ art: 'FROZEN_WOMAN', content: 'There is a woman in a blue hood stopping people in the road. She has half a letter, and she is asking if anybody has seen the rest. She asks you. You say no. You keep your hand in your pocket.' }]
-}[g.flag('letterDone')] || []);
+}[g.flag('letterDone')] || [
+    { art: 'FROZEN_WOMAN', ambience: ['wind'], content: 'Everybody is laughing, or shouting somebody\'s name. In the middle of it there is a woman in a blue hood, and she is crying. She has half a letter in her hands, and she keeps turning it over, as if the rest of it might be on the back. People dance around her. One of them takes her by the arm to dance with her, and then he sees her face, and he lets go.' },
+    ...(g.flag('letter') ? [{ art: 'LETTER', sound: 'page', content: 'You put your hand in your pocket. [[The other half is there.]] You had forgotten it. You push your way through to where she was standing, and it takes too long, and she has gone.' }] : [])
+]);
 
 export const STORY = {
     // Things that find you while you travel on the map (data/story/road.js)
@@ -279,7 +295,7 @@ export const STORY = {
     },
     Dehydration: {
         at: 'ASHEN_ROAD',
-        do: { health: -15 },
+        do: { harm: 0.25 },
         texts: [
             'You give the shadow a hard sideways look and keep walking. It seems like the mature decision for almost an hour.',
             'By then your lips have split and you are cursing Imdall under your breath, wondering what he expected of you with so little to go on. That is when you remember that he did mention the amulet. It finds people. Presumably it also finds places.',
@@ -726,6 +742,7 @@ export const STORY = {
             g.annoyed.Ragnor >= 2 ? 'There is an empty hook on the wall where the big axe used to hang. Ragnor sees you looking. "Sold," he says. You both know that nobody else has been in.'
                 : g.annoyed.Eliza >= 2 ? { art: 'RAGNOR_BACKROOM', content: 'Somebody has moved the strong potions to the top shelf, behind the lamp oil. Eliza is in the back room with the door half shut. She does not come out.' }
                 : g.annoyed.Ragnor === 1 ? '"You again," says Ragnor, without looking up. "The shelves haven\'t moved."'
+                : g.flag('tobin') === 'saved' ? { art: 'RAGNOR_CELLAR', content: 'Tobin is standing by the fire with a blanket around him and one hand up. Ragnor says good morning to him, very quietly, when he thinks that nobody can hear.' }
                 : g.flag('bazaarSeen') ? { show: 'RagnorSmirk', content: '"You\'ve been inside," says Ragnor. It isn\'t a question. "You\'re walking like them. Like you\'re waiting to be allowed." He pushes the good chair towards you with his foot.' }
                 : g.tally.fights > 2 ? { show: 'RagnorSmirk', content: 'Ragnor looks you up and down and counts your limbs. "Still four," he says. "Good. Dead customers never come back. Mostly."' }
                 : { art: 'RAGNOR_CELLAR', content: 'The fire ticks, and the clock ticks, and now and then a card is turned over. Ragnor pretends to read his ledger. Eliza pretends that she is not watching the door.' }
@@ -750,11 +767,14 @@ export const STORY = {
     ElizaTalk: {
         at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
         texts: (g) => (g.flag('tobin') === 'saved' ? [
-            'You tell her. The red scarf, the beam, how you dragged him clear of it. That he is still frozen, but he is safe, and he is warm, and he had the bread.',
-            { art: 'ELIZA_STANDING', do: { annoy: { Ragnor: -9, Eliza: -9 } }, content: 'She laughs, with both hands over her mouth, and it takes her a while to stop. "Of course he had the bread," she says. "He is so [[stupid]]." It is the first time that you have seen her face with nothing in front of it.' }
+            'Eliza has pulled her stool up next to him. She is telling him everything that he has missed, and when you come in she stops, and goes a little red.',
+            '"He is a much better listener like this," she says. "Go and start that clock. I have got to the part where he owes me an apology."'
         ] : g.flag('tobin') === 'robbed' ? [
             { content: 'She asks if you have seen him. You say that it is a big bazaar. Tobin\'s coins are very heavy in your pouch, and you have the odd feeling that she can hear them.', do: g.flag('elizaHeard') ? {} : { annoy: { Eliza: 2 }, flags: { elizaHeard: true } } },
             '"Yes," says Eliza, after a moment. "I suppose it is."'
+        ] : g.flag('tobin') === 'heavy' ? [
+            'You tell her that you have found him. You tell her about the beam, because she can see that there is something, and that he is too heavy for you by yourself.',
+            { art: 'ELIZA_GRIEF', content: '"Then find somebody," says Eliza. She has gone very white. "There must be [[somebody]] in there who can still walk. Please. Before that clock starts."' }
         ] : g.flag('tobin') === 'left' ? [
             'You tell her that you saw him. You tell her that he looked peaceful. You do not tell her about the beam.',
             '"But he was all right?" she says. You say that nothing can happen to him while the clock is stopped. It is perfectly true, and you leave very quickly.'
@@ -829,7 +849,7 @@ export const STORY = {
             return [
                 ...(lastWords ? [{ voice: '?', content: lineFor(g, lastWords) }] : []),
                 'Then there is nobody in the alley but you. Your hands are shaking. They are not even your hands, and they are shaking.',
-            { content: 'You try to remember what you were worried about this morning. There was an email that you had not answered. You had read it four times on the bus. [[I\'m sorry for the late reply,]] you think, wiping the knife on your sleeve, and something comes out of you that is nearly a laugh.' },
+            { content: 'You try to remember what you were worried about this morning. There was an email that you had not answered. You had read it four times on the bus. [[I\'m sorry for the late reply,]] you think, wiping your weapon on your sleeve, and something comes out of you that is nearly a laugh.' },
                 'There are chalk drawings on the wall, and a hopscotch grid on the ground. Children used to play here. You fought all over it, and it is not even smudged.'
             ];
         },
@@ -847,7 +867,7 @@ export const STORY = {
         at: 'MERCHANTS_SHOP', show: 'MerchantRagnor', ...SHOP_SOUND,
         texts: [
             { art: 'RAGNOR_STEPS', sound: 'bell', content: 'The steps go down a long way for a shop. You leave a handprint on the wall at every one of them. At the bottom there is a door with light around the edges, and a bell.' },
-            'The man at the counter is not tall, but he is wide. He looks at the blood, and the knife, and the state of your sleeves. "You\'ve met the alley," he says. "Shut the door. Buying, or lost?"'
+            'The man at the counter is not tall, but he is wide. He looks at the blood, and what you are holding, and the state of your sleeves. "You\'ve met the alley," he says. "Shut the door. Buying, or lost?"'
         ],
         choices: [
             { text: 'Lost', next: 'InventoryExplanation' },
@@ -1017,16 +1037,16 @@ export const STORY = {
         ...BAZAAR, hub: true,
         texts: (g) => [
             both(g) ? { art: 'BAZAAR_TOWER', content: 'The crowd stands and waits. The key and the talisman knock together in your pouch, and each time they do, one of the birds over the tower is a little further on than it was.' }
-                : { art: 'BAZAAR_CROWD', content: 'You stand in the middle of the stopped market. The chapel is to the north, with green light under its gate. To the south the street goes down towards a red glow that never flickers. To the east is the great hall, and the amulet pulls towards it like a dog that has seen its own house.' }
+                : { art: 'BAZAAR_CROWD', content: 'You stand in the middle of the stopped market. The chapel is to the north, with green light under its gate. To the south the street goes down towards a red glow that never flickers. A long way to the east, past the last of the crowd, is the great hall, and the amulet pulls towards it like a dog that has seen its own house.' }
         ],
         choices: [
             { text: 'Go in among the crowd', next: 'BazaarWalk', when: inTheCrowd },
             { text: 'Call out whoever is watching you', next: 'StealthApproach', when: (g) => !g.flag('sylas') },
-            { text: 'Find Sylas and take his offer', next: 'SylasSecondThoughts', when: (g) => g.flag('sylas') === 'refused' && !g.has('beast_talisman') },
+            { text: 'Find Sylas and take his offer', next: 'SylasSecondThoughts', when: (g) => g.flag('sylas') === 'refused' && (!g.has('beast_talisman') || (g.flag('tobin') && canSaveTobin(g))) },
             { text: "Head for Butcher's Row", next: 'HoundsApproach', when: (g) => g.map.discovered.includes('BUTCHERS_ROW') && g.flag('sylas') !== 'ally' && g.flag('sylas') !== 'refused' && !g.flag('houndsSlain') },
             { text: "Head for Butcher's Row alone", next: 'HoundsApproach', when: (g) => g.flag('sylas') === 'refused' && !g.flag('houndsSlain') },
             { text: 'Follow Sylas into the passages', next: 'AcceptSylasHelp', when: (g) => g.flag('sylas') === 'ally' && !g.flag('slimeSlain') },
-            { text: 'Approach the great hall', next: 'ShardGate' },
+            { text: 'Walk to the great hall', hint: 'A long way, and you may not be alone', next: 'HallWalk' },
             { text: 'Go to the chapel', next: (g) => (g.flag('hoursSolved') ? 'ChapelCrypt' : g.flag('chapelSeen') ? 'ChapelDoor' : 'ChapelArrival'), when: (g) => !g.has('crypt_key') },
             { text: 'Open the map', action: 'map' }
         ]
@@ -1042,7 +1062,8 @@ export const STORY = {
         ],
         choices: [
             { text: 'Look for a red scarf', next: 'MonsterEncounter', when: (g) => !g.flag('tobin') },
-            { text: 'Go back to the bakery', hint: 'You will not go back twice', next: 'BakeryAgain', when: secondChance },
+            { text: 'Fetch Tobin, with Sylas', hint: 'Costs 12 health', next: 'TobinCarry', when: (g) => g.flag('tobin') === 'heavy' && withSylas(g), do: { flags: { tobin: 'saved' }, light: 2, health: -12 } },
+            { text: 'Go back to the bakery', hint: (g) => (withSylas(g) ? 'You will not go back twice' : undefined), next: (g) => (withSylas(g) ? 'BakeryAgain' : 'TobinHeavy'), when: secondChance },
             { text: 'Follow the counting', next: 'CountingChild', when: (g) => !g.flag('childSeen') },
             { text: 'The woman with the folded hands', next: 'LetterWoman', when: (g) => g.flag('letter') && !g.flag('letterDone') },
             { text: 'Get out of the crowd', next: 'BazaarHub' }
@@ -1115,22 +1136,51 @@ export const STORY = {
             { art: 'BAZAAR_LANTERNS', content: 'On Sundays your mother burned the toast. She did it every single week. She would scrape it over the sink, and say that it was better for you like that, and you would eat it, because she was watching. You stand in the street with your eyes shut and breathe in. [[Five more seconds,]] you think. [[Then I\'ll go.]]' },
             { art: 'TOBIN_LOOKING', content: 'Then there it is, outside the bakery. A young man in a scarf that somebody made him wear. He has one hand up in front of him. He is looking at something over your head, and he has only just begun to be afraid of it.' },
             { art: 'TOBIN_LOOKING', sound: 'timber', ambience: ['hush', 'heartbeat'], content: 'You look up as well. The front of the bakery is coming down. It has been coming down for weeks. There is an oak beam in the air above him, as thick as your body, and between the beam and his hair there is room for two hands, one on top of the other. When time starts again, it will finish falling.' },
-            { art: 'TOBIN_LOOKING', content: '[[Tobin.]] He is heavy, and there is broken stone everywhere, and it will hurt to move him. There is also a purse on his belt, with somebody\'s neat stitching along the seam. It is not a small one.' }
+            { art: 'TOBIN_LOOKING', content: '[[Tobin.]] He is a big man, and he is as stiff as a door, and there is broken stone everywhere. There is also a purse on his belt, with somebody\'s neat stitching along the seam. It is not a small one.' }
         ],
-        choices: [
-            { text: 'Drag him clear', hint: 'Costs 12 health', next: 'TobinSaved', do: { flags: { tobin: 'saved' }, light: 2, health: -12 } },
+        choices: (g) => [
+            withSylas(g) ? { text: 'Fetch Sylas, and carry him home', hint: 'Costs 12 health', next: 'TobinCarry', do: { flags: { tobin: 'saved' }, light: 2, health: -12 } }
+                : { text: 'Try to lift him', next: 'TobinHeavy', do: { flags: { tobin: 'heavy', tobinHeavy: true }, light: 1 } },
             { text: 'Take the purse', hint: '+35 gold', next: 'TobinRobbed', do: { flags: { tobin: 'robbed', purse: true }, shadow: 2, gold: 35 } },
             { text: 'Leave him. Nothing can fall while time is stopped', next: 'TobinLeft', do: { flags: { tobin: 'left' } } }
         ]
     },
-    TobinSaved: {
+    TobinHeavy: {
         ...BAZAAR,
-        do: { xp: 25, achievement: { id: 'tobin', name: 'The Red Scarf', text: 'Pulled Tobin out from under the beam.' } },
+        do: { flags: { tobinHeavy: true }, objective: 'Find somebody to help you carry Tobin home' },
         texts: [
-            { art: 'TOBIN_FALLEN', sound: 'thud', content: 'It takes a long time. He does not bend. Something tears in your shoulder. Twice you have to stop, and sit down next to him in the stones, and once you find that you are talking to him. You are telling him about a kitchen.' },
-            { art: 'TOBIN_FALLEN', content: 'When it is done he is lying in the open street with nothing over him but the sky. He still has his hand up. The bread has rolled out of his coat, and you put it back. You straighten the scarf. It is the kind of thing that his sister would check.' }
+            { art: 'TOBIN_LOOKING', content: 'You get your arms around him, and you pull. He does not bend. You try it with your back, and then with your legs, and something in your shoulder makes a small, clear sound. He has moved about as far as the width of your thumb.' },
+            { art: 'TOBIN_LOOKING', sound: 'timber', content: 'You sit down in the stones until you can breathe. Even if you got him out from under it, there is the whole length of the alley after that, and all the steps. [[It would take two of you.]] You look around the street. There are hundreds of people here, and none of them can take his feet.' }
         ],
         next: 'BazaarWalk'
+    },
+    TobinCarry: {
+        ...BAZAAR,
+        texts: [
+            { art: 'TOBIN_LOOKING', voice: 'Sylas', content: '"You want me to [[carry]] somebody," says Sylas. "For nothing. Say it again, slowly. I want to remember it when I am old." He walks around Tobin once, and pats his pockets, and finds the bread, and puts it back with a look of great disappointment. Then he takes the feet.' },
+            { art: 'TOBIN_FALLEN', sound: 'thud', content: 'It takes both of you, and it takes a long time. Something tears in your shoulder. When he is clear you have to put him down in the road, and you sit there next to him. The beam is still hanging in the air behind you. There is nobody under it now.' }
+        ],
+        next: 'TobinStreets'
+    },
+    TobinStreets: {
+        ...BAZAAR,
+        texts: [
+            { art: 'BAZAAR_LANTERNS', voice: 'Sylas', content: '"Left. No, [[my]] left," says Sylas. He complains in every street. It is his knee, and then it is his back, and then it is the way that you breathe. Tobin goes along between you with one hand up in front of him, looking at the sky.' },
+            { show: 'Sylas', ambience: ['wind', 'drone'], content: 'In the alley Sylas stops, and you nearly drop your end. He is trying on Tobin\'s hat. "He is not using it," he says.' }
+        ],
+        next: 'TobinHome'
+    },
+    TobinHome: {
+        at: 'MERCHANTS_SHOP', show: 'Eliza', ...SHOP_SOUND,
+        do: { xp: 60, objective: nextGoal, achievement: { id: 'tobin', name: 'The Red Scarf', text: 'Carried Tobin home.' } },
+        texts: [
+            { art: 'RAGNOR_STEPS', sound: 'thud', ambience: ['wind'], content: 'You knock with your foot, because your hands are full. When the door opens, Sylas is not there any more. You did not see him go. You are holding up all of Tobin by yourself.' },
+            { show: 'MerchantRagnor', content: 'Ragnor does not say anything. He looks. Then he puts the axe down on the floor, and he takes his son out of your arms, as if he weighed nothing at all.' },
+            { art: 'EMPTY_CHAIR', content: 'He will not bend, so he cannot sit. They stand him up by the fire, next to the empty chair, with a blanket around him. He still has the bread.' },
+            { art: 'ELIZA_STANDING', do: { annoy: { Ragnor: -9, Eliza: -9 } }, content: 'Eliza puts both of her hands on his face. She is laughing, and it takes her a while to stop. "He went back for the [[bread]]," she says. "He is so stupid." It is the first time that you have seen her face with nothing in front of it.' },
+            '"He won\'t wake up until the clock starts," you say.\n\n"I know," says Eliza. She puts his scarf straight. "But now I can wait in the same room."'
+        ],
+        next: 'ShopHub'
     },
     TobinRobbed: {
         ...BAZAAR,
@@ -1154,19 +1204,18 @@ export const STORY = {
             { art: 'TOBIN_LOOKING', content: `You stand there with your hand in the gap. Nothing in this street moves. You know that it does not. ${g.flag('purse') ? 'The purse is very heavy. ' : ''}[[You also know that you will not come here a third time.]]` }
         ],
         choices: [
-            { text: 'Drag him clear', hint: 'Costs 20 health', next: 'TobinReturn', do: { flags: { tobin: 'saved' }, light: 2, health: -20 } },
-            { text: 'Drag him clear, and give back the purse', hint: 'Costs 20 health and 35 gold', next: 'TobinReturn', when: (g) => g.flag('purse') && g.stats.gold >= 35, do: { flags: { tobin: 'saved', purse: false }, light: 2, health: -20, gold: -35 } },
+            { text: 'Carry him home with Sylas', hint: 'Costs 20 health', next: 'TobinReturn', do: { flags: { tobin: 'saved' }, light: 2, health: -20 } },
+            { text: 'Carry him home, and give back the purse', hint: 'Costs 20 health and 35 gold', next: 'TobinReturn', when: (g) => g.flag('purse') && g.stats.gold >= 35, do: { flags: { tobin: 'saved', purse: false }, light: 2, health: -20, gold: -35 } },
             { text: 'Walk away', next: 'TobinLost', do: { shadow: 1 } }
         ]
     },
     TobinReturn: {
         ...BAZAAR,
-        do: { xp: 25, achievement: { id: 'tobin', name: 'The Red Scarf', text: 'Pulled Tobin out from under the beam.' } },
         texts: [
-            { art: 'TOBIN_FALLEN', sound: 'thud', content: 'It is worse than you thought it would be. There is so little room that you have to do it lying on your back beside him, with the beam over your own face as well, pushing with your heels.' },
+            { art: 'TOBIN_FALLEN', sound: 'thud', content: 'It is worse than you thought it would be. There is so little room that you have to do it lying on your back beside him, with the beam over your own face as well, pushing with your heels, while Sylas pulls. He is telling you what he will do with your boots.' },
             { art: 'TOBIN_FALLEN', content: 'When he is clear you go on lying there for a while, next to him, both of you looking at the sky. You would like to say that you were always going to come back. He does not contradict you.' }
         ],
-        next: 'BazaarWalk'
+        next: 'TobinStreets'
     },
     TobinLost: {
         ...BAZAAR,
@@ -1229,7 +1278,7 @@ export const STORY = {
         ...BAZAAR, show: 'Sylas',
         texts: [
             '"It all starts again, and four hundred people find out that their pockets are empty. I mean to be some way away by then." He looks at the crowd, and he goes on looking. "For some of them, something was already falling."',
-            { art: 'TOBIN_LOOKING', voice: 'Sylas', content: '"I could move them, I suppose. But they are heavy, and nobody is paying me. If you see somebody under a roof beam, and you have nothing better to do, that is your own affair." He sniffs. "It is three shards that you need, you know. This is one. All three, and the hole in the sky shuts, and everybody claps. I looked into it. There is no money in it at all."' }
+            { art: 'BAZAAR_CROWD', voice: 'Sylas', content: '"I could move them, I suppose. But they are heavy, and it takes two, and nobody is paying me." He sniffs. "It is three shards that you need, you know. This is one. All three, and the hole in the sky shuts, and everybody claps. I looked into it. There is no money in it at all."' }
         ],
         next: 'SylasOffer'
     },
@@ -1238,7 +1287,7 @@ export const STORY = {
         texts: [
             '"Two locks on the hall. The [[Crypt Key]] is in the chapel. You can get that one. It is dark and there are stairs, and I have a bad knee, on and off. But the [[Beast Talisman]] belongs to me. I found it. I found it in somebody\'s house, in a box, under a floor."',
             { content: '"And I know a way in, under the streets. It will not see us coming. It will see [[you]], eventually, but by then I will be behind you."', when: (g) => !g.has('beast_talisman') },
-            { content: 'He sees the talisman at your belt, and he stops. "You went to see the dogs," he says. "By yourself. With [[that]] knife." For a moment he cannot think of anything funny. It passes. "Well, I still know a way in under the streets. It will not see us coming."', when: (g) => g.has('beast_talisman') },
+            { content: 'He sees the talisman at your belt, and he stops. "You went to see the dogs," he says. "By yourself. With [[that]]." He is looking at your weapon. For a moment he cannot think of anything funny. It passes. "Well, I still know a way in under the streets. It will not see us coming."', when: (g) => g.has('beast_talisman') },
             '"Half of whatever we find. That is the friendly price. There is no other price, I only call it that so that you feel special."'
         ],
         choices: [
@@ -1254,7 +1303,7 @@ export const STORY = {
             { show: 'Sylas', content: '"I heard howling," he says. "I said to myself, Sylas, that is the sound of somebody coming back to say sorry. The price has gone up. It is most of it now. I would write it down for you, but I would only have to charge you for the paper."' }
         ],
         choices: [
-            { text: 'Fine. Most of it', hint: 'Easier fights, very little treasure', next: 'AcceptSylasHelp', do: { flags: { sylas: 'ally', sylasCut: 'late' }, discover: ['HIDDEN_PASSAGES'] } },
+            { text: 'Fine. Most of it', hint: 'Easier fights, very little treasure', next: (g) => (g.has('beast_talisman') ? 'BazaarHub' : 'AcceptSylasHelp'), do: { flags: { sylas: 'ally', sylasCut: 'late' }, discover: ['HIDDEN_PASSAGES'] } },
             { text: 'I was only passing', next: 'BazaarHub' }
         ]
     },
@@ -1276,7 +1325,8 @@ export const STORY = {
             'Butcher\'s Row is a narrow street that runs downhill, with a gutter along the middle of it and iron hooks over all the doors. It is on fire, and the fire is not moving. It hangs in the doorways in long orange rags. You can walk between the flames, if you are careful. There is no sound, and no smoke. You put your hand near one of them, and it is hot.',
             'At the far end there is a kennel. Somebody has painted three names over the door, in a child\'s letters. BISCUIT. DUCHESS. SIR BARKS. The door has been burned open from the inside.',
             { show: g.encounter.monster, sound: 'dragging', ambience: ['hush', 'drone', 'heartbeat'], content: MONSTERS[g.encounter.monster].introText },
-            { show: g.encounter.monster, content: 'There is a collar, somewhere deep in the neck. On the collar there is a talisman, and beside the talisman there is a small brass tag. You wish that you had not seen the tag.' }
+            { show: g.encounter.monster, content: g.has('beast_talisman') ? 'There is a collar, somewhere deep in the neck, and a small brass tag on it. You wish that you had not seen the tag.'
+                : 'There is a collar, somewhere deep in the neck. On the collar there is a talisman, and beside the talisman there is a small brass tag. You wish that you had not seen the tag.' }
         ],
         choices: [
             { text: 'Fight', battle: (g) => ({ monster: g.encounter.monster, win: 'HoundsDefeated' }) },
@@ -1287,7 +1337,8 @@ export const STORY = {
         at: 'BUTCHERS_ROW', music: false, ambience: ['hush'],
         do: { flags: { houndsSlain: true }, items: [['beast_talisman', 1]], achievement: { id: 'hounds', name: 'Good Dogs', text: 'Put the Hell Hounds to rest without help.' } },
         texts: [
-            'You kneel down in the ash and undo the collar. The talisman growls when you touch it. Then it settles into your hand, and you would swear that it leans.',
+            (g) => (g.flag('sylas') === 'ally' && g.flag('slimeSlain') ? 'You kneel down in the ash and undo the collar. Something on it growls when you touch it. It is a talisman, just like the one in your pouch, and the two of them go quiet when they meet.'
+                : 'You kneel down in the ash and undo the collar. The talisman growls when you touch it. Then it settles into your hand, and you would swear that it leans.'),
             'The brass tag says SIR BARKS. IF FOUND PLEASE RETURN TO THE BAKERY. You turn it over. On the back somebody has scratched two more names, to make it fair.',
             'There are chalk lines on the kennel floor, under the ash. A circle, with a triangle inside it. They are very neat. It looks like the work of somebody who wanted to try a thing out, before doing it to anything larger.'
         ],
@@ -1309,14 +1360,17 @@ export const STORY = {
     AcceptSylasHelp: {
         at: 'HIDDEN_PASSAGES', music: false, ambience: ['drip', 'drone'],
         do: { meet: 'cache' },
-        texts: (g) => [
-            { show: 'Sylas', content: '"Partners!" says Sylas. He spits in his hand and holds it out, and takes it away again just before you get there. "You were really going to. That is disgusting." Two streets further on he lifts up a paving stone. "You first. Mind the third step. There isn\'t one."' },
+        texts: (g) => (g.flag('cacheSeen') ? [
+            { show: 'Sylas', content: 'Sylas is sitting at the top of the steps with his chin in his hands. "It is still in there," he says. "It is still in my [[money]]."' },
+            { show: g.encounter.monster, sound: 'dragging', ambience: ['drip', 'drone', 'heartbeat'], content: MONSTERS[g.encounter.monster].introText }
+        ] : [
+            { do: { flags: { cacheSeen: true } }, show: 'Sylas', content: '"Partners!" says Sylas. He spits in his hand and holds it out, and takes it away again just before you get there. "You were really going to. That is disgusting." Two streets further on he lifts up a paving stone. "You first. Mind the third step. There isn\'t one."' },
             { voice: 'Sylas', content: 'The old drains run under the market like the roots of something. It smells of iron, and old rain. Grey light comes down through the gratings, and when you look up you can see the soles of people\'s shoes. Water is falling here. It is the first thing that you have seen move all day. "Yes, yes, water," says Sylas. "I come down here to listen to it, sometimes. For my [[knee]]."' },
-            { show: 'Sylas', content: 'He stops at an iron door. "My private bank," he says. "The talisman is on the shelf at the back. Don\'t touch anything else. I have counted it, and I will count [[you]] on the way out." He puts his hand on the door, and it moves. He looks at that. "I shut this," he says.' },
+            { show: 'Sylas', content: `He stops at an iron door. "My private bank," he says. ${g.has('beast_talisman') ? '"You have your own talisman, so I only want the money out.' : '"The talisman is on the shelf at the back.'} Don\'t touch anything else. I have counted it, and I will count [[you]] on the way out." He puts his hand on the door, and it moves. He looks at that. "I shut this," he says.` },
             { voice: 'Sylas', ambience: ['drip', 'drone', 'heartbeat'], content: 'The floor is wet, and it is red, and it is moving. There are a great many coins in it. "That is my [[retirement]]," says Sylas faintly.' },
             { show: g.encounter.monster, sound: 'dragging', ambience: ['drip', 'drone', 'heartbeat'], content: MONSTERS[g.encounter.monster].introText },
             { show: g.encounter.monster, voice: 'Sylas', content: '"After you," says Sylas, and he pushes you to the front.' }
-        ],
+        ]),
         choices: [
             { text: 'Fight beside him', battle: (g) => ({ monster: g.encounter.monster, win: 'CacheTreasure', options: { ally: 'Sylas' } }) },
             { text: 'Pull him back up the stairs', hint: 'Prepare first', next: 'BazaarHub' }
@@ -1326,7 +1380,7 @@ export const STORY = {
         at: 'HIDDEN_PASSAGES', music: false, ambience: ['drip'], show: 'Sylas',
         do: { flags: { slimeSlain: true }, items: [['beast_talisman', 1], ['major_health', 1]], achievement: { id: 'partners', name: 'Partners', text: 'Got Sylas his retirement back.' } },
         texts: (g) => [
-            { show: 'place', content: 'It is only a wet floor now. Sylas asks you to go in and get the talisman, because of his knee. By the time that you come out, he has found a box of coins, and he is sitting on the bottom step, counting it, with his back to you.' },
+            { show: 'place', content: 'It is only a wet floor now. Sylas asks you to go in first, because of his knee. By the time that you come out, he has found a box of coins, and he is sitting on the bottom step, counting it, with his back to you.' },
             ...(g.flag('sylasCut') ? [
                 { sound: 'coins', content: 'There are three piles. "This one is mine," says Sylas. "This one is yours. And this big one here is for my [[feelings]]." He sweeps the two larger ones into his coat before you have sat down.' },
                 {
@@ -1364,7 +1418,7 @@ export const STORY = {
         at: 'HIDDEN_PASSAGES', music: false, ambience: ['drip'], show: 'Sylas',
         texts: [
             '"Ha," says Sylas. "Wrong. The right answer is, how much?" He laughs at that for longer than it deserves, and then he stops, and he looks at the water for a while.',
-            '"Go and get your key," he says. "I will be at the hall. I would come with you, but I have thought about it, and I don\'t want to. If you die, please do it somewhere that I can find you. I have my eye on those boots."'
+            (g) => `"${g.has('crypt_key') ? 'You have the key already. I saw it. I am trying not to look impressed,' : 'Go and get your key,'}" he says. "I will be at the hall. I would come with you, but I have thought about it, and I don't want to. If you die, please do it somewhere that I can find you. I have my eye on those boots."`
         ],
         next: 'BazaarHub'
     },
@@ -1399,13 +1453,32 @@ export const STORY = {
         at: 'OLD_CHAPEL', art: 'CHAPEL_RING', music: false, ambience: ['hush'],
         texts: [
             '[["Four keep the hours, and each keeps one thing more. Dawn opens the eye. Noon weighs the heart. Dusk closes the wound. Midnight remembers the name."]]',
-            'The door speaks. It has the voice of a very old librarian. "Three came to our steps on the same night. Tell me who should answer them. First came a [[thief]], with bread under his coat and hungry children at home. He asked: was I wrong? Which of us must answer?"'
+            { when: (g) => !g.flag('hoursMissed'), content: '"You may be wrong," says the door. It has the voice of a very old librarian. "People often are. But it costs a great deal to be wrong here, and nobody has ever been wrong [[four times]]."' },
+            '"Three came to our steps on the same night. Tell me who should answer them. First came a [[thief]], with bread under his coat and hungry children at home. He asked: was I wrong? Which of us must answer?"'
         ],
         choices: [
-            { text: 'Dawn', next: 'HoursWrong1', do: { health: -6, flags: { hoursMissed: true } } },
+            { text: 'Dawn', next: doorAnswer('HoursWrong1'), do: { harm: 0.25, flags: { hoursMissed: true } } },
             { text: 'Noon', next: 'Hours2' },
-            { text: 'Dusk', next: 'HoursWrong1', do: { health: -6, flags: { hoursMissed: true } } },
-            { text: 'Midnight', next: 'HoursWrong1', do: { health: -6, flags: { hoursMissed: true } } }
+            { text: 'Dusk', next: doorAnswer('HoursWrong1'), do: { harm: 0.25, flags: { hoursMissed: true } } },
+            { text: 'Midnight', next: doorAnswer('HoursWrong1'), do: { harm: 0.25, flags: { hoursMissed: true } } }
+        ]
+    },
+    DoorKills: {
+        at: 'OLD_CHAPEL', art: 'CHAPEL_RING', music: false, ambience: ['heartbeat'],
+        do: (g) => { g.tally.defeats += 1; },
+        texts: [
+            { sound: 'defeat', content: 'The cold goes in, and this time it does not come out again. You sit down on the floor in front of the door. You had not decided to. You can see all four of the saints from here, and then three, and then one.' },
+            { ambience: ['hush'], do: (g) => ({ heal: Math.round(g.stats.maxHealth * 0.4) }), content: 'The amulet drags you back. You are lying on the chapel steps, and your teeth are knocking together. There is not much of you left. Behind you the door is waiting, and it will ask you everything again from the beginning.' }
+        ],
+        next: 'DoorAgain'
+    },
+    DoorAgain: {
+        at: 'OLD_CHAPEL', hub: true, music: false, ambience: ['hush'],
+        texts: ['The green light lies across the steps. You could go back in. You could also get warm first.'],
+        choices: [
+            { text: 'Go back to the door', hint: (g) => (g.stats.health <= g.stats.maxHealth / 2 ? 'You are badly hurt' : undefined), next: 'ChapelDoor' },
+            { text: 'Return to the market', next: 'BazaarHub' },
+            { text: 'Open the map', action: 'map' }
         ]
     },
     HoursWrong1: {
@@ -1420,9 +1493,9 @@ export const STORY = {
             '"Next came a [[mother]], whose son went into the river and was never found. She did not ask for him back. She asked: when I am gone too, who will know that he was here? Which of us must answer?"'
         ],
         choices: [
-            { text: 'Dawn', next: 'HoursWrong2', do: { health: -6, flags: { hoursMissed: true } } },
-            { text: 'Noon', next: 'HoursWrong2', do: { health: -6, flags: { hoursMissed: true } } },
-            { text: 'Dusk', next: 'HoursWrong2', do: { health: -6, flags: { hoursMissed: true } } },
+            { text: 'Dawn', next: doorAnswer('HoursWrong2'), do: { harm: 0.25, flags: { hoursMissed: true } } },
+            { text: 'Noon', next: doorAnswer('HoursWrong2'), do: { harm: 0.25, flags: { hoursMissed: true } } },
+            { text: 'Dusk', next: doorAnswer('HoursWrong2'), do: { harm: 0.25, flags: { hoursMissed: true } } },
             { text: 'Midnight', next: 'Hours3' }
         ]
     },
@@ -1440,9 +1513,9 @@ export const STORY = {
         ],
         choices: [
             { text: 'Dawn', next: 'HoursSolved' },
-            { text: 'Noon', next: 'HoursWrong3', do: { health: -6, flags: { hoursMissed: true } } },
-            { text: 'Dusk', next: 'HoursWrong3', do: { health: -6, flags: { hoursMissed: true } } },
-            { text: 'Midnight', next: 'HoursWrong3', do: { health: -6, flags: { hoursMissed: true } } }
+            { text: 'Noon', next: doorAnswer('HoursWrong3'), do: { harm: 0.25, flags: { hoursMissed: true } } },
+            { text: 'Dusk', next: doorAnswer('HoursWrong3'), do: { harm: 0.25, flags: { hoursMissed: true } } },
+            { text: 'Midnight', next: doorAnswer('HoursWrong3'), do: { harm: 0.25, flags: { hoursMissed: true } } }
         ]
     },
     HoursWrong3: {
@@ -1523,11 +1596,31 @@ export const STORY = {
     // =====================================================================
     // THE SHARD CHAMBER
     // =====================================================================
+    // The way to the hall is longer than it looks, and past the crowd things can move.
+    // flag hallAt remembers how far you have come, so that a fight on the way carries on from there.
+    HallWalk: {
+        at: 'BAZAAR_STREETS', place: hallStreet, music: false, ambience: ['hush'],
+        do: { flags: { hallAt: 'near' } },
+        texts: (g) => (g.flag('gateSeen') ? [{ ambience: ['wind', 'drone'], content: 'You leave the crowd behind you again, one person at a time, until there is nobody. The wind starts where the people stop.' }] : [
+            { art: 'BAZAAR_TOWER', content: 'From the middle of the market the great hall looked close. It is only that it is so big. You walk towards it for a long time, and it does not get any nearer.' },
+            { art: 'BAZAAR_LANTERNS', content: 'The crowd gets thinner. There is somebody every few steps, and then there is somebody on every corner. The last one is a boy with a hoop. He is standing on one foot, with his back to you, looking at the market as if he wished that he had stayed in it.' },
+            { ambience: ['wind', 'drone'], content: 'After that there is nobody. The lamps are out in these streets. A shutter swings, and stops, and swings again, and dust runs along the gutter. It takes you a moment to understand what is wrong. [[Things can move here.]]' }
+        ]),
+        next: (g) => (onTheWay(g, 'hall', 'SHARD_CHAMBER', g.flag('gateSeen') ? 0.35 : 1) ? 'RoadEncounter' : 'HallFar')
+    },
+    HallFar: {
+        at: 'BAZAAR_STREETS', place: hallStreet, music: false, ambience: ['wind', 'drone'],
+        do: { flags: { hallAt: 'far' } },
+        texts: (g) => [g.flag('gateSeen') ? 'The street climbs. You know where the loose stones are now. You keep to the middle, away from the doors.'
+            : 'The street climbs, and there are weeds between the stones. It smells of cold iron and old rain. The hall is above you now, and it takes up most of the sky. You can feel it humming through the soles of your boots.'],
+        next: (g) => (onTheWay(g, 'hall', 'SHARD_CHAMBER', 0.4) ? 'RoadEncounter' : 'ShardGate')
+    },
     ShardGate: {
         at: 'SHARD_CHAMBER', hub: true, show: 'place',
-        do: { flags: { gateSeen: true }, discover: ['BUTCHERS_ROW'] },
+        do: { flags: { gateSeen: true, hallAt: null }, discover: ['BUTCHERS_ROW'] },
         texts: (g) => (both(g) ? [
             'The great hall stands by itself at the east end of the market. The doors are twice the height of a house. The Crypt Key turns in the left lock with a sound like a sigh. You press the Beast Talisman into the right one, and somewhere inside a very large animal seems to roll over and go back to sleep.',
+            ...(g.flag('tobin') && g.flag('tobin') !== 'saved' ? [{ art: 'TOBIN_LOOKING', sound: 'timber', content: 'You think about a red scarf, and an oak beam, and how little air there was between them.' }] : []),
             'The seam between the doors begins to shine.'
         ] : [
             'The great hall stands by itself at the east end of the market, at the top of a flight of white steps. There are four hundred people in this market, and not one of them is standing on the steps. The air is cold here, and it hums.',
@@ -1550,6 +1643,7 @@ export const STORY = {
         ],
         choices: [
             { text: 'Half, then. Come on', hint: 'Easier fight, half the treasure', next: 'ApproachShardChamber', do: { flags: { sylas: 'ally' } } },
+            { text: 'Half. But first, help me carry somebody', next: 'BazaarHub', when: (g) => g.flag('tobin') && canSaveTobin(g), do: { flags: { sylas: 'ally' } } },
             { text: 'I work alone', hint: 'Harder fight, all the treasure', next: 'WardenConfrontation', do: { flags: { sylas: 'refused' } } }
         ]
     },
@@ -1624,16 +1718,13 @@ export const STORY = {
         do: { objective: 'Take the shard' },
         texts: (g) => [
             { art: 'SHARD', content: 'The shard turns slowly in the air. It is singing, too low to hear. You feel it in your teeth.' },
-            g.flag('tobin') === 'saved' ? { art: 'TOBIN_FALLEN', content: 'It shows you the street outside the bakery. There is a red scarf in the middle of the road, with nothing over it but the sky. When you take this, they will all wake up.' }
-                : g.flag('tobin') ? { art: 'TOBIN_LOOKING', sound: 'timber', content: 'It shows you the street outside the bakery. There is a red scarf, and an oak beam, and between them there is not room for a hand any more. When you take this, the clock will finish striking, and the beam will finish falling. You did know that. You knew it when you walked away.' }
-                : { art: 'TOBIN_LOOKING', sound: 'timber', content: 'It shows you a street outside a bakery. You were never there. A young man in a [[red scarf]] is looking up, and there is an oak beam in the air over his head, waiting for time to start. Somewhere, a girl with autumn hair is watching a door.' }
+            g.flag('tobin') && g.flag('tobin') !== 'saved' ? { art: 'TOBIN_LOOKING', sound: 'timber', content: `It shows you the street outside the bakery. There is a red scarf, and an oak beam, and between them there is not room for a hand any more. When you take this, the clock will finish striking, and the beam will finish falling. You did know that. ${g.flag('tobin') === 'heavy' ? 'You knew it when you could not lift him.' : 'You knew it when you walked away.'}` }
+                : { art: 'BAZAAR_CROWD', content: 'It shows you the market, from very high up. All of them are there, with their baskets and their dogs, four hundred people in the middle of a step. When you take this, they will put their feet down.' }
         ],
-        choices: (g) => (g.flag('tobin') === 'saved' ? [
-            { text: 'Take the shard', next: 'ObtainFirstShard' }
-        ] : [
-            { text: 'Take the shard', next: 'ObtainFirstShard', do: { flags: { tobinDead: true } } },
-            { text: 'Go back for him', next: 'TooLate' }
-        ])
+        choices: (g) => [
+            { text: 'Take the shard', next: 'ObtainFirstShard', do: { flags: { tobinDead: g.flag('tobin') !== 'saved' } } },
+            ...(g.flag('tobin') && g.flag('tobin') !== 'saved' ? [{ text: 'Go back for him', next: 'TooLate' }] : [])
+        ]
     },
     TooLate: {
         at: 'SHARD_CHAMBER', show: 'place', music: false, ambience: ['hush', 'heartbeat'],
@@ -1654,7 +1745,7 @@ export const STORY = {
             { art: 'BAZAAR_CROWD', ambience: ['wind'], content: 'The noise comes in like the sea. Dogs, and wheels, and Petra laughing, and four hundred people breathing in at once.' },
             g.flag('tobinDead')
                 ? { art: 'BAZAAR_CROWD', sound: 'thud', content: 'And one long wooden crash. And then, in that part of the street, a different sort of silence.' }
-                : { art: 'TOBIN_FALLEN', sound: 'thud', content: 'There is a long wooden crash, and a shout. And then a young man\'s voice, very confused, from the middle of the road. "Has anybody seen my hat?"' },
+                : { art: 'BAZAAR_LANTERNS', sound: 'thud', content: 'And one long wooden crash, over by the bakery. You wait for somebody to scream. Nobody does. There was nobody under it.' },
             ...(g.flag('childSeen') ? [{ art: 'BAZAAR_CHILD', voice: '?', content: 'And somewhere in the middle of it, quite clearly, a little girl. "Ready or not," she says. "[[Here I come.]]"' }] : [])
         ],
         next: (g) => (g.flag('sylas') === 'ally' ? 'SylasShare' : 'SylasAlone')
@@ -1719,8 +1810,8 @@ export const STORY = {
             { show: 'place', content: 'You walk back through streets full of people hugging each other. The bell is still ringing. There are dogs everywhere, and a smell of burnt chestnuts, and an old man is standing in his own doorway, patting the wall. At the shop the door is standing open, for the first time since you have known it.' },
             ...onTheWayHome(g),
             { show: 'place', content: 'You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. It is only one night. There will be the email, and the washing, and a letter from the bank. [[Two more,]] you think. [[Then the washing.]] You have never looked forward to it so much.' },
-            'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." A young man in a red scarf is being hugged hard enough to change his shape.',
-            ...(g.flag('purse') ? [{ voice: 'Tobin', content: '"I had a purse," says Tobin. He is patting his belt. "Eliza, you made it for me. I must have dropped it." He looks at you, and he smiles, because he does not know you, and you are the person who saved his life. You put your hand over your own belt.' }] : []),
+            'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." "Has anybody seen my hat?" A young man in a red scarf is being hugged hard enough to change his shape.',
+            ...(g.flag('purse') ? [{ voice: 'Tobin', content: '"I had a purse," says Tobin. He is patting his belt. "Eliza, you made it for me. I must have dropped it." He looks at you, and he smiles, because he does not know you, and you are the person who carried him home. You put your hand over your own belt.' }] : []),
             { art: 'ELIZA_STANDING', content: 'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."' },
             { show: 'RagnorSmirk', content: g.flag('greedy') ? 'Ragnor blows his nose like a trumpet. Then he puts twenty gold on the counter, next to the twenty that he gave you before. "I had you wrong," he says gruffly. "I don\'t often. Take it before I recover."'
                 : 'Ragnor blows his nose like a trumpet, reaches under the counter, and puts down two of the good potions and a heap of coins. "No charge," he says. It clearly causes him physical pain. "Don\'t [[ever]] tell anyone that I said that."' }

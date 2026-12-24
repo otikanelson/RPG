@@ -13,7 +13,7 @@ const monster = (data) => ({ roams: true, image: data.poses.idle, ...data });
 
 export const HOLLOW_ONES_DATA = monster({
     id: 'hollowones', name: 'Hollow Ones', poses: M.HOLLOW_ONES,
-    stats: { level: 1, health: 88, power: 16, guard: 0.18, magic: 0.16, gold: 12, xp: 18 },
+    stats: { level: 1, health: 88, power: 16, guard: 0.18, magic: 0.16, gold: 12, xp: 32 },
     attackTypes: { grasp: 'precise', topple: 'heavy', embrace: 'sweeping' },
     defendTypes: { huddle: 'hardened', sway: 'shifting', elbows: 'angled' },
     sound: 'footsteps',
@@ -49,7 +49,7 @@ export const HOLLOW_ONES_DATA = monster({
 
 export const WAILING_SHADE_DATA = monster({
     id: 'wailingshade', name: 'Wailing Shade', poses: M.WAILING_SHADE,
-    stats: { level: 1, health: 62, power: 20, guard: 0.18, magic: 0.32, gold: 13, xp: 18 },
+    stats: { level: 1, health: 62, power: 20, guard: 0.18, magic: 0.32, gold: 13, xp: 32 },
     attackTypes: { bite: 'precise', scream: 'sweeping', drop: 'heavy' },
     defendTypes: { fold: 'hardened', thin: 'shifting', nails: 'angled' },
     sound: 'wail',
@@ -85,7 +85,7 @@ export const WAILING_SHADE_DATA = monster({
 
 export const HOOKED_DROWNER_DATA = monster({
     id: 'hookeddrowner', name: 'Hooked Drowner', poses: M.HOOKED_DROWNER,
-    stats: { level: 2, health: 80, power: 20, guard: 0.26, magic: 0.12, gold: 15, xp: 21 },
+    stats: { level: 2, health: 80, power: 20, guard: 0.26, magic: 0.12, gold: 15, xp: 38 },
     attackTypes: { hook: 'precise', haul: 'heavy', coils: 'sweeping' },
     defendTypes: { crosshook: 'angled', knot: 'hardened', sink: 'shifting' },
     sound: 'dragging',
@@ -121,7 +121,7 @@ export const HOOKED_DROWNER_DATA = monster({
 
 export const TIDE_REAPER_DATA = monster({
     id: 'tidereaper', name: 'Tide Reaper', poses: M.TIDE_REAPER,
-    stats: { level: 2, health: 76, power: 21, guard: 0.2, magic: 0.14, gold: 16, xp: 22 },
+    stats: { level: 2, health: 76, power: 21, guard: 0.2, magic: 0.14, gold: 16, xp: 40 },
     attackTypes: { reap: 'sweeping', gather: 'precise', fell: 'heavy' },
     defendTypes: { handle: 'angled', rootdown: 'hardened', ripple: 'shifting' },
     sound: 'scythe',
@@ -157,7 +157,7 @@ export const TIDE_REAPER_DATA = monster({
 
 export const MANY_ARMED_DEAD_DATA = monster({
     id: 'manyarmeddead', name: 'Many-Armed Dead', poses: M.MANY_ARMED_DEAD,
-    stats: { level: 3, health: 94, power: 20, guard: 0.34, magic: 0.07, gold: 20, xp: 26 },
+    stats: { level: 3, health: 94, power: 20, guard: 0.34, magic: 0.07, gold: 20, xp: 47 },
     attackTypes: { cleave: 'heavy', spears: 'precise', wheel: 'sweeping' },
     defendTypes: { cross: 'angled', wall: 'hardened', changehands: 'shifting' },
     sound: 'blades',

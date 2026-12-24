@@ -35,17 +35,19 @@ export class Fight {
             health: Math.round(maxHealth * (options.startHealth ?? 1)),
             exposed: Boolean(options.exposed), buffs: 0, heals: 0, phase: 1
         };
-        // After a defeat the next attempt is a little kinder: more Focus, softer hits.
+        // After a defeat the next attempt is a little kinder: more Focus, softer hits. The great monsters hardly
+        // soften at all (stubborn), so that trying again and again is not a way around being too weak.
         const losses = options.losses || 0;
         this.focus = Math.min(MAX_FOCUS, losses);
-        this.monster.power *= level.power * (1 + (options.nudge || 0)) * (1 - Math.min(level.easeMax, losses * level.ease));
+        this.monster.power *= level.power * (1 + (options.nudge || 0)) * (1 - Math.min(level.easeMax, losses * level.ease) * (data.stats.stubborn ? 0.4 : 1));
         this.force = 0;
         this.weakened = 0;
         this.round = 0;
         this.lead = 'player';
         this.intent = null;
-        this.potionUsed = false;
         this.stanceSwitched = false;
+        // Changing stance takes your turn on the harder settings, or once an answer has raised the difficulty.
+        this.stanceTakesTurn = (options.difficulty || 'hard') !== 'hard' || (options.nudge || 0) > 0;
         this.recent = [];
     }
 
@@ -65,7 +67,6 @@ export class Fight {
     // ---------- step 1 ----------
     begin() {
         this.round += 1;
-        this.potionUsed = false;
         this.stanceSwitched = false;
         this.intent = null;
         const out = { lines: [], effects: [], over: null };
@@ -111,28 +112,51 @@ export class Fight {
             if (move) this.learn(move);
         }
 
+        return this.endTurn(out);
+    }
+
+    /** The turn is over: effects run down, the boss may change, and the lead passes to the other side. */
+    endTurn(out) {
         if (this.weakened > 0) this.weakened -= 1;
         if (!this.over) this.checkPhase(out);
-        this.lead = leading ? 'monster' : 'player';
+        this.lead = this.lead === 'player' ? 'monster' : 'player';
         out.over = this.over;
         return out;
     }
 
-    // ---------- extras that do not use the turn ----------
-    canSwitchStance() { return !this.stanceSwitched && (this.lead === 'player' || this.focus > 0); }
+    /** You did something else with your turn. If the monster was already moving, nothing stops it. */
+    spendTurn(out) {
+        this.reaction = null;
+        const move = this.intent;
+        if (move?.kind === 'attack') {
+            this.hurtPlayer(out, this.calc.monsterDamage(this.monster, this.player, this.stance), 'It does not wait for you to finish.');
+        } else if (move?.kind === 'magic') this.castSpell(out, move.move, 1);
+        else if (move) out.lines.push('It stays behind its guard and watches you.');
+        else out.lines.push('You have given away the lead.');
+        if (move) this.learn(move);
+        return this.endTurn(out);
+    }
 
+    // ---------- changing stance, and items ----------
+    canSwitchStance() { return this.stanceTakesTurn || (!this.stanceSwitched && (this.lead === 'player' || this.focus > 0)); }
+
+    /** Returns false when it is not possible, true when it was free, or the result of the turn that it took. */
     switchStance(stance) {
         if (!STANCES[stance] || stance === this.stance || !this.canSwitchStance()) return false;
-        if (this.lead === 'monster') this.focus -= 1;
         this.stance = stance;
+        if (this.stanceTakesTurn) {
+            return this.spendTurn({ lines: [`You change your footing. [[${STANCES[stance].name} stance]]`], effects: [{ sound: 'block' }], over: null });
+        }
+        if (this.lead === 'monster') this.focus -= 1;
         this.stanceSwitched = true;
         return true;
     }
 
+    /** Using an item always takes your turn. Returns null when it cannot be used. */
     useItem(id) {
         const out = { lines: [], effects: [], over: null };
         const item = getItem(id);
-        if (this.potionUsed || !item || this.player.count(id) < 1) return null;
+        if (!item || this.player.count(id) < 1) return null;
         if (item.effect.type === 'heal') {
             const healed = this.player.drink(id);
             if (!healed) return null;
@@ -144,8 +168,7 @@ export class Fight {
             out.lines.push(`The elixir burns all the way down. [[+${item.effect.value} damage]] for the rest of this fight.`);
             out.effects.push({ sound: 'magic' });
         }
-        this.potionUsed = true;
-        return out;
+        return this.spendTurn(out);
     }
 
     // ---------- monster decisions ----------

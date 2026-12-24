@@ -13,13 +13,13 @@ const { default: engine } = await import('../systems/DialogueEngine.js');
 const { default: map } = await import('../systems/MapManager.js');
 const { STORY, FIRST_SCENE } = await import('../data/story/part1.js');
 const { MAP_LOCATIONS } = await import('../data/MapData.js');
-const { MERCHANT_STOCK } = await import('../data/ItemRegistry.js');
+const { MERCHANT_STOCK, getItem } = await import('../data/ItemRegistry.js');
 const { MONSTERS } = await import('../systems/BattleDialogue.js');
 const { Fight } = await import('../systems/BattleActions.js');
 const { STANCES, ACTIONS, MAX_FOCUS } = await import('../systems/BattleCalculations.js');
 
 const value = (v) => (typeof v === 'function' ? v(g) : v);
-const { onTheRoad, atLevel } = await import('../systems/Encounters.js');
+const { onTheRoad, atLevel, meet } = await import('../systems/Encounters.js');
 const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
@@ -31,9 +31,24 @@ const PACE = process.argv.includes('fast')
     ? { wordsPerMinute: 400, click: 0.4, choice: 1.5, battleChoice: 2, battleSetup: 6, shop: 10, map: 4 }
     : { wordsPerMinute: 230, click: 0.8, choice: 3.5, battleChoice: 4.5, battleSetup: 20, shop: 25, map: 8 };
 
+/** Wear the best of what you own, the way anybody would. */
+function gearUp() {
+    const { weapons, armor } = g.inventory;
+    g.equip([...weapons].sort((a, b) => getItem(b).damage - getItem(a).damage)[0]);
+    for (const id of armor) {
+        const { slot, defense = 0 } = getItem(id);
+        const worn = g.inventory.equippedArmor[slot];
+        if (!worn || defense > (getItem(worn).defense || 0)) g.equip(id);
+    }
+}
+/** Before trying a great monster again: one trip to the shop. */
+const shopTrip = () => { for (const id of ['short_sword', 'leather_vest', 'major_health', 'iron_helm', 'steel_axe', 'minor_health', 'minor_health']) g.buy(id); };
+
 function fight({ monster, options }) {
+    gearUp();
     let time = PACE.battleSetup + (words(MONSTERS[monster].introText) / PACE.wordsPerMinute) * 60;
-    const before = g.exportState();
+    let before = g.exportState();
+    (levels[monster] ||= []).push(g.stats.level);
     for (let attempt = 1; ; attempt++) {
         const f = new Fight(g, atLevel(MONSTERS[monster], g.stats.level), { ...options, brand: g.flag('brand'), difficulty: 'hard', nudge: g.nudge, losses: attempt - 1 });
         f.lead = Math.random() < 0.5 ? 'player' : 'monster';
@@ -42,8 +57,9 @@ function fight({ monster, options }) {
             const start = f.begin();
             let text = start.lines.join(' ');
             over = start.over;
-            if (!over) {
-                if (g.stats.health < g.stats.maxHealth * 0.4 && !f.useItem('major_health')) f.useItem('minor_health');
+            const drunk = !over && f.lead === 'player' && g.stats.health < g.stats.maxHealth * 0.45 && (f.useItem('major_health') || f.useItem('minor_health'));
+            if (drunk) { text += ' ' + drunk.lines.join(' '); over = drunk.over; }
+            else if (!over) {
                 const acts = STANCES[f.stance].actions;
                 const right = f.intent && acts.find((a) => ACTIONS[a].beats === f.intent.type);
                 const choice = f.focus === MAX_FOCUS ? 'Rift Strike' : right && Math.random() < 0.6 ? right : rand(acts);
@@ -53,9 +69,21 @@ function fight({ monster, options }) {
             }
             time += (words(text) / PACE.wordsPerMinute) * 60 + PACE.battleChoice;
         }
-        if (over === 'win') { g.modifyGold(MONSTERS[monster].stats.gold); g.addExperience(MONSTERS[monster].stats.xp); return { time, attempts: attempt }; }
+        if (over === 'win') { (won[monster] ||= []).push(g.stats.level); const { stats } = atLevel(MONSTERS[monster], g.stats.level); g.modifyGold(stats.gold); g.addExperience(stats.xp); return { time, attempts: attempt }; }
         g.importState(before);
         g.heal(999);
+        // Losing twice to one of the great monsters sends a sensible person back to the roads to get stronger.
+        if (MONSTERS[monster].stats.stubborn && attempt % 2 === 0) {
+            for (let i = 0; i < 2; i++) {
+                meet(g, 'road');
+                const trained = fight({ monster: g.encounter.monster, options: {} });
+                time += trained.time + PACE.map * 2;
+                training.fights += 1; training.time += trained.time + PACE.map * 2;
+                g.heal(999);
+            }
+            shopTrip(); gearUp();
+            before = g.exportState();
+        }
         if (attempt > 200) throw new Error(`${monster} looks unbeatable`);
     }
 }
@@ -76,6 +104,10 @@ function playthrough(direct) {
             const n = words(value(t.content));
             if (t.art && !VISUAL_ASSETS.SCENES[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
             if (/undefined|null|NaN/.test(value(t.content))) throw new Error(`Broken text in ${key}: ${value(t.content)}`);
+            // Once Tobin is safe in the shop, nothing may still show him under the beam or talk about it.
+            if (g.flag('tobin') === 'saved' && !/^Tobin/.test(key) && (/^TOBIN_/.test(t.art) || /\b(oak|the) beam\b/.test(value(t.content)))) throw new Error(`${key} still talks about Tobin and the beam after he was saved`);
+            // Nor may the shard or the gate mention him to somebody who never found him.
+            if (!g.flag('tobin') && /^(ShardGate|TheShard)$/.test(key) && /red scarf|oak beam/.test(value(t.content))) throw new Error(`${key} mentions Tobin to a player who never found him`);
             if (n > 110) longTexts.add(`${key} (${n} words)`);
             if (!seen) { run.words += n; run.story += (n / PACE.wordsPerMinute) * 60; }
             run.story += PACE.click;
@@ -116,6 +148,9 @@ function playthrough(direct) {
 }
 
 const longTexts = new Set();
+const levels = {};
+const won = {};
+const training = { fights: 0, time: 0 };
 const reached = new Set();
 const report = (label, direct, n) => {
     const runs = Array.from({ length: n }, () => { const r = playthrough(direct); r.scenes.forEach((s) => reached.add(s)); return r; });
@@ -132,3 +167,9 @@ const unreached = Object.keys(STORY).filter((k) => !reached.has(k));
 console.log(`\nScenes: ${Object.keys(STORY).length}, never reached: ${unreached.length ? unreached.join(', ') : 'none'}`);
 if (longTexts.size) console.log('Long screens:', [...longTexts].join(', '));
 console.log('No dead links, no dead ends.');
+for (const boss of ['Blood Beast', 'Shard Warden']) {
+    const list = levels[boss].sort((a, b) => a - b);
+    const beaten = won[boss].sort((a, b) => a - b);
+    console.log(`${boss}: usually met at level ${list[list.length >> 1]}, beaten at level ${beaten[beaten.length >> 1]} (${beaten[Math.floor(beaten.length * 0.1)]} to ${beaten[Math.floor(beaten.length * 0.9)]})`);
+}
+console.log(`Extra training on the roads: ${(training.fights / 3000).toFixed(1)} fights, ${(training.time / 3000 / 60).toFixed(0)} min for each game`);

@@ -66,10 +66,10 @@ const ALLY_LINES = {
         strikes: [
             'Sylas drops out of the dark, cuts once, and is gone again. "That one is on your bill," he says.',
             'You see two red eyes behind it, and then one long cut. "Did you see that?" says Sylas. "You were not [[looking]]. I am not doing it again." He is going to do it again.',
-            '"Excuse me," says Sylas, and he leans on your shoulder to reach it. The knife goes in to the handle.',
+            '"Excuse me," says Sylas, and he leans on your shoulder to reach it. His own knife goes in to the handle.',
             'Sylas comes in low, with his scarf over his mouth, and he does not say anything at all. It is the only time that he is quiet. You find that you like him less like this.'
         ],
-        bond: '"There! That is the bit I told you about!" Sylas puts a knife into the crack in the bell, and turns it. "[[I]] told you about it. Remember who told you."'
+        bond: '"There! That is the bit I told you about!" Sylas puts his own knife into the crack in the bell, and turns it. "[[I]] told you about it. Remember who told you."'
     }
 };
 export const allyLine = (name, moment) => {

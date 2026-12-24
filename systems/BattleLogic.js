@@ -98,9 +98,8 @@ class BattleManager {
             if (!live()) return null;
             if (start.over) { await textManager.continue(); return live() ? start.over : null; }
 
-            const actionName = await this.askPlayer(live);
+            const result = await this.askPlayer(live);
             if (!live()) return null;
-            const result = fight.act(actionName);
             if (fight.reaction) this.pose(fight.reaction.kind);
             carryPose = fight.reaction ? 1300 : 700;
             this.showEffects(result.effects);
@@ -115,7 +114,7 @@ class BattleManager {
         }
     }
 
-    /** Loop over the free extras (potion, stance) until a real action is picked. */
+    /** Ask until the player has used the turn: an action, an item or a stance. Returns what happened. */
     async askPlayer(live) {
         const fight = this.fight;
         for (;;) {
@@ -125,12 +124,12 @@ class BattleManager {
             const free = fight.lead === 'player';
             const choice = await textManager.choose([
                 ...actions,
-                { text: 'Use Item', hint: fight.potionUsed ? 'One per round' : items.length ? `${items.reduce((n, i) => n + gameLogic.count(i.id), 0)} ready` : 'Nothing to use', disabled: fight.potionUsed || !items.length, tone: 'item', open: 'items' },
-                { text: 'Change Stance', hint: fight.stanceSwitched ? 'Once per round' : free ? 'Free' : 'Costs 1 Focus', disabled: !fight.canSwitchStance(), tone: 'stance', open: 'stance' },
+                { text: 'Use Item', hint: items.length ? `${items.reduce((n, i) => n + gameLogic.count(i.id), 0)} ready. Takes your turn` : 'Nothing to use', disabled: !items.length, tone: 'item', open: 'items' },
+                { text: 'Change Stance', hint: fight.stanceTakesTurn ? 'Takes your turn' : fight.stanceSwitched ? 'Once per round' : free ? 'Free' : 'Costs 1 Focus', disabled: !fight.canSwitchStance(), tone: 'stance', open: 'stance' },
                 { text: strike.name, hint: fight.focus < MAX_FOCUS ? `Needs ${MAX_FOCUS} Focus` : strike.hint, disabled: fight.focus < MAX_FOCUS, tone: 'rift', action: 'Rift Strike' }
             ], 'battle');
             if (!live()) return null;
-            if (choice.action) return choice.action;
+            if (choice.action) return fight.act(choice.action);
 
             if (choice.open === 'items') {
                 const picked = await textManager.choose([
@@ -138,14 +137,17 @@ class BattleManager {
                     { text: 'Back' }
                 ], 'battle');
                 if (!live()) return null;
-                if (picked.id) this.showExtra(fight.useItem(picked.id));
+                const used = picked.id && fight.useItem(picked.id);
+                if (used) return used;
             } else {
                 const picked = await textManager.choose([
                     ...Object.entries(STANCES).map(([key, s]) => ({ text: s.name, hint: s.actions.join(', '), disabled: key === fight.stance, key })),
                     { text: 'Back' }
                 ], 'battle');
                 if (!live()) return null;
-                if (picked.key && fight.switchStance(picked.key)) { gameAudio.play('block'); this.renderHud(); }
+                const switched = picked.key && fight.switchStance(picked.key);
+                if (switched?.lines) return switched;
+                if (switched) { gameAudio.play('block'); this.renderHud(); }
             }
             if (!live()) return null;
         }
@@ -154,12 +156,6 @@ class BattleManager {
     usableItems() {
         return Object.keys(gameLogic.inventory.consumables).filter((id) => gameLogic.count(id) > 0).map(getItem)
             .filter((i) => i.effect.type !== 'heal' || gameLogic.stats.health < gameLogic.stats.maxHealth);
-    }
-
-    showExtra(result) {
-        if (!result) return;
-        this.showEffects(result.effects);
-        this.renderHud();
     }
 
     // ---------- what it looks like ----------

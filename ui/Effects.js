@@ -44,23 +44,30 @@ export function tellMood(changes) {
     }
 }
 
+/** Tell the player that an answer has made the game harder or easier. */
+export function tellDifficulty(change) {
+    if (change > 0) banner('Difficulty increased', 'harder');
+    else if (change < 0) banner('Difficulty reduced', 'easier');
+}
+
 let banners;
-/** A larger message across the top of the picture. It stays long enough to be read. */
-export function banner(text, kind, who) {
+/** A larger message above the story text, where the player is reading. It stays long enough to be read. */
+export function banner(text, kind, who = kind) {
     if (!banners) {
         banners = document.createElement('div');
         banners.className = 'mood-banners';
         banners.setAttribute('role', 'status');
     }
-    (document.querySelector('.stage') || document.body).appendChild(banners);
+    (document.querySelector('.story-panel') || document.body).prepend(banners);
     const el = document.createElement('div');
     el.className = `mood-banner ${kind}`;
-    el.dataset.who = who;
-    banners.querySelector(`[data-who="${who}"]`)?.remove();      // one message per person at a time
+    // One message per person at a time, and one about the difficulty.
+    el.dataset.who = /harder|easier/.test(kind) ? 'difficulty' : who;
+    banners.querySelector(`[data-who="${el.dataset.who}"]`)?.remove();
     const face = VISUAL_ASSETS.FACES[who];
-    el.innerHTML = `${face ? `<img src="${face}" alt="">` : ''}<span></span>`;
+    el.innerHTML = `${face ? `<img src="${face}" alt="">` : ''}${/harder|easier/.test(kind) ? `<b aria-hidden="true">${kind === 'harder' ? '▲' : '▼'}</b>` : ''}<span></span>`;
     el.querySelector('span').textContent = text;
     banners.appendChild(el);
-    gameAudio.play(kind === 'grudge' ? 'thud' : 'heal');
-    setTimeout(() => el.remove(), 7000);
+    gameAudio.play(kind === 'grudge' || kind === 'harder' ? 'thud' : 'heal');
+    setTimeout(() => el.remove(), 9000);
 }

@@ -86,6 +86,7 @@ class BattlePreparation {
     }
 
     guide() {
+        const dear = (gameLogic.flag('difficulty') || 'hard') !== 'hard' || gameLogic.nudge > 0;
         return `<div class="battle-guide">
             <p><strong>1. Read the move.</strong> When the enemy leads, it shows what it is about to do. Learn a move once and its type is named for you after that.</p>
             <p><strong>2. Give the right answer.</strong></p>
@@ -94,9 +95,9 @@ class BattlePreparation {
                 <tr><td>Precise attack</td><td>Parry</td><td>Angled guard</td><td>Deep Thrust</td></tr>
                 <tr><td>Sweeping attack</td><td>Dodge</td><td>Shifting guard</td><td>Quick Slice</td></tr>
             </table>
-            <p><strong>3. Change stance to reach it.</strong> No stance has every answer. Switching is free when you lead and costs 1 Focus when you are responding.</p>
+            <p><strong>3. Change stance to reach it.</strong> No stance has every answer. ${dear ? 'Switching takes your whole turn, so choose your moment.' : 'Switching is free when you lead and costs 1 Focus when you are responding.'}</p>
             <p><strong>4. Build Focus.</strong> Perfect answers fill it. At 3, the amulet lets you use a Rift Strike that cannot miss.</p>
-            <p>If the enemy casts, attack to interrupt. One potion per round, and it does not use your turn.</p></div>`;
+            <p>If the enemy casts, attack to interrupt. Using an item takes your turn, so it is safest when you lead.</p></div>`;
     }
 
     render() {

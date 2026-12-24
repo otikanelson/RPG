@@ -79,8 +79,12 @@ export class GameLogic {
         return told;
     }
 
-    /** The casual questions change how hard enemies hit: about 4% each, 12% at most either way. */
-    addNudge(amount) { this.nudge = Math.max(-0.12, Math.min(0.12, this.nudge + amount)); }
+    /** The casual questions change how hard enemies hit: about 4% each, 12% at most either way. Returns the change. */
+    addNudge(amount) {
+        const before = this.nudge;
+        this.nudge = Math.max(-0.12, Math.min(0.12, before + amount));
+        return this.nudge - before;
+    }
 
     /** Why this item is being kept from you, or null when it is for sale. */
     withheld(id) {

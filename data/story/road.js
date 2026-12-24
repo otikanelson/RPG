@@ -10,7 +10,12 @@ import { slipAway } from '../../systems/Encounters.js';
 const L = VISUAL_ASSETS.LOCATIONS;
 /** The road does not look the same every time. It stays the same for one whole meeting. */
 const ROADS = [{ art: L.ROAD_MIST, focus: '45%' }, { art: L.ROAD_ARCH, focus: '30%' }];
-const ON_THE_ROAD = { place: (g) => ({ name: 'On the road', about: '', ...ROADS[g.roads.met % ROADS.length] }), music: false, ambience: ['wind', 'drone'] };
+/** The empty streets on the way to the great hall: first the near end, then the far end. */
+export const HALL_STREETS = [{ art: L.ROAD_ARCH, focus: '30%' }, { art: L.ROAD_MIST, focus: '45%' }];
+const toTheHall = (g) => g.flag('hallAt');
+const ON_THE_ROAD = { place: (g) => (toTheHall(g)
+    ? { name: 'The way to the great hall', about: '', ...HALL_STREETS[toTheHall(g) === 'far' ? 1 : 0] }
+    : { name: 'On the road', about: '', ...ROADS[g.roads.met % ROADS.length] }), music: false, ambience: ['wind', 'drone'] };
 const foe = (g) => MONSTERS[g.encounter.monster];
 const arrive = (g) => MAP_LOCATIONS[g.encounter.to].scene(g);
 /** The same line for the same meeting, however often the scene is loaded. */
@@ -37,7 +42,7 @@ export const ROAD_SCENES = {
     },
     RoadFled: {
         ...ON_THE_ROAD, ambience: ['wind'],
-        texts: (g) => [`You go over a wall, and through somebody's garden, and you do not look back until you have to stop for breath. Nothing has followed you. You can see ${MAP_LOCATIONS[g.encounter.to].name} from here.`],
+        texts: (g) => [`You go over a wall, and through somebody's garden, and you do not look back until you have to stop for breath. Nothing has followed you. You can see ${toTheHall(g) ? 'the roof of the great hall' : MAP_LOCATIONS[g.encounter.to].name} from here.`],
         next: arrive
     },
     RoadAfter: {

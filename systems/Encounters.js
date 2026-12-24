@@ -36,6 +36,16 @@ export function onTheRoad(g, to, rng = Math.random) {
     return true;
 }
 
+/** For a walk that is part of the story: true when something from the list `where` is waiting on this stretch. */
+export function onTheWay(g, where, to, chance, rng = Math.random) {
+    if (rng() >= chance) return false;
+    meet(g, where, to, rng);
+    g.roads.quiet = 0;
+    g.roads.met += 1;
+    g.roads.justMet = true;
+    return true;
+}
+
 /** Can you slip away before it reaches you? */
 export const slipAway = (g, rng = Math.random) => rng() < 0.5 + g.evasion;
 
@@ -44,5 +54,5 @@ export function atLevel(data, level) {
     if (!data?.roams || level <= 1) return data;
     const up = level - 1;
     const { stats } = data;
-    return { ...data, stats: { ...stats, level: stats.level + up, health: Math.round(stats.health * (1 + 0.24 * up)), power: stats.power * (1 + 0.24 * up), gold: Math.round(stats.gold * (1 + 0.1 * up)) } };
+    return { ...data, stats: { ...stats, level: stats.level + up, health: Math.round(stats.health * (1 + 0.24 * up)), power: stats.power * (1 + 0.24 * up), gold: Math.round(stats.gold * (1 + 0.1 * up)), xp: Math.round(stats.xp * (1 + 0.12 * up)) } };
 }

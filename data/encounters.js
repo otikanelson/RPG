@@ -26,6 +26,15 @@ export const ENCOUNTERS = {
         { monster: 'Hollow Ones', weight: 1 },
         { monster: 'Wailing Shade', weight: 1 }
     ],
+    // The empty streets between the crowd in the bazaar and the great hall.
+    hall: [
+        { monster: 'Hollow Ones', weight: 2 },
+        { monster: 'Wailing Shade', weight: 2 },
+        { monster: 'Tide Reaper', weight: 2, from: 2 },
+        { monster: 'Many-Armed Dead', weight: 3, from: 3 },
+        { monster: 'Shadow Beast', weight: 1 },
+        { monster: 'Shadow Beast, smoke', weight: 1 }
+    ],
     // Butcher's Row, and the cache under the bazaar: the same fight, but it does not always look the same.
     row: [
         { monster: 'Hell Hounds', weight: 1 },

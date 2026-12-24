@@ -38,7 +38,7 @@ export const ACTIONS = {
 export const DIFFICULTIES = {
     hard: { name: 'Not too tough', health: 1.05, power: 1.08, ease: 0.08, easeMax: 0.32 },
     veryHard: { name: 'strong enough', health: 1.15, power: 1.2, ease: 0.05, easeMax: 0.15 },
-    brutal: { name: 'Resistant', health: 1.25, power: 1.36, ease: 0, easeMax: 0 }
+    brutal: { name: 'Resistant', health: 1.2, power: 1.28, ease: 0, easeMax: 0 }
 };
 
 export const TYPE_NAMES = {

@@ -49,11 +49,7 @@
 
 /* "Ragnor didn't like that." - messages about how people feel, over the top of the picture */
 .mood-banners {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    right: 14px;
-    z-index: 6;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -69,15 +65,21 @@
     border-radius: 4px;
     background: rgba(28, 5, 7, 0.94);
     color: #ffd9d2;
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.35;
-    animation: moodIn 0.45s ease-out, moodOut 0.8s ease-in 6.2s forwards;
+    animation: moodIn 0.45s ease-out, moodGlow 0.9s ease-in-out 0.45s 3, moodOut 0.8s ease-in 8.2s forwards;
 }
 
 .mood-banner.mended { border-color: #4fae6a; background: rgba(5, 24, 12, 0.94); color: #d5f5dd; }
+.mood-banner.harder { border-color: #e58a2b; background: rgba(38, 18, 3, 0.94); color: #ffe2bd; }
+.mood-banner.easier { border-color: #4a90e2; background: rgba(4, 16, 38, 0.94); color: #d3e6ff; }
+.mood-banner b { padding-left: 8px; font-family: sans-serif; }
+.mood-banner:last-child { margin-bottom: 4px; }
+.mood-banners:empty { display: none; }
 .mood-banner img { width: 52px; height: 57px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
 
 @keyframes moodIn { from { transform: translateY(-24px); opacity: 0; } }
+@keyframes moodGlow { 50% { box-shadow: 0 0 22px 2px rgba(216, 67, 58, 0.55); } }
 @keyframes moodOut { to { opacity: 0; } }
 
 @media (max-width: 900px) {

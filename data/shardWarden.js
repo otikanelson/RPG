@@ -45,7 +45,7 @@ export const SHARD_WARDEN_DATA = {
     image: M.SHARD_WARDEN.idle,
     poses: M.SHARD_WARDEN,
     focus: '50% 14%',
-    stats: { level: 5, health: 230, power: 40, guard: 0.28, magic: 0.14, gold: 80, xp: 120, boss: true },
+    stats: { level: 7, health: 350, power: 48, guard: 0.28, magic: 0.14, gold: 80, xp: 150, boss: true, stubborn: true },
 
     // What each move really is. This decides which answer beats it (see BattleCalculations.js).
     attackTypes: { crush: 'heavy', pierce: 'precise', shatter: 'sweeping', resonance: 'heavy' },
@@ -92,7 +92,7 @@ export const SHARD_WARDEN_DATA = {
         '"How many of us will it take, before you are [[full]]?"',
         '"I know what you are. You may stop pretending."',
         '"They trusted you. I can see that they did. It is all over your [[hands]]."',
-        '"You come in here with a knife, and you look at [[me]] as if I were the monster?"',
+        '"You come in here with a weapon, and you look at [[me]] as if I were the monster?"',
         '"Go back to whatever hole you came out of!"',
         '"Look at what you have done to this city!"'
     ],

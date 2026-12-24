@@ -80,7 +80,8 @@ export const MAP_LOCATIONS = {
     SHARD_CHAMBER: {
         name: 'Shard Chamber', icon: '💠', x: 82, y: 40, connections: ['EAST_GATE'], art: L.SHARD_CHAMBER, focus: '55%',
         about: 'Rock and mist, and two pillars with chains around them. The light has no window to come from.',
-        scene: () => 'ShardGate'
+        // The first time you have to walk there. After a fight on the way, carry on from where you were.
+        scene: (g) => (g.flag('hallAt') === 'near' ? 'HallFar' : g.flag('hallAt') || g.flag('gateSeen') ? 'ShardGate' : 'HallWalk')
     },
     EAST_GATE: {
         name: 'East Gate', icon: '🌲', x: 93, y: 17, connections: [], art: L.JOURNEY,

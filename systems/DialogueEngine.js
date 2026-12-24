@@ -30,7 +30,7 @@ import gameAudio from './GameAudio.js';
 import { getItem } from '../data/ItemRegistry.js';
 import { meet } from './Encounters.js';
 import { lookOf } from './PlaceLooks.js';
-import { notify, tellMood, banner } from '../ui/Effects.js';
+import { notify, tellMood, tellDifficulty, banner } from '../ui/Effects.js';
 import { STORY } from '../data/story/part1.js';
 
 const value = (v) => (typeof v === 'function' ? v(gameLogic) : v);
@@ -110,16 +110,22 @@ class DialogueEngine {
         if (typeof effects === 'function') effects = effects(gameLogic);
         if (!effects) return;
         const g = gameLogic;
-        const { flags, light, shadow, gold, health, heal, items, xp, discover, objective, achievement, sound, annoy, nudge, remark, meet: where } = effects;
+        const { flags, light, shadow, gold, health, harm, heal, items, xp, discover, objective, achievement, sound, annoy, nudge, remark, meet: where } = effects;
         if (flags) g.setFlags(flags);
         if (where) meet(g, where);
         if (annoy) tellMood(g.annoy(annoy));
-        if (nudge) g.addNudge(nudge);
+        if (nudge) tellDifficulty(g.addNudge(nudge));
         if (remark) banner(remark.text, 'grudge', remark.who);
         if (light) g.tally.light += light;
         if (shadow) g.tally.shadow += shadow;
         if (gold) { g.modifyGold(gold); notify(`${gold > 0 ? '+' : ''}${gold} gold`, 'gold'); }
         if (health) { g.loseHealth(-health, 1); notify(`${health} health`, 'error'); gameAudio.play('hurt'); }
+        if (harm) {                                  // a share of full health, at any level. This one can kill
+            const lost = Math.ceil(g.stats.maxHealth * harm);
+            g.loseHealth(lost);
+            notify(`-${lost} health`, 'error');
+            gameAudio.play('hurt');
+        }
         if (heal) {
             const restored = g.heal(heal === 'full' ? Infinity : heal);
             if (restored) { notify(`+${restored} health`); gameAudio.play('heal'); }

@@ -19,7 +19,12 @@ function play({ monster, level, weapon, armor, potions, skill, brand, options = 
     for (let n = 0; n < 200; n++) {
         let r = f.begin();
         if (r.over) return { win: r.over === 'win', rounds: f.round, hp: p.stats.health };
-        if (p.stats.health < p.stats.maxHealth * 0.4) for (const id of ['major_health', 'minor_health']) if (f.useItem(id)) break;
+        // An item takes the turn, so a careful player drinks when leading.
+        if (p.stats.health < p.stats.maxHealth * 0.45 && (f.lead === 'player' || Math.random() > skill)) {
+            r = f.useItem('major_health') || f.useItem('minor_health');
+            if (r?.over) return { win: r.over === 'win', rounds: f.round, hp: p.stats.health };
+            if (r) continue;
+        }
         let choice;
         if (Math.random() < skill) {
             if (f.focus === MAX_FOCUS) choice = 'Rift Strike';
@@ -27,7 +32,7 @@ function play({ monster, level, weapon, armor, potions, skill, brand, options = 
                 const answer = Object.keys(ACTIONS).find((a) => ACTIONS[a].beats === f.intent.type);
                 if (answer && !STANCES[f.stance].actions.includes(answer)) {
                     const s = Object.keys(STANCES).find((k) => STANCES[k].actions.includes(answer));
-                    if (f.focus > 1) f.switchStance(s);
+                    if (!f.stanceTakesTurn && f.focus > 1) f.switchStance(s);
                 }
                 choice = STANCES[f.stance].actions.includes(answer) ? answer
                     : STANCES[f.stance].actions.find((a) => ACTIONS[a].kind === (f.intent.kind === 'attack' ? 'defend' : 'attack'));
@@ -46,16 +51,16 @@ const cases = [
     ...['Shadow Beast', 'Hollow Ones', 'Wailing Shade', 'Hooked Drowner', 'Tide Reaper', 'Many-Armed Dead'].map((m) => [m, 4, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 2 }, {}, 'level 4']),
     ['Slime Beast', 1, 'short_sword', ['leather_cloak'], { minor_health: 3 }],
     ['Hell Hounds', 2, 'short_sword', ['leather_vest'], { minor_health: 3 }],
-    ['Blood Beast', 2, 'short_sword', ['leather_vest'], { minor_health: 3 }],
+...[3, 5, 6, 7].map((n) => ['Blood Beast', n, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 1 }, {}, `level ${n}`]),
     ['Rift Troll', 3, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 2, major_health: 1 }],
-    ['Shard Warden', 3, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 1 }],
-    ['Shard Warden', 3, 'short_sword', ['leather_vest'], { minor_health: 3, major_health: 1 }, { ally: 'Sylas' }, 'with Sylas'],
-    ['Shard Warden', 3, 'short_sword', ['leather_vest'], { minor_health: 3, major_health: 1 }, { startHealth: 0.75, exposed: true }, 'distracted'],
-    ['Shard Warden', 4, 'void_reaver', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 1 }, {}, 'with Void Reaver']
+    ...[3, 5, 6, 7, 8].map((n) => ['Shard Warden', n, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 2 }, {}, `level ${n}`]),
+    ...[4, 6, 7].map((n) => ['Shard Warden', n, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 2 }, { ally: 'Sylas' }, `level ${n}, with Sylas`]),
+    ...[4, 6, 7].map((n) => ['Shard Warden', n, 'steel_axe', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 2 }, { startHealth: 0.75, exposed: true }, `level ${n}, distracted`]),
+    ['Shard Warden', 7, 'void_reaver', ['leather_vest', 'iron_helm'], { minor_health: 3, major_health: 2 }, {}, 'level 7, with Void Reaver']
 ];
 const N = Number(process.argv[3]) || 4000;
 console.log('Win rate / average rounds / health left when winning');
-console.log('fight'.padEnd(34), 'careful player'.padEnd(20), 'average player'.padEnd(20), 'random buttons');
+console.log('fight'.padEnd(42), 'careful player'.padEnd(20), 'average player'.padEnd(20), 'random buttons');
 const difficulty = process.argv[2] || 'hard';
 console.log('Difficulty:', difficulty, '(or run with veryHard / brutal)');
 for (const [monster, level, weapon, armor, potions, options, note] of cases) {
@@ -67,5 +72,5 @@ for (const [monster, level, weapon, armor, potions, options, note] of cases) {
         }
         return `${Math.round(100 * w / N)}% / ${(r / N).toFixed(1)} / ${Math.round(h / (w || 1))}`.padEnd(20);
     });
-    console.log(`${monster}${note ? ` (${note})` : ''}`.padEnd(34), ...cells);
+    console.log(`${monster}${note ? ` (${note})` : ''}`.padEnd(42), ...cells);
 }

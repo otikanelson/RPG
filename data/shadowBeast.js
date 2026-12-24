@@ -9,7 +9,7 @@ export const SHADOW_BEAST_DATA = {
     roams: true,
     image: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST.idle,
     poses: VISUAL_ASSETS.MONSTERS.SHADOW_BEAST,
-    stats: { level: 2, health: 72, power: 19, guard: 0.28, magic: 0.12, gold: 14, xp: 20 },
+    stats: { level: 2, health: 72, power: 19, guard: 0.28, magic: 0.12, gold: 14, xp: 36 },
 
     // What each move really is. This decides which answer beats it (see BattleCalculations.js).
     attackTypes: { lunge: 'precise', slash: 'heavy', engulf: 'sweeping', phase: 'sweeping' },
@@ -250,7 +250,7 @@ export const LAMPLIGHTER_DATA = {
     image: VISUAL_ASSETS.MONSTERS.LAMPLIGHTER.idle,
     focus: '92% 0%',      // which part of the picture must stay in view: the face and the lantern
     poses: VISUAL_ASSETS.MONSTERS.LAMPLIGHTER,
-    stats: { ...SHADOW_BEAST_DATA.stats, health: 84, power: 20, gold: 41, xp: 30 },
+    stats: { ...SHADOW_BEAST_DATA.stats, health: 84, power: 20, gold: 41, xp: 54 },
     sound: 'pole',
     arrives: ["Something is coming along the road towards you, very slowly. It walks a little way, and it stops, and it reaches up as high as it can. Then it walks a little way further, and it stops again."],
     introText: "It is the same darkness that you have seen before, with the same eyes in it. But this one is carrying a long pole with a hook at the end, and a little lantern hangs from the hook. The lantern is out. It holds the pole very carefully, like something that belongs to its employer.",
