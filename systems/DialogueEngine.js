@@ -17,6 +17,7 @@
  *     voice: "V'ial Imdall",        small face over the picture ('?' = speech bubble)
  *     ambience: ['wind', 'drone'],  background sounds, kept until changed ([] = silence)
  *     sound: 'pen',                 one sound as the line starts
+ *     note: 'weather',              written in the journal once the line has been read (data/journal.js)
  *     content: '...' }
  * art and ambience can be set on the whole scene too. music: false stops the music.
  * content, next, texts and choices may also be functions of the player: (g) => ...
@@ -87,6 +88,7 @@ class DialogueEngine {
             this.apply(step.do);
             await textManager.type(value(step.content));
             if (!live()) return null;
+            if (step.note && gameLogic.addNote(step.note) && gameLogic.has('journal')) notify('Written in your journal');
             const last = i === texts.length - 1;
             if (!last || !choices.length) {
                 await textManager.continue(scene.end && last ? scene.end : undefined);

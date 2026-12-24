@@ -62,6 +62,10 @@ export const ITEM_REGISTRY = {
     },
 
     // === QUEST ITEMS ===
+    journal: {
+        name: 'Journal', type: 'quest', icon: '📓', opens: 'journal',
+        description: 'A small brown book from Erasmus. What matters gets written down in it by itself. Open it with the book at the top, or press J.'
+    },
     crypt_key: {
         name: 'Crypt Key', type: 'quest', icon: '🗝️',
         description: 'An ornate, heavy key cold to the touch. One half of the way into the Shard Chamber.'

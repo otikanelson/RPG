@@ -38,6 +38,7 @@ const freshState = () => ({
     nudge: 0,                                    // small difficulty change from the casual questions
     encounter: { monster: null, to: null },      // what has found you on the road
     roads: { quiet: 0, met: 0, justMet: false, rare: false },
+    notes: { list: [], seen: 0 },                // what the journal has in it: data/journal.js
     playSeconds: 0
 });
 
@@ -51,8 +52,8 @@ export class GameLogic {
     reset() { this.importState(freshState()); }
 
     exportState() {
-        const { stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, playSeconds } = this;
-        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, playSeconds }));
+        const { stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, notes, playSeconds } = this;
+        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, notes, playSeconds }));
     }
 
     importState(state) {
@@ -72,6 +73,16 @@ export class GameLogic {
     // ---------- story ----------
     flag(name) { return this.flags[name]; }
     setFlags(flags) { Object.assign(this.flags, flags); this.changed(); }
+
+    /** Write something down. It is kept even before you own the journal. Returns true the first time. */
+    addNote(id) {
+        if (this.notes.list.includes(id)) return false;
+        this.notes.list.push(id);
+        this.changed();
+        return true;
+    }
+
+    readNotes() { this.notes.seen = this.notes.list.length; this.changed(); }
 
     /**
      * Add to (or take from) somebody's annoyance: annoy({ Ragnor: 1 }). It never goes below 0.

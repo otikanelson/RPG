@@ -10,6 +10,7 @@ import characterManager from '../managers/CharacterManager.js';
 import statsPanel from '../ui/StatsPanel.js';
 import equipmentModal from '../ui/EquipmentModal.js';
 import shopModal from '../ui/ShopModal.js';
+import journal from '../ui/Journal.js';
 import battlePreparation from '../systems/BattlePreparation.js';
 import battleManager from '../systems/BattleLogic.js';
 import mapManager from '../systems/MapManager.js';
@@ -23,6 +24,7 @@ battlePreparation.init();
 battleManager.init();
 mapManager.init({ canTravel: () => controller.canTravel(), travelTo: (id) => controller.travelTo(id) });
 settings.bindGame({ controller, mapManager });
+journal.init((id) => settings.openPopup(id));
 controller.init();
 
 // After a mouse click, let go of the button. Otherwise SPACE would press it again

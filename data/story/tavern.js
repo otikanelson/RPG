@@ -79,7 +79,7 @@ const PEOPLE = {
         name: 'Sir Emmerich', about: 'the king\'s man',
         sight: 'In the corner there is an old soldier in a red cloak, with his head on his fist. There is one bottle in front of him, and one glass, and an empty stool on each side.',
         talks: [
-            ['"I stood behind the king\'s chair," says Sir Emmerich. He says it to the glass. "Halvard. You will not have heard of him. Forty years ago, he went out on his balcony, in front of everybody, and he ordered a storm to go away."',
+            ['"I stood behind the king\'s chair," says Sir Emmerich. He says it to the glass. "Halvard. You will have heard what they call him. Eleven years ago, he went out on his balcony, in front of everybody, and he ordered a storm to go away."',
                 '"And it did," he says. "It took the balcony with it." He turns the glass around, once. "They looked for somebody else, for a while. Everyone thought that someone was seeing to it. And then it was spring."'],
             ['"I still go to work," says Sir Emmerich. "I put this on in the morning. There isn\'t a chair any more, so I stand in the yard." He almost smiles. "The hens have got used to me."']
         ],

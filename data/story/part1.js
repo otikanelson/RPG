@@ -140,6 +140,11 @@ export const STORY = {
           "It was your mother's rule. Never leave a light on in an empty room. She used to say it on Sunday mornings, with her back to you, over the noise of the kettle. You are a grown adult, and you can still hear exactly how she said it.",
       },
       {
+        art: "SHOP_STREET",
+        content:
+          "There is a book in your bag, wrapped in a plastic one because of the rain. It is a murder mystery. They nearly always are. You have forty pages to go, and you have been saving them for tonight. You are almost sure that it was the doctor.",
+      },
+      {
         art: "SHOP_DOOR",
         content:
           "You have walked down this street for years. There is a pharmacy, and then there is a laundrette. Tonight there is a door between them.",
@@ -218,9 +223,9 @@ export const STORY = {
       {
         sound: "page",
         content:
-          "It is an ordinary book, about a man who goes to sea. You turn to the end, the way you always do. The last page has been cut out.",
+          "It is a mystery, and it is one that you haven't read. There is a body in the library before you have even finished the first page. You have one rule, and it is that you never look at the end. You look at the end. The last page has been cut out.",
       },
-      "It was done with care, and something very sharp. You try the next book, and the one after it. They all stop in the middle of a sentence.",
+      "It was done with care, and something very sharp. You try the next book, and the one after it. They all stop in the middle of a sentence, just before somebody says who did it.",
     ],
     next: "BookshopLook",
   },
@@ -459,11 +464,13 @@ export const STORY = {
     art: "IMDALL_PIPE",
     texts: [
       {
+        note: "avatar",
         content:
           '"An Avatar," he says. "Somebody from outside, who comes when we need help. I am sorry that nobody asked you first. I would have. The book does not work that way."',
         when: (g) => g.flag("askedAnother"),
       },
       {
+        note: "avatar",
         content:
           '"You have come in halfway through, I am afraid," he says. "You are what we call an Avatar. It means somebody from outside, who comes when we need help. I am sorry that nobody asked you first."',
         when: (g) => !g.flag("askedAnother"),
@@ -484,25 +491,115 @@ export const STORY = {
       {
         art: "STREET_SNOW_RIFT",
         voice: "V'ial Imdall",
+        note: "hole",
         content:
           '"But this one tore a hole in the sky on its way past, and the hole is not closing." He points with the pipe. Over the rooftops the clouds are the color of a bruise, and there is a long crack in them with a light behind it. Underneath, in one narrow place, the ash is falling [[upwards]]. "While that is open, things will keep coming through it."',
       },
       {
         voice: "V'ial Imdall",
         art: "STREET_SNOW_RIFT",
+        note: "shards",
         content:
           '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. You will know it when you see it."',
       },
       '"And then I go home?" you say.\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. Once the hole is shut, we can..." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."',
     ],
+    next: "ImdallAsk",
+  },
+
+  // Ask him as much as you like. He answers kindly, and it is never quite what you asked.
+  ImdallAsk: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["wind", "fire"],
+    art: "IMDALL_PIPE",
+    texts: (g) => [
+      g.flag("imdallAsked") ?
+        '"Go on," says Imdall. He is cleaning out his pipe with a very small knife. "I like a question."'
+      : '"You will have questions," says Imdall. He sits down next to you in the ash, with some trouble, and he looks pleased to be asked. "I would."',
+    ],
     choices: [
       {
         text: "Whose body is this?",
-        next: "avatarExplanation",
-        do: { flags: { askedSoul: true } },
+        next: "ImdallBody",
+        when: (g) => !g.flag("askedSoul"),
       },
-      { text: "Why me?", next: "avatarExplanation" },
+      { text: "Why me?", next: "ImdallWhy", when: (g) => !g.flag("askedWhy") },
+      {
+        text: "What are these shards?",
+        next: "ImdallShards",
+        when: (g) => !g.flag("askedShards"),
+      },
+      {
+        text: "You didn't say if I go home",
+        next: "ImdallHome",
+        when: (g) => !g.flag("askedHome"),
+      },
+      { text: "Just tell me what to do", next: "avatarExplanation" },
     ],
+  },
+  ImdallBody: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["wind", "fire"],
+    art: "IMDALL_PIPE",
+    do: { flags: { imdallAsked: true, askedSoul: true } },
+    texts: [
+      '"Yours, for now," he says. "You could not bring your own, so you were lent one. It is a good strong one. You will get used to the feet."',
+      {
+        note: "body",
+        content:
+          '"Who had it before?" you say.\n\n"Somebody with excellent teeth," says Imdall. "You will be glad of those." He taps one of his own with the end of the pen. "They are the first thing to go, teeth."',
+      },
+    ],
+    next: "ImdallAsk",
+  },
+  ImdallWhy: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["wind", "fire"],
+    art: "IMDALL_PIPE",
+    do: { flags: { imdallAsked: true, askedWhy: true } },
+    texts: [
+      '"You opened the book," he says. "I do wish that I had something better to tell you. A prophecy, perhaps. People like a prophecy."',
+      '"It was raining," you say. "I only went in to get dry."\n\n"There," says Imdall kindly. "You see? You came in out of the rain. I have known people do it for much worse reasons."',
+    ],
+    next: "ImdallAsk",
+  },
+  ImdallShards: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["wind", "fire"],
+    art: "IMDALL_PIPE",
+    do: { flags: { imdallAsked: true, askedShards: true } },
+    texts: [
+      {
+        content:
+          '"They are old," says Imdall. "They are warm, if you hold one. They were all one thing, a long time ago, and I think that they would like to be again." He makes three marks in the ash with his finger, and draws a line around them. "Bring them together, and they pull. The hole shuts. It is like the string on a bag."',
+      },
+      {
+        sound: "pen",
+        content:
+          '"What was it?" you say. "Before it broke?"\n\n"Do you know, that is a very good question," says Imdall. He takes out the little book, and he writes the question down. He underlines it. Then he puts the book away.',
+      },
+    ],
+    next: "ImdallAsk",
+  },
+  ImdallHome: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["wind", "fire"],
+    art: "IMDALL_PIPE",
+    do: { flags: { imdallAsked: true, askedHome: true } },
+    texts: [
+      '"No," says Imdall. "I didn\'t, did I?" He turns around so that he is facing you. "Is there somebody waiting for you?"\n\n"There is a light on," you say. It sounds very small when you say it here. "In the kitchen. I left it on."',
+      {
+        sound: "pen",
+        content:
+          '"In the [[kitchen]]," says Imdall, and he writes that down too, slowly, as if he wanted to get it right. "That is a good thing to have. You think about that light, when you are tired. You will be surprised how far it gets you." He pats your knee. "Now. Can you stand, do you think?"',
+      },
+    ],
+    next: "ImdallAsk",
   },
   avatarExplanation: {
     at: "TOWN_SQUARE",
@@ -510,17 +607,7 @@ export const STORY = {
     ambience: ["wind", "fire"],
     art: "IMDALL_PIPE",
     texts: [
-      {
-        content:
-          '"Yours, for now," he says. "You could not bring your own, so you were lent one. It is a good strong one. You will get used to the feet."',
-        when: (g) => g.flag("askedSoul"),
-      },
-      {
-        content:
-          '"You opened the book," he says. "I do wish that I had something better to tell you. A prophecy, perhaps. People like a prophecy."',
-        when: (g) => !g.flag("askedSoul"),
-      },
-      '"But I can\'t send you in there with nothing." He puts the pipe down on a doorstep and holds out both of his hands, closed, like an uncle with a sweet. He is humming. It is the same three notes, over and over, and he does not seem to know that he is doing it. "Pick one."',
+      '"Well, I can\'t send you in there with nothing," says Imdall. He puts the pipe down on a doorstep and holds out both of his hands, closed, like an uncle with a sweet. He is humming. It is the same three notes, over and over, and he does not seem to know that he is doing it. "Pick one."',
       {
         ambience: ["wind", "drone"],
         content:
@@ -584,6 +671,7 @@ export const STORY = {
     texts: [
       {
         art: "IMDALL_REACH",
+        note: "amulet",
         content:
           'He helps you up, with one hand under your elbow. Then he takes a green amulet out of his sleeve and hangs it around your neck. "This knows the way," he says. "It pulls a little, when you are close." He tucks it inside your collar, and pats it flat, twice.',
       },
@@ -594,6 +682,7 @@ export const STORY = {
       },
       {
         art: "IMDALL_PIPE",
+        note: "imdall",
         content:
           'He stops, with his head on one side, like somebody who has heard his name called in another room.\n\n"Goodness, is that the time?" he says. There is no clock. "Off you go. Quickly, now. I have my own part to do, you know, while you are doing yours. It is no good at all if they are not done [[together]]."',
       },
@@ -606,7 +695,7 @@ export const STORY = {
         art: "STREET_RUINS",
         ambience: ["wind"],
         content:
-          "You go after him. He is an old man in a heavy cloak, and he is not even walking fast. He goes around the corner, next to a cart with no horse. You go around the corner, next to the cart.",
+          "In the books, somebody always leaves just before the questions get good. You go after him. He is an old man in a heavy cloak, and he is not even walking fast. He goes around the corner, next to a cart with no horse. You go around the corner, next to the cart.",
       },
       {
         art: "STREET_RUINS",
@@ -674,6 +763,16 @@ export const STORY = {
         when: (g) => !g.flag("hestaElse"),
       },
       {
+        text: "Does this happen a lot?",
+        next: "HestaWeather",
+        when: (g) => !g.flag("hestaWeather"),
+      },
+      {
+        text: "You must know something",
+        next: "HestaPush",
+        when: (g) => g.flag("hestaElse") && !g.flag("hestaSlip"),
+      },
+      {
         text: "Let me help with the buckets",
         next: "HestaBuckets",
         when: (g) => !g.flag("hestaBuckets"),
@@ -719,6 +818,119 @@ export const STORY = {
         voice: "Hesta",
         content:
           '"I don\'t know anything about shards. I know about buckets. You do yours, and I will do mine, and then I am going to lie down for a week."',
+      },
+    ],
+    choices: [
+      { text: "(What do I know about shards?)", next: "HestaThink" },
+      { text: "I don't know anything either", next: "HestaEither" },
+    ],
+  },
+
+  HestaThink: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["fire", "wind"],
+    art: "HESTA_CLOSE",
+    texts: [
+      {
+        art: "STREET_RUINS",
+        content: (g) =>
+          g.flag("askedShards") ?
+            "What do you know about shards? You go through it. They are old. They are warm. There are three of them, and an old man drew you a picture of a bag. You go through it a second time, in case there was more."
+          : "What do you know about shards? You go through it. There are three of them. One is in the bazaar. That is all of it. You could have asked him what they are, while he was busy with the thread on your sleeve.",
+      },
+      {
+        voice: "Hesta",
+        content:
+          '"You have gone quiet," says Hesta. "People go quiet, and then they sit down in the road. Don\'t sit down in the road."',
+      },
+    ],
+    next: "HestaAsk",
+  },
+  HestaEither: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["fire", "wind"],
+    art: "HESTA_CLOSE",
+    texts: [
+      {
+        voice: "Hesta",
+        content:
+          '"I don\'t know anything either," you say.\n\nHesta looks at you properly for the first time. "No," she says. "I don\'t suppose that you do." She pulls the wet cloth off her neck, and tears it in half, and gives you the half that is cleaner. "Well. That is two of us."',
+      },
+    ],
+    next: "HestaAsk",
+  },
+  HestaWeather: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["fire", "wind"],
+    art: "HESTA_CLOSE",
+    do: { flags: { hestaAsked: true, hestaWeather: true } },
+    texts: [
+      {
+        voice: "Hesta",
+        content:
+          '"It is [[weather]]," says Hesta, as if you had asked her what rain was. "It is fire, or it is wind, or the ground shakes, or it is the rot. This was fire. You get up, and you see who is still there, and you find a broom. My mother has been through nine."',
+      },
+      {
+        voice: "Hesta",
+        note: "weather",
+        content:
+          '"And do they always leave a hole?" you say.\n\n"No," says Hesta. "That is new." She looks up at it, but not for long. "The big ones get names. This one is [[T\'Kr]]. It is easier to swear at a thing when it has got a name."',
+      },
+    ],
+    next: "HestaAsk",
+  },
+  // Third time of asking. She is very tired, and it comes out.
+  HestaPush: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["fire", "wind"],
+    art: "HESTA_CLOSE",
+    texts: [
+      {
+        voice: "Hesta",
+        content:
+          '"You must know something," you say. "You live here."\n\n"I know which wells have got ash in them," says Hesta. "I know that the roof on the corner is going to come down, and I know who will not leave until it does. What do you want me to say?"',
+      },
+    ],
+    choices: [
+      { text: "Who am I supposed to be?", next: "HestaSlip" },
+      { text: "Nothing. I'm sorry", next: "HestaAsk", do: { light: 1 } },
+    ],
+  },
+  HestaSlip: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["fire", "wind"],
+    art: "HESTA_CLOSE",
+    do: { flags: { hestaSlip: true } },
+    texts: [
+      {
+        voice: "Hesta",
+        note: "others",
+        content:
+          '"I [[don\'t know]]," says Hesta, so loudly that the boy with the saucepan turns around. "I don\'t know much about the dead, and I don\'t know anything about rifts. That is his business. He brings people in, from all sorts of places, and they stand there and look at their hands, exactly like that. And then they go off and do it, and mostly they do it well enough. That is all I know."',
+      },
+      {
+        ambience: ["fire", "heartbeat"],
+        voice: "Hesta",
+        content:
+          '"The [[dead]]?" you say.\n\nHesta does not answer. She bends down for the bucket, and then she sees that it is empty, and she stays there, holding the handle. "I have been up for two nights," she says. "I didn\'t know him. I only helped to carry him."',
+      },
+      {
+        art: "HANDS",
+        ambience: ["wind", "heartbeat"],
+        note: "dead",
+        content:
+          "You look at the scar across the left thumb. It is an old one, and it has healed very well. Somebody must have cleaned it, and tied it up, and told him not to use that hand for a week. [[He was dead this morning,]] you think. You close the hand, and it closes.",
+      },
+      {
+        ambience: ["fire", "wind"],
+        voice: "Hesta",
+        content:
+          '"You would have found out," says Hesta. She is not unkind about it. "You are standing up, and you are warm. It is a good deal more than he was." She looks at the line, and the line looks away. "Eat something," she says. "Please."',
       },
     ],
     next: "HestaAsk",
@@ -1066,11 +1278,13 @@ export const STORY = {
       '"The bazaar did not burn," says Eliza. "That is the strange part. When the sky tore, the market clock began to strike, and it never finished. Everybody who was in there is [[still]] in there. Standing up. With their eyes open."',
       {
         art: "HERBS",
+        note: "clock",
         content:
           '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust, and she goes on grinding.',
       },
       {
         show: "ElizaWorried",
+        note: "tobin",
         content:
           '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."',
       },
@@ -1202,12 +1416,14 @@ export const STORY = {
       '"The scroll at the top of your sight will open it," says Eliza. "If a place is marked, you can walk to it. Go to the [[Drowned Lantern]] before you do anything else. There is soup, and a fire, and you can sleep there as often as you like. Nobody should go in there on an empty stomach."',
       {
         when: (g) => g.annoyed.Eliza >= 1,
+        note: "alley",
         content:
           '"The only way into the bazaar is through the alley. Things have moved in there." There is a potion in her hand. She looks at it, and then she looks at you, and she puts it back in her apron.',
       },
       {
         do: { items: [["minor_health", 1]] },
         sound: "glass",
+        note: "alley",
         content:
           '"The only way into the bazaar now is through the alley." She gives you a potion, and closes your fingers around it. "Things have moved in there. They are not always the same ones."',
         when: (g) => !g.annoyed.Eliza && !g.flag("beastSlain"),
@@ -1215,6 +1431,7 @@ export const STORY = {
       {
         do: { items: [["minor_health", 1]] },
         sound: "glass",
+        note: "alley",
         content:
           '"The only way into the bazaar is through the alley. It has been quieter." She looks at the fresh cuts on your hands. She gives you a potion, and she does not ask.',
         when: (g) => !g.annoyed.Eliza && g.flag("beastSlain"),
@@ -2280,7 +2497,11 @@ export const STORY = {
       "You wait until you are sure it is dead. Then you wait a bit longer. Then you climb down into the hole.",
       "There is a sword at the bottom, wrapped in a grey traveling cloak. The blade is dark red and does not quite reflect the sky. [[Void Reaver]], says a voice that might be the amulet. It sounds as though it is remembering a friend.",
       "The cloak still has somebody's name stitched in the collar. You can't read the language, but you know what it is. It is what you put in a coat so that it finds its way home.",
-      "There is a page in the pocket, torn from a very small book. The handwriting is neat. [[Avatar the ninth. Chose light. Reached the chamber. Asked too many questions.]]",
+      {
+        note: "ninth",
+        content:
+          "There is a page in the pocket, torn from a very small book. The handwriting is neat. [[Avatar the ninth. Chose light. Reached the chamber. Asked too many questions.]]",
+      },
       "You read it several times. Then you count, carefully, what that makes you.",
     ],
     choices: [
@@ -2369,6 +2590,7 @@ export const STORY = {
       },
       {
         show: "ErasmusWarning",
+        note: "liar",
         content:
           '"What did he lie about?" you say.\n\n"I can\'t prove anything. He told me once that he can\'t swim. A week later he told me about a long swim that he had had, and how cold it was." He holds up one finger, and then he does not seem to know what to do with it. "It is not a crime. I only noticed."',
       },
@@ -2380,7 +2602,151 @@ export const STORY = {
           'He pours his glass into a small bottle, without spilling any, and puts the cork in. "Take it. I never touch it. I only like to have something to hold while I read," he says. "It goes down like a house falling over, but you will hit things much [[harder]]. And eat the soup. I have been looking at it all day, and it deserves somebody."',
       },
     ],
+    next: "ErasmusJournal",
+  },
+
+  // Optional. Everything important that you were told before this is already in it (data/journal.js).
+  ErasmusJournal: {
+    at: "DROWNED_LANTERN",
+    show: "Erasmus",
+    music: false,
+    ambience: ["fire"],
+    texts: (g) =>
+      g.flag("journalOffered") ?
+        [
+          {
+            show: "ErasmusSmile",
+            content:
+              '"I left it out," says Erasmus. The small brown book is on the corner of the table, on top of all of the others. "I thought that you would be back for it."',
+          },
+        ]
+      : [
+          {
+            show: "ErasmusSkeptical",
+            content:
+              '"One more thing," says Erasmus. "You will have noticed that people in this town are extremely [[annoying]]. You ask them where the well is, and they tell you about their mother\'s knee. By the time that they get to the well, you have forgotten that you were thirsty."',
+          },
+          {
+            sound: "page",
+            content:
+              'He takes a small brown book from the bottom of a pile, without moving the pile, and he pushes it across the table. "So you write down the part that matters, and you throw away the rest. It is empty, except for the first page. I did that one, so that you can see how it is done."',
+          },
+        ],
+    choices: [
+      {
+        text: "Take the journal",
+        next: "JournalTaken",
+        do: { items: [["journal", 1]], flags: { journalOffered: true } },
+      },
+      {
+        text: "I will remember it",
+        next: "TavernHub",
+        do: { flags: { journalOffered: true } },
+      },
+    ],
+  },
+  JournalTaken: {
+    at: "DROWNED_LANTERN",
+    show: "Erasmus",
+    music: false,
+    ambience: ["fire"],
+    texts: (g) => [
+      {
+        sound: "pen",
+        content:
+          "You borrow his pen, and you write fast, before you can forget any of it. You put down everything that you have been told since you woke up, in whatever order it comes. You had thought that there was a lot of it. It does not take up very much room.",
+      },
+      ...(g.flag("hestaSlip") ?
+        [
+          {
+            sound: "pen",
+            ambience: ["fire", "heartbeat"],
+            content:
+              "There is one line that takes you longer than the others. You write that he was dead. Then you see that you have written it in somebody else's handwriting. Of course you have. It is his hand.",
+          },
+        ]
+      : [
+          {
+            sound: "pen",
+            content:
+              "It is not your handwriting. It leans the wrong way, and it is neater than yours. You look at it, and then you go on.",
+          },
+        ]),
+      {
+        sound: "page",
+        content:
+          "You have always wanted one of these. The people in your books have a small one, in the inside pocket. They never get anybody to tell them the whole story. They get a bit of it here, and a bit of it there, and they put two of the bits [[next to each other]], and look at them for a long time.",
+      },
+      {
+        show: "ErasmusSkeptical",
+        content:
+          '"The book at the top of your sight will open it," says Erasmus. "Don\'t write down everything. If you write down everything, you are only another person who talks too much."',
+      },
+    ],
     next: "TavernHub",
+  },
+  ErasmusAsk: {
+    at: "DROWNED_LANTERN",
+    show: "Erasmus",
+    music: false,
+    ambience: ["fire"],
+    texts: [
+      'Erasmus holds up one finger until he has got to the end of the page. Then he puts a strip of paper in the book, and shuts it. "Yes?" he says.',
+    ],
+    choices: [
+      {
+        text: "Why does the weather have names?",
+        next: "ErasmusWeather",
+        when: (g) => !g.flag("askedWeather"),
+      },
+      {
+        text: "Have you seen this sword before?",
+        next: "ErasmusSword",
+        when: (g) => g.flag("ninth") && !g.flag("askedSword"),
+      },
+      {
+        text: "I'll take that journal",
+        next: "ErasmusJournal",
+        when: (g) => !g.has("journal"),
+      },
+      { text: "Nothing. Go on reading", next: "TavernHub" },
+    ],
+  },
+  ErasmusWeather: {
+    at: "DROWNED_LANTERN",
+    show: "Erasmus",
+    music: false,
+    ambience: ["fire"],
+    do: { flags: { askedWeather: true } },
+    texts: [
+      {
+        show: "ErasmusSkeptical",
+        content:
+          '"Because people like to have somebody to blame," says Erasmus. "There has always been weather. It is in the oldest book that I have got. But they will tell you that it was never as bad as this until the old [[Duke]]."',
+      },
+      {
+        content:
+          '"His father was the king of [[Orlenmark]], and he was thrown out. The new king was very polite about it. He made the son the Duke of Beggerit, which is the largest town in the country, and he expected to be thanked. The Duke never forgave him. Everything that he did for the rest of his life, he did to spite that man. Wars, some of it. We were standing underneath."',
+      },
+      {
+        show: "ErasmusWarning",
+        note: "duke",
+        content:
+          '"He outlived him, in the end. He even got the crown. Then the weather got worse, and it killed him, and people said that it had come for him." He turns the candle a little, so that it burns evenly. "They still call him the true king of Orlenmark, here. It is not a compliment."',
+      },
+      {
+        show: "ErasmusSkeptical",
+        content:
+          '"And the names?" you say.\n\n"The king had a wife, and he had children," says Erasmus. "People say that the Duke had them killed. It was never proved. I want you to notice that I said that." He lines up the edges of his books. "And some people say that the weather is the children."',
+      },
+      {
+        note: "children",
+        ambience: ["fire", "wind"],
+        content:
+          '"Then [[T\'Kr]]..." you say.\n\n"Was somebody\'s boy," says Erasmus. "So they say." He opens his book again, and he finds his place. It is some time before he turns the page.',
+      },
+    ],
+    next: "ErasmusAsk",
   },
   TavernHub: {
     at: "DROWNED_LANTERN",
@@ -2423,13 +2789,12 @@ export const STORY = {
       },
       {
         text: "Talk to Erasmus",
-        next: "ErasmusTalk",
-        when: (g) => !g.flag("erasmus"),
-      },
-      {
-        text: "Ask Erasmus about the sword",
-        next: "ErasmusSword",
-        when: (g) => g.flag("ninth") && !g.flag("askedSword"),
+        next: (g) => (g.flag("erasmus") ? "ErasmusAsk" : "ErasmusTalk"),
+        when: (g) =>
+          !g.flag("erasmus") ||
+          !g.flag("askedWeather") ||
+          !g.has("journal") ||
+          (g.flag("ninth") && !g.flag("askedSword")),
       },
       { text: "Open the map", action: "map" },
       {
@@ -2467,7 +2832,11 @@ export const STORY = {
         content:
           '"That has been in here before," he says. "On that very chair. A tall girl. She beat me at darts, twice, and she sang about it."',
       },
-      '"She was off to see the Keeper about something. She never came back for her change." He slides the sword across to you again with one finger, and he straightens the books that it was lying on. "It was four coins. I have still got them. If you see her, you might tell her so."',
+      {
+        note: "swordGirl",
+        content:
+          '"She was off to see the Keeper about something. She never came back for her change." He slides the sword across to you again with one finger, and he straightens the books that it was lying on. "It was four coins. I have still got them. If you see her, you might tell her so."',
+      },
     ],
     next: "TavernHub",
   },
@@ -3173,7 +3542,11 @@ export const STORY = {
     ...BAZAAR,
     show: "Sylas",
     texts: [
-      '"It all starts again, and four hundred people find out that their pockets are empty. I mean to be some way away by then." He looks at the crowd, and he goes on looking. "For some of them, something was already falling."',
+      {
+        note: "falling",
+        content:
+          '"It all starts again, and four hundred people find out that their pockets are empty. I mean to be some way away by then." He looks at the crowd, and he goes on looking. "For some of them, something was already falling."',
+      },
       {
         art: "BAZAAR_CROWD",
         voice: "Sylas",
@@ -3187,7 +3560,11 @@ export const STORY = {
     ...BAZAAR,
     show: "Sylas",
     texts: [
-      '"Two locks on the hall. The [[Crypt Key]] is in the chapel. You can get that one. It is dark and there are stairs, and I have a bad knee, on and off. But the [[Beast Talisman]] belongs to me. I found it. I found it in somebody\'s house, in a box, under a floor."',
+      {
+        note: "locks",
+        content:
+          '"Two locks on the hall. The [[Crypt Key]] is in the chapel. You can get that one. It is dark and there are stairs, and I have a bad knee, on and off. But the [[Beast Talisman]] belongs to me. I found it. I found it in somebody\'s house, in a box, under a floor."',
+      },
       {
         content:
           '"And I know a way in, under the streets. It will not see us coming. It will see [[you]], eventually, but by then I will be behind you."',
@@ -3200,6 +3577,7 @@ export const STORY = {
       },
       {
         show: "SylasSmirk",
+        note: "sylas",
         content:
           '"Half of whatever we find. That is the friendly price. There is no other price, I only call it that so that you feel special."',
       },
@@ -3802,7 +4180,11 @@ export const STORY = {
     ambience: ["hush"],
     do: { flags: { hoursSolved: true }, xp: 30 },
     texts: (g) => [
-      "Dawn's stone eyes shine, and for the length of one breath you see yourself from the outside. A borrowed face. A green light in the chest, like a hook. And a [[thread]] running from the hook, up through the roof and away, towards something that is holding the other end.",
+      {
+        note: "thread",
+        content:
+          "Dawn's stone eyes shine, and for the length of one breath you see yourself from the outside. A borrowed face. A green light in the chest, like a hook. And a [[thread]] running from the hook, up through the roof and away, towards something that is holding the other end.",
+      },
       "Then it is gone, and the door is rolling aside.",
       ...(g.flag("hoursMissed") ?
         []
@@ -3874,7 +4256,11 @@ export const STORY = {
     texts: [
       "It is quiet in the crypt. The smoke from all the candles has gathered under the ceiling, and it is turning there, slowly. The stain on the floor is only a stain. You take the key down from its nail, and it is so cold that it burns.",
       "On the altar there is a register. Weddings, births, deaths, three hundred years of them in a hundred different hands. The last page lists the people who came down here on the final morning. Somebody wrote it quickly, and got to forty-one.",
-      "Next to it is a second list, much shorter, in handwriting that you know by now. It is neat and very small. It is headed [[AVATARS]]. There are nine names, and nine crosses. Under them is a tenth line. It is still blank.",
+      {
+        note: "list",
+        content:
+          "Next to it is a second list, much shorter, in handwriting that you know by now. It is neat and very small. It is headed [[AVATARS]]. There are nine names, and nine crosses. Under them is a tenth line. It is still blank.",
+      },
     ],
     choices: [
       {
@@ -4324,6 +4710,7 @@ export const STORY = {
       {
         art: "VOID",
         ambience: ["drone"],
+        note: "vision",
         content:
           "You see a forest that whispers. A mage with glowing eyes, holding out her hand to you. A fortress in the sky, and something sitting on its throne. Two more lights, very far apart, and both of them are turning. Then you are only standing in a cave, holding a stone.",
       },
@@ -4543,7 +4930,7 @@ export const STORY = {
       g.flag("ninth") || g.flag("hasList") ?
         "You think of a grey cloak at the bottom of a hole, and nine neat crosses in a row. [[Asked too many questions.]]"
       : g.flag("erasmus") ?
-        "You think of a long, thin man by a window, laughing into his sleeve. [[Lovely man. Terrible liar.]]"
+        "You think of a man by a window, with his finger on the page. [[He is always very polite. He is also a liar.]]"
       : "You think of the bell, and the way that it looked at you. You wonder what you did to it.",
     ],
     choices: (g) => [
@@ -4614,7 +5001,7 @@ export const STORY = {
       {
         show: "place",
         content:
-          "It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. [[Kitchen,]] you think. [[Light off. Shoes off. Bed.]] You say it over to yourself in time with your steps, like a shopping list.",
+          "It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. [[Kitchen,]] you think. [[Light off. Shoes off. Bed.]] You say it over to yourself in time with your steps, like a shopping list. And then forty pages, in bed, with the lamp on. You have started to wonder about the doctor.",
       },
       "The shard is warm against your ribs. One. Two more to go. And at the other end of a thread that you cannot feel, somebody is reeling in, very slowly, and humming.",
       g.flag("brand") === "light" ?

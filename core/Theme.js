@@ -9,8 +9,14 @@ const ORIGINAL_HUE = 212;            // the blue the game was drawn in
 const ORIGINAL_SAT = 0.72;
 
 export const THEMES = {
-    Blue: '#4a90e2', Purple: '#9b5de5', Green: '#3fae6b', Teal: '#2fb5b0',
+    Purple: '#9b5de5', Blue: '#4a90e2', Green: '#3fae6b', Teal: '#2fb5b0',
     Red: '#d9433f', Rose: '#e0679b', Amber: '#d99a2b', Ash: '#8a8f98'
+};
+
+/** Drawn by hand instead of worked out: the violet of the splash screen, and the first blue of the game. */
+const EXACT = {
+    [THEMES.Purple]: { shift: 48, sat: 1, spread: 0.15 },      // the default. The same numbers are in styles/base.css
+    [THEMES.Blue]: { shift: 0, sat: 1, spread: 1 }
 };
 
 /** How far a colour is from the original blue: { shift, sat }. */
@@ -27,12 +33,11 @@ function measure(color) {
 }
 
 function saved() {
-    try { return JSON.parse(localStorage.getItem(KEY))?.color || THEMES.Blue; } catch { return THEMES.Blue; }
+    try { return JSON.parse(localStorage.getItem(KEY))?.color || THEMES.Purple; } catch { return THEMES.Purple; }
 }
 
 export function setTheme(color) {
-    const { shift, sat } = color === THEMES.Blue ? { shift: 0, sat: 1 } : measure(color);
-    const spread = color === THEMES.Blue ? 1 : 0.3;
+    const { shift, sat, spread } = EXACT[color] || { ...measure(color), spread: 0.3 };
     document.documentElement.style.setProperty('--theme-shift', shift);
     document.documentElement.style.setProperty('--theme-sat', sat);
     document.documentElement.style.setProperty('--theme-spread', spread);

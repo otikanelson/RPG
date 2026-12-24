@@ -19,9 +19,9 @@
 :root {
     /* The colour theme. Every blue and purple in these files is turned by --theme-shift degrees
        and made stronger or greyer by --theme-sat. --theme-spread keeps the shades of a new theme close
-       together. Set by core/Theme.js; 0, 1 and 1 are the original blue. */
-    --theme-shift: 0;
-    --theme-spread: 1;
+       together. Set by core/Theme.js. These three are the violet of the splash screen; 0, 1 and 1 are the first blue. */
+    --theme-shift: 48;
+    --theme-spread: 0.15;
     --theme-sat: 1;
 
     /* Color Palette */

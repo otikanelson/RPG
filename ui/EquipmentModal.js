@@ -75,6 +75,10 @@ class EquipmentModal {
                 if (healed) gameAudio.play('heal');
                 this.message(healed ? `You drink it. +${healed} health.` : 'You are already at full health.');
             }
+        } else if (item.opens) {                       // the journal: wait until this click is over, or it would close again
+            this.close();
+            setTimeout(() => document.dispatchEvent(new CustomEvent(`open-${item.opens}`)));
+            return;
         } else this.message(item.description);
         this.render();
     }

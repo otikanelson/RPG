@@ -21,6 +21,7 @@ const { STANCES, ACTIONS, MAX_FOCUS } = await import('../systems/BattleCalculati
 const value = (v) => (typeof v === 'function' ? v(g) : v);
 const { onTheRoad, atLevel, meet } = await import('../systems/Encounters.js');
 const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
+const { NOTES } = await import('../data/journal.js');
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -107,6 +108,8 @@ function playthrough(direct) {
         for (const t of texts) {
             const n = words(value(t.content));
             if (t.art && !VISUAL_ASSETS.SCENES[t.art] && !VISUAL_ASSETS.EXPRESSIONS[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
+            if (t.note && !NOTES[t.note]) throw new Error(`${key} writes a note that does not exist: ${t.note}`);
+            if (t.note) { noted.add(t.note); g.addNote(t.note); }
             if (/undefined|null|NaN/.test(value(t.content))) throw new Error(`Broken text in ${key}: ${value(t.content)}`);
             // Once Tobin is safe in the shop, nothing may still show him under the beam or talk about it.
             if (g.flag('tobin') === 'saved' && !/^Tobin/.test(key) && (/^TOBIN_/.test(t.art) || /\b(oak|the) beam\b/.test(value(t.content)))) throw new Error(`${key} still talks about Tobin and the beam after he was saved`);
@@ -151,6 +154,7 @@ function playthrough(direct) {
     throw new Error(`Never reached the end (last scene: ${key})`);
 }
 
+const noted = new Set();
 const longTexts = new Set();
 const levels = {};
 const won = {};
@@ -170,6 +174,8 @@ report('Exploring freely', false, 1500);
 const unreached = Object.keys(STORY).filter((k) => !reached.has(k));
 console.log(`\nScenes: ${Object.keys(STORY).length}, never reached: ${unreached.length ? unreached.join(', ') : 'none'}`);
 if (longTexts.size) console.log('Long screens:', [...longTexts].join(', '));
+const unwritten = Object.keys(NOTES).filter((id) => !noted.has(id));
+console.log(`Journal notes: ${Object.keys(NOTES).length}, never written: ${unwritten.length ? unwritten.join(', ') : 'none'}`);
 console.log('No dead links, no dead ends.');
 for (const boss of ['Blood Beast', 'Shard Warden']) {
     const list = levels[boss].sort((a, b) => a - b);
