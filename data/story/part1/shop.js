@@ -65,7 +65,7 @@ export const SHOP_SCENES = {
         }
       : g.flag("bazaarSeen") ?
         {
-          show: "RagnorSmirk",
+          show: "MerchantRagnor",
           content:
             "\"You've been inside,\" says Ragnor. It isn't a question. \"You're walking like them. Like you're waiting to be allowed.\" He pushes the good chair towards you with his foot.",
         }
@@ -106,7 +106,7 @@ export const SHOP_SCENES = {
 
   RagnorAdvice: {
     at: "MERCHANTS_SHOP",
-    show: "RagnorSmirk",
+    show: "MerchantRagnor",
     ...SHOP_SOUND,
     texts: (g) =>
       g.annoyed.Ragnor >= 2 ?
@@ -114,7 +114,11 @@ export const SHOP_SCENES = {
           '"Yes," says Ragnor. "Don\'t die in here." He turns a page of his ledger. When you go on standing there, he turns it back again, and reads it a second time.',
         ]
       : [
-          '"Advice is free. Good advice is on the second shelf." He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
+          {
+            show: "RagnorSmirk",
+            content: '"Advice is free. Good advice is on the second shelf."',
+          },
+          'He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
           '"Same with their guards. Hard ones want a heavy hand. Slanted ones want a deep thrust. If it goes to smoke on you, be [[quick]]. And change your footing. I\'ve buried three men who only knew the one stance, and I liked two of them."',
           '"And the thing in the great hall, they call it the Warden," he says. "It\'s the only one that stands between you and that shard. Hit it hard, and get out, and shut that sky for us."',
         ],
@@ -142,6 +146,7 @@ export const SHOP_SCENES = {
       : g.flag("tobin") === "robbed" ?
         [
           {
+            show: "ElizaTired",
             content:
               "She asks if you have seen him. You say that it is a big bazaar. Tobin's coins are very heavy in your pouch, and you have the odd feeling that she can hear them.",
             do:
@@ -165,7 +170,11 @@ export const SHOP_SCENES = {
         ]
       : g.flag("tobin") === "left" ?
         [
-          "You tell her that you saw him. You tell her that he looked peaceful. You do not tell her about the beam.",
+          {
+            show: "ElizaTired",
+            content:
+              "You tell her that you saw him. You tell her that he looked peaceful. You do not tell her about the beam.",
+          },
           {
             show: "ElizaWorried",
             content:
@@ -176,10 +185,10 @@ export const SHOP_SCENES = {
           {
             art: "ELIZA_GRIEF",
             content:
-              "You find her at the table with her face in her hands. When she hears you she takes them away, and she is smiling. It is a good smile. You would have believed it.",
+              "You find her at the table with her face in her hands. When she hears you she takes them away, and she is trying not to look tearful. You would almost have believed it.",
           },
           {
-            art: "ELIZA_GRIEF",
+            art: "ElizaTired",
             content:
               "\"He is twenty-three,\" she says. \"He thinks that he is a poet. He is not a poet. He rhymed 'heart' with 'cart' four times in one verse, and I told him so. That was the last thing I told him.\"",
           },

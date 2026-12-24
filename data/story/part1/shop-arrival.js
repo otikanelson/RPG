@@ -49,7 +49,7 @@ export const SHOP_ARRIVAL_SCENES = {
           "The world comes back in pieces. A ceiling hung with dead flowers. Something boiling. Two fingers on the inside of your wrist, and somebody counting under their breath.",
       },
       {
-        show: "ElizaWorried",
+        show: "ElizaTired",
         content:
           '"There you are," she says. She has hair the color of autumn leaves, and she has not slept. "I am [[Eliza]]. You were lying in the road. People were stepping over you."',
       },
@@ -59,13 +59,13 @@ export const SHOP_ARRIVAL_SCENES = {
           "She gives you a cup of water. You drink it, and she watches the whole way down, as if she were not sure that it would stay in.",
       },
       {
-        show: "RagnorSmirk",
+        show: "MerchantRagnor",
         sound: "pen",
         content:
           '"One blanket," says a man in the doorway. He is writing it down. "One cup. One cup of water." Then he looks up. "[[Ragnor]]. It\'s my floor that you were bleeding on."',
       },
       {
-        show: "ElizaSmirk",
+        show: "ElizaTired",
         content:
           '"He will not charge you," says Eliza. "He only likes to count things. It helps."',
       },
@@ -225,7 +225,11 @@ export const SHOP_ARRIVAL_SCENES = {
     show: "Eliza",
     ...SHOP_SOUND,
     texts: [
-      '"This is Beggerit," says Eliza. "What is left. There used to be lanterns across every street. My brother and I used to count them on the way home."',
+      {
+        show: "ElizaTired",
+        content:
+          '"This is Beggerit," says Eliza. "What is left. There used to be lanterns across every street. My brother and I used to count them on the way home."',
+      },
       {
         show: "MerchantRagnor",
         content:
@@ -322,12 +326,12 @@ export const SHOP_ARRIVAL_SCENES = {
     do: { flags: { askedTobin: true } },
     texts: [
       {
-        show: "ElizaHappy",
+        show: "ElizaTired",
         content:
           '"He gives things away," says Eliza. "He gave my winter boots to a man who already had boots. I asked him why, and he said that the man had looked at them."',
       },
       {
-        show: "RagnorSmirk",
+        show: "MerchantRagnor",
         content:
           '"He gave away a barrel of my nails," says Ragnor. "One at a time. To children. He told them that they were seeds."',
       },
@@ -346,7 +350,11 @@ export const SHOP_ARRIVAL_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { askedKeeper: true } },
     texts: [
-      '"He was the first to come," says Eliza. "It was the week after it happened. He sat with me for a whole afternoon. He wanted to know everything about Tobin. What he liked, and what he was afraid of. Nobody else had asked."',
+      {
+        show: "ElizaTired",
+        content:
+          '"He was the first to come," says Eliza. "It was the week after it happened. He sat with me for a whole afternoon. He wanted to know everything about Tobin. What he liked, and what he was afraid of. Nobody else had asked."',
+      },
       {
         show: "MerchantRagnor",
         content:

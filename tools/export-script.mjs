@@ -2,7 +2,7 @@
 // Run from the project folder:  node tools/export-script.mjs
 import { writeFileSync } from 'node:fs';
 import { GameLogic } from '../core/GameLogic.js';
-import { STORY } from '../data/story/part1/index.js';
+import { STORY, FIRST_SCENE } from '../data/story/part1/index.js';
 import * as ROAD_MONSTERS from '../data/monsters/roadMonsters.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 
@@ -28,7 +28,9 @@ const val = (v, g) => (typeof v === 'function' ? v(g) : v);
 const clean = (t) => String(t ?? '').replace(/\[\[(.*?)\]\]/gs, '**$1**');
 
 let out = '# Shadow of the Arcane\n\n## Part 1: The Shattered Bazaar\n\nLines marked *(varies)* only appear after certain choices.\n';
-for (const [key, scene] of Object.entries(STORY)) {
+// Start at the beginning of the story. The tavern guests and the road, which can come at any time, go last.
+const scenes = Object.entries(STORY), first = scenes.findIndex(([key]) => key === FIRST_SCENE);
+for (const [key, scene] of [...scenes.slice(first), ...scenes.slice(0, first)]) {
     if (key === 'PartOneEnd') continue;
     const lines = new Map(), choices = new Map();
     for (const g of states) {

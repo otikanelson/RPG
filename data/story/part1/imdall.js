@@ -161,7 +161,7 @@ export const IMDALL_SCENES = {
         content:
           '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. You will know it when you see it."',
       },
-      '"And then I go home?" you say.\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. Once the hole is shut, we can..." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."',
+      '"And then I go home?" you ask.\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. When you\'ve found all three shards, I will help you with the rift which pulled you away from home." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."',
     ],
     next: "ImdallAsk",
   },

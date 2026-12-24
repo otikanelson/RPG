@@ -113,6 +113,9 @@ function playthrough(direct) {
             if (/undefined|null|NaN/.test(value(t.content))) throw new Error(`Broken text in ${key}: ${value(t.content)}`);
             // Once Tobin is safe in the shop, nothing may still show him under the beam or talk about it.
             if (g.flag('tobin') === 'saved' && !/^Tobin/.test(key) && (/^TOBIN_/.test(t.art) || /\b(oak|the) beam\b/.test(value(t.content)))) throw new Error(`${key} still talks about Tobin and the beam after he was saved`);
+            // Eliza never smiles before her brother is home.
+            const shown = `${t.show || ''} ${t.art || ''} ${t.show || t.art ? '' : scene.show}`;
+            if (g.flag('tobin') !== 'saved' && /Eliza(Happy|Smirk)/.test(shown)) throw new Error(`${key}: Eliza smiles before Tobin is home`);
             // Nor may the shard or the gate mention him to somebody who never found him.
             if (!g.flag('tobin') && /^(ShardGate|TheShard)$/.test(key) && /red scarf|oak beam/.test(value(t.content))) throw new Error(`${key} mentions Tobin to a player who never found him`);
             if (n > 110) longTexts.add(`${key} (${n} words)`);

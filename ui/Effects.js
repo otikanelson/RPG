@@ -1,6 +1,7 @@
 /** Effects.js - floating numbers, corner notices, and messages about how people feel. */
 import { VISUAL_ASSETS } from '../systems/VisualAssets.js';
 import gameAudio from '../systems/GameAudio.js';
+import gameLogic from '../core/GameLogic.js';
 
 export function floatText(host, text, kind) {
     if (!host) return;
@@ -72,7 +73,9 @@ export function banner(text, kind, who = kind) {
     // One message per person at a time.
     el.dataset.who = who;
     banners.querySelector(`[data-who="${el.dataset.who}"]`)?.remove();
-    const face = VISUAL_ASSETS.FACES[`${who}:${{ mended: 'happy', grudge: 'cross' }[kind]}`] || VISUAL_ASSETS.FACES[who];
+    let mood = { mended: 'happy', grudge: 'cross' }[kind];
+    if (who === 'Eliza' && mood === 'happy' && gameLogic.flag('tobin') !== 'saved') mood = '';    // nothing to smile about yet
+    const face = VISUAL_ASSETS.FACES[`${who}:${mood}`] || VISUAL_ASSETS.FACES[who];
     el.innerHTML = `${face ? `<img src="${face}" alt="">` : ''}<span></span>`;
     el.querySelector('span').textContent = text;
     banners.appendChild(el);

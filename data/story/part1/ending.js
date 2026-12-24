@@ -59,7 +59,7 @@ export const ENDING_SCENES = {
               'Eliza sees you over his shoulder. She crosses the room and holds your borrowed face in both her hands, and she looks for you in it, right at the back, until she finds you. "Thank you," she says. "Whoever you are."',
           },
           {
-            show: "RagnorSmirk",
+            show: g.flag("greedy") ? "MerchantRagnor" : "RagnorSmirk",
             content:
               g.flag("greedy") ?
                 'Ragnor blows his nose like a trumpet. Then he puts twenty gold on the counter, next to the twenty that he gave you before. "I had you wrong," he says gruffly. "I don\'t often. Take it before I recover."'

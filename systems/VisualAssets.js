@@ -50,6 +50,7 @@ export const VISUAL_ASSETS = {
     },
     /**
      * The same person with another expression. A line asks for one by name: { show: 'ElizaHappy', content: '...' }
+     * Eliza never smiles before Tobin is home (check-story.mjs checks this), and Ragnor only smiles at his own jokes.
      * To add one, put the picture in Characters, and one line here: name: [who it is, picture].
      */
     EXPRESSIONS: {
@@ -57,6 +58,7 @@ export const VISUAL_ASSETS = {
         ElizaHappy: ['Eliza', img('Characters/ElizaHappy.webp')],
         ElizaSmirk: ['Eliza', img('Characters/ElizaSmirk.webp')],
         ElizaWorried: ['Eliza', img('Characters/ElizaWorried.webp')],
+        ElizaTired: ['Eliza', img('Characters/ElizaTired.webp')],      // her head on the table: the usual one until Tobin is home
         ElizaAnnoyed: ['Eliza', img('Characters/ElizaAnnoyed.webp')],
         SylasSmirk: ['Sylas', img('Characters/SylasSmirk.webp')],
         SylasAnnoyed: ['Sylas', img('Characters/SylasAnnoyed.webp')],
@@ -75,7 +77,6 @@ export const VISUAL_ASSETS = {
         Ragnor: img('Characters/Faces/FaceRagnor.webp'),
         Eliza: img('Characters/Faces/FaceEliza.webp'),
         // The same faces in another mood: 'Name:happy' when they forgive you, 'Name:cross' when you have been rude.
-        'Ragnor:happy': img('Characters/Faces/FaceRagnorSmirk.webp'),
         'Eliza:happy': img('Characters/Faces/FaceElizaHappy.webp'),
         'Eliza:cross': img('Characters/Faces/FaceElizaAnnoyed.webp'),
         'Sylas:happy': img('Characters/Faces/FaceSylasSmirk.webp'),

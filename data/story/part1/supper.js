@@ -56,7 +56,10 @@ export const SUPPER_SCENES = {
         content:
           '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
       },
-      { show: "Eliza", content: '"Do you remember your mother\'s voice?"' },
+      {
+        show: "ElizaTired",
+        content: '"Do you remember your mother\'s voice?"',
+      },
     ],
     choices: [
       {
@@ -160,8 +163,16 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { heardLantern: true } },
     texts: [
-      '"It was lighter," says Eliza. She thinks about it. "There were forty-one lanterns between the school and this door. Tobin counted them out loud every evening, and if he lost count we had to go back to the first one and start again."',
-      '"There was a man who lit them. Everybody called him Wick. I don\'t think that anybody ever asked him what his name was. He had a pole that was taller than the houses, and he said good evening to every lamp. Not to us. To the lamps."',
+      {
+        show: "ElizaTired",
+        content:
+          '"It was lighter," says Eliza. She thinks about it. "There were forty-one lanterns between the school and this door. Tobin counted them out loud every evening, and if he lost count we had to go back to the first one and start again."',
+      },
+      {
+        show: "ElizaTired",
+        content:
+          '"There was a man who lit them. Everybody called him Wick. I don\'t think that anybody ever asked him what his name was. He had a pole that was taller than the houses, and he said good evening to every lamp. Not to us. To the lamps."',
+      },
     ],
     choices: [
       { text: "Did Tobin really lose count?", next: "LanternTobin" },
@@ -175,9 +186,9 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     texts: [
       {
-        show: "ElizaSmirk",
+        show: "ElizaTired",
         content:
-          '"No," says Eliza. "He could count perfectly well." She smiles at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."',
+          '"No," says Eliza. "He could count perfectly well." She looks at her bowl. "It was the winter that our mother died. He had worked out that for as long as we were still walking home, we had not got there yet. And if we had not got there yet, then it had not happened."',
       },
       {
         show: "ElizaWorried",
@@ -198,7 +209,11 @@ export const SUPPER_SCENES = {
     show: "Eliza",
     ...SHOP_SOUND,
     texts: [
-      '"He had done about half of them when the sky tore," says Eliza. "I was at the window. I saw him look up at it. He looked for quite a long time. And then he picked up his ladder, and he went on to the next lamp."',
+      {
+        show: "ElizaTired",
+        content:
+          '"He had done about half of them when the sky tore," says Eliza. "I was at the window. I saw him look up at it. He looked for quite a long time. And then he picked up his ladder, and he went on to the next lamp."',
+      },
       {
         show: "ElizaWorried",
         content:
@@ -250,7 +265,7 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     texts: [
       {
-        show: "RagnorSmirk",
+        show: "MerchantRagnor",
         content:
           '"She was. That\'s the thing. My grandfather went by there every evening, and he said that you never saw a happier house."',
       },
@@ -415,7 +430,7 @@ export const SUPPER_SCENES = {
               "You carry the bowls to the basin. She washes, and you dry. She stops at the one that nobody ate from, and holds it under the water for longer than it needs.",
           },
           {
-            show: "ElizaSmirk",
+            show: "Eliza",
             do: { items: [["minor_health", 1]] },
             content:
               '"The others never stayed until the end of the meal," she says. "They were always in such a hurry to be brave." She dries her hands, and takes a small bottle off the shelf, and puts it in your pocket herself.',
