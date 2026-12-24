@@ -14,6 +14,9 @@ import journal from '../ui/Journal.js';
 import battlePreparation from '../systems/BattlePreparation.js';
 import battleManager from '../systems/BattleLogic.js';
 import mapManager from '../systems/MapManager.js';
+import { readAhead } from '../systems/PictureLoader.js';
+import { STORY, FIRST_SCENE } from '../data/story/part1.js';
+import { CHARACTERS } from '../managers/CharacterManager.js';
 
 textManager.init();
 characterManager.init();
@@ -44,6 +47,7 @@ if (splash) {
     // The first screen: Start goes full screen and the game begins underneath it.
     const page = document.getElementById('gamePage');
     page.inert = true;
+    readAhead(FIRST_SCENE, STORY, CHARACTERS);      // the first pictures arrive while this screen is being read
     const leave = (fresh) => {
         if (splash.classList.contains('hidden')) return;
         // Some phones have no full screen. The game starts all the same.

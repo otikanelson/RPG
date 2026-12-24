@@ -16,7 +16,7 @@ const L = VISUAL_ASSETS.LOCATIONS;
 
 export const MAP_LOCATIONS = {
     ASHEN_ROAD: {
-        name: 'Ashen Road', icon: '🛤️', x: 8, y: 76, connections: ['TOWN_SQUARE'], art: L.JOURNEY,
+        name: 'Ashen Road', icon: '🛤️', x: 8, y: 76, connections: ['TOWN_SQUARE'], art: L.ASHEN_ROAD,
         about: 'The winding way out of Beggerit. Nobody has walked it since the fires.',
         scene: () => 'RoadRevisit'
     },
@@ -84,7 +84,7 @@ export const MAP_LOCATIONS = {
         scene: (g) => (g.flag('hallAt') === 'near' ? 'HallFar' : g.flag('hallAt') || g.flag('gateSeen') ? 'ShardGate' : 'HallWalk')
     },
     EAST_GATE: {
-        name: 'East Gate', icon: '🌲', x: 93, y: 17, connections: [], art: L.JOURNEY,
+        name: 'East Gate', icon: '🌲', x: 93, y: 17, connections: [], art: L.EAST_GATE,
         about: 'The last wall before the forest. The trees on the other side are whispering.',
         scene: () => 'EndSequence'
     }

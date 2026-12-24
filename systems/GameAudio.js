@@ -119,6 +119,8 @@ class GameAudio {
     // ---------- background sounds: wind, fire, rain, heartbeat, drone ----------
     /** Fade to exactly these sounds. Ones already playing carry on without a restart. */
     setAmbience(names) {
+        const cut = names.includes('cut');          // stop at once, as if somebody had shut a door
+        names = names.filter((name) => name !== 'cut');
         this.wantedAmbience = names;
         if (!this.unlocked) return;
         const ctx = names.length || Object.keys(this.ambience).length ? this.context() : null;
@@ -130,8 +132,8 @@ class GameAudio {
         }
         for (const [name, bed] of Object.entries(this.ambience)) {
             if (names.includes(name)) continue;
-            bed.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
-            setTimeout(bed.stop, 2500);
+            bed.gain.gain.setTargetAtTime(0, ctx.currentTime, cut ? 0.02 : 0.5);
+            setTimeout(bed.stop, cut ? 300 : 2500);
             delete this.ambience[name];
         }
         for (const name of names) {

@@ -15,7 +15,7 @@
  * A line can also change what you see and hear:
  *   { art: 'HANDS_ASH',             main picture, from VISUAL_ASSETS.SCENES
  *     voice: "V'ial Imdall",        small face over the picture ('?' = speech bubble)
- *     ambience: ['wind', 'drone'],  background sounds, kept until changed ([] = silence)
+ *     ambience: ['wind', 'drone'],  background sounds, kept until changed ([] = fade to silence, ['cut'] = silence at once)
  *     sound: 'pen',                 one sound as the line starts
  *     note: 'weather',              written in the journal once the line has been read (data/journal.js)
  *     content: '...' }
@@ -33,6 +33,8 @@ import { meet } from './Encounters.js';
 import { lookOf } from './PlaceLooks.js';
 import { notify, tellMood, tellDifficulty, banner } from '../ui/Effects.js';
 import { STORY } from '../data/story/part1.js';
+import { CHARACTERS } from '../managers/CharacterManager.js';
+import { readAhead } from './PictureLoader.js';
 
 const value = (v) => (typeof v === 'function' ? v(gameLogic) : v);
 
@@ -58,6 +60,7 @@ class DialogueEngine {
         this.sceneKey = key;
         this.inHub = false;
 
+        readAhead(key, STORY, CHARACTERS);
         if (scene.at) mapManager.arrive(scene.at);
         this.apply(scene.do);
         // 'place' in an ambience list means: whatever this place sounds like today.

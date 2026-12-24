@@ -13,7 +13,7 @@ import { atLevel } from '../systems/Encounters.js';
 
 const C = VISUAL_ASSETS.CHARACTERS;
 
-const CHARACTERS = {
+export const CHARACTERS = {
     "V'ial Imdall": {
         name: "V'ial Imdall", image: C.VIAL_IMDALL, rank: 'Keeper',
         description: "Keeper of Beggerit. An old man with a pipe, a small book and sleeves that are too short. He asks after everybody, and he remembers what they say.",
@@ -57,8 +57,18 @@ class CharacterManager {
     mount(data) {
         const old = [...this.panel.children];
         this.current = new CharacterComponent(data);
-        this.panel.append(this.current.element);
-        setTimeout(() => old.forEach((card) => card.remove()), old.length ? 700 : 0);
+        const { element } = this.current;
+        this.panel.append(element);
+        if (!old.length) return;
+        // Keep the old picture until the new one has really arrived. After three seconds, change anyway.
+        element.classList.add('arriving');
+        const show = () => {
+            if (!element.classList.contains('arriving')) return;
+            element.classList.remove('arriving');
+            setTimeout(() => old.forEach((card) => card.remove()), 700);
+        };
+        element.querySelector('img').decode().then(show, show);
+        setTimeout(show, 3000);
     }
 
     /** Pick the panel for a line: its own picture, a character, a monster, or the place itself. */

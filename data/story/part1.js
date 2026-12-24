@@ -309,12 +309,13 @@ export const STORY = {
   PrologueShut: {
     place: SHOP,
     music: false,
-    ambience: ["drone", "heartbeat"],
+    ambience: ["cut"],
     art: "BOOK_CLOSED",
     texts: [
       "You close it, and hold it closed with both hands. You can feel it breathing.",
       {
         art: "DESK_GLOWING",
+        ambience: ["drone", "heartbeat"],
         sound: "page",
         content:
           "It waits until you are tired. Then it opens, gently, like a door opened by someone who knows that you are standing behind it.",
@@ -4994,7 +4995,7 @@ export const STORY = {
       },
     },
     texts: (g) => [
-      "The East Gate is two stone towers with nothing in between them. The doors are lying in the road where they fell. There is a guard's hut, with two chairs in it and two cups, and beyond that there is long wet grass, and then the trees.",
+      "There is not much left of the East Gate. The towers have come down across the road, and the doors are lying where they fell. There is a guard's hut, with two chairs in it and two cups. Beyond that the ground is black and wet, and the trees that are still standing have no branches. The real forest begins behind them, where it is already dark.",
       g.flag("lamp") === "notYet" ?
         "You leave Beggerit by the East Gate as the lamps come on. They come on one at a time, a little way apart, and you do not see who is lighting them. Behind you there are voices, and hammering, and somebody singing a dirty song about a bishop. In front of you, the road goes in under the trees."
       : "You leave Beggerit by the East Gate as the lamps come on. Behind you there are voices, and hammering, and somebody singing a filthy song about a bishop. In front of you, the road goes in under the trees.",

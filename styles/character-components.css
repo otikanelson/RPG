@@ -15,6 +15,7 @@
 .hide-character .stage { display: none; }
 #characterInfo, .stage-card, .stage-art { position: absolute; inset: 0; }
 .stage-card { animation: fadeIn 0.5s ease; }
+.stage-card.arriving { opacity: 0; animation: none; pointer-events: none; }      /* its picture is still loading */
 
 .stage-art img {
     display: block;
