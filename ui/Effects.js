@@ -44,10 +44,18 @@ export function tellMood(changes) {
     }
 }
 
-/** Tell the player that an answer has made the game harder or easier. */
+/**
+ * An answer has made the game harder or easier. Only a tiny, faint note in the corner of the picture,
+ * without a sound, for players who look closely. It is not one of the messages about how people feel.
+ */
 export function tellDifficulty(change) {
-    if (change > 0) banner('Difficulty increased', 'harder');
-    else if (change < 0) banner('Difficulty reduced', 'easier');
+    if (!change) return;
+    document.querySelector('.difficulty-note')?.remove();
+    const el = document.createElement('div');
+    el.className = 'difficulty-note';
+    el.textContent = change > 0 ? 'difficulty increased' : 'difficulty reduced';
+    (document.querySelector('.stage') || document.body).appendChild(el);
+    setTimeout(() => el.remove(), 5000);
 }
 
 let banners;
@@ -61,13 +69,13 @@ export function banner(text, kind, who = kind) {
     (document.querySelector('.stage') || document.body).appendChild(banners);
     const el = document.createElement('div');
     el.className = `mood-banner ${kind}`;
-    // One message per person at a time, and one about the difficulty.
-    el.dataset.who = /harder|easier/.test(kind) ? 'difficulty' : who;
+    // One message per person at a time.
+    el.dataset.who = who;
     banners.querySelector(`[data-who="${el.dataset.who}"]`)?.remove();
     const face = VISUAL_ASSETS.FACES[`${who}:${{ mended: 'happy', grudge: 'cross' }[kind]}`] || VISUAL_ASSETS.FACES[who];
-    el.innerHTML = `${face ? `<img src="${face}" alt="">` : ''}${/harder|easier/.test(kind) ? `<b aria-hidden="true">${kind === 'harder' ? '▲' : '▼'}</b>` : ''}<span></span>`;
+    el.innerHTML = `${face ? `<img src="${face}" alt="">` : ''}<span></span>`;
     el.querySelector('span').textContent = text;
     banners.appendChild(el);
-    gameAudio.play(kind === 'grudge' || kind === 'harder' ? 'thud' : 'heal');
+    gameAudio.play(kind === 'grudge' ? 'thud' : 'heal');
     setTimeout(() => el.remove(), 9000);
 }

@@ -63,7 +63,8 @@ class CharacterManager {
 
     /** Pick the panel for a line: its own picture, a character, a monster, or the place itself. */
     showScene(node, placeId) {
-        const who = node.show;
+        // A person's expression works in either place: show: 'ElizaWorried' or art: 'ElizaWorried'.
+        const who = CHARACTERS[node.art] ? node.art : node.show;
         const place = node.place || { ...MAP_LOCATIONS[placeId], ...lookOf(gameLogic, placeId) };
         const art = VISUAL_ASSETS.SCENES[node.art];
         if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: '' });

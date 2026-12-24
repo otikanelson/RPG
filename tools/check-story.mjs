@@ -106,7 +106,7 @@ function playthrough(direct) {
         const texts = value(scene.texts).map((t) => (typeof t === 'object' ? t : { content: t })).filter((t) => !t.when || t.when(g));
         for (const t of texts) {
             const n = words(value(t.content));
-            if (t.art && !VISUAL_ASSETS.SCENES[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
+            if (t.art && !VISUAL_ASSETS.SCENES[t.art] && !VISUAL_ASSETS.EXPRESSIONS[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
             if (/undefined|null|NaN/.test(value(t.content))) throw new Error(`Broken text in ${key}: ${value(t.content)}`);
             // Once Tobin is safe in the shop, nothing may still show him under the beam or talk about it.
             if (g.flag('tobin') === 'saved' && !/^Tobin/.test(key) && (/^TOBIN_/.test(t.art) || /\b(oak|the) beam\b/.test(value(t.content)))) throw new Error(`${key} still talks about Tobin and the beam after he was saved`);

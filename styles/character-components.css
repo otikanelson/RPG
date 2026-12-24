@@ -75,11 +75,24 @@
 }
 
 .mood-banner.mended { border-color: #4fae6a; background: rgba(5, 24, 12, 0.94); color: #d5f5dd; }
-.mood-banner.harder { border-color: #e58a2b; background: rgba(38, 18, 3, 0.94); color: #ffe2bd; }
-.mood-banner.easier { border-color: #4a90e2; background: rgba(4, 16, 38, 0.94); color: #d3e6ff; }
-.mood-banner b { padding: 6px 0 6px 8px; font-family: sans-serif; }
 .mood-banner img { width: 52px; height: 57px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
 
+/* "difficulty increased" - tiny and faint, tucked into the top corner. Easy to miss on purpose. */
+.difficulty-note {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 5;
+    color: #cbbfa8;
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0;
+    text-shadow: 0 1px 2px #000;
+    pointer-events: none;
+    animation: noteFade 4.5s ease;
+}
+
+@keyframes noteFade { 15%, 70% { opacity: 0.45; } }
 @keyframes moodIn { from { transform: translateY(-24px); opacity: 0; } }
 @keyframes moodOut { to { opacity: 0; } }
 
