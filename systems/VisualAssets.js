@@ -162,6 +162,17 @@ export const VISUAL_ASSETS = {
         STREET_RUINS: img('Locations/StreetRuins.webp')
     },
     /**
+     * Pictures that are a portrait of somebody. While that person is talking, the small face box stays away,
+     * because you can already see them. When you add a portrait to SCENES, add it here too.
+     */
+    PORTRAITS: {
+        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
+        TAVERN_NAN: 'Nan', TAVERN_PELL: 'Pell', TAVERN_DUNSTAN: 'Dunstan', TAVERN_CORBET: 'Corbet',
+        TAVERN_EMMERICH: 'Sir Emmerich', TAVERN_TAM: 'Tam Voll', TAVERN_GARRICK: 'Garrick',
+        ARMOURED_MAN: 'The armoured man', TOBIN_LOOKING: 'Tobin', TOBIN_FALLEN: 'Tobin', SYLAS_HIDDEN: 'Sylas',
+        IMDALL_REACH: "V'ial Imdall", IMDALL_PIPE: "V'ial Imdall", LAMP_MAN: '?'
+    },
+    /**
      * Small screens show only a strip of the picture. This says how far down that strip sits
      * (0% top, 100% bottom), for pictures whose subject is low in the frame.
      */

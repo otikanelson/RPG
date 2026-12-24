@@ -67,6 +67,7 @@ class CharacterManager {
         const who = CHARACTERS[node.art] ? node.art : node.show;
         const place = node.place || { ...MAP_LOCATIONS[placeId], ...lookOf(gameLogic, placeId) };
         const art = VISUAL_ASSETS.SCENES[node.art];
+        this.inPicture = art ? VISUAL_ASSETS.PORTRAITS[node.art] : CHARACTERS[who]?.name.replace('Merchant ', '');
         if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: '' });
         if (CHARACTERS[who]) return this.mount({ ...this.inMood(who), kind: 'character' });
         if (MONSTERS[who]) return this.showMonster(MONSTERS[who]);
@@ -82,11 +83,15 @@ class CharacterManager {
         return { ...base, rank: ['', 'Annoyed with you', "Doesn't trust you"][step], mood: step };
     }
 
-    /** The small box over the picture. A name shows that face, '?' a speech bubble, nothing hides it. */
+    /**
+     * The small box over the picture. A name shows that face, '?' a speech bubble, nothing hides it.
+     * It also stays hidden when the big picture is already a portrait of whoever is talking.
+     */
     showSpeaker(name) {
         const face = VISUAL_ASSETS.FACES[name];
-        this.speaker.hidden = !name;
-        if (!name) return;
+        const here = this.inPicture && (name === '?' || name?.split(':')[0] === this.inPicture);
+        this.speaker.hidden = !name || !!here;
+        if (this.speaker.hidden) return;
         this.speaker.innerHTML = face ? `<img src="${face}" alt="">` : BUBBLE;
         this.speaker.setAttribute('aria-label', `Speaking: ${face ? name.split(':')[0] : 'someone unknown'}`);
     }
