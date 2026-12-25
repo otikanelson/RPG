@@ -59,6 +59,7 @@ export const VISUAL_ASSETS = {
         ElizaSmirk: ['Eliza', img('Characters/ElizaSmirk.webp')],
         ElizaWorried: ['Eliza', img('Characters/ElizaWorried.webp')],
         ElizaTired: ['Eliza', img('Characters/ElizaTired.webp')],      // her head on the table: the usual one until Tobin is home
+        ElizaGrief: ['Eliza', img('Characters/ElizaGrief.webp')],      // her head on the table: the usual one until Tobin is home
         ElizaAnnoyed: ['Eliza', img('Characters/ElizaAnnoyed.webp')],
         SylasSmirk: ['Sylas', img('Characters/SylasSmirk.webp')],
         SylasAnnoyed: ['Sylas', img('Characters/SylasAnnoyed.webp')],

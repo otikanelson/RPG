@@ -49,11 +49,12 @@ export const SHOP_ARRIVAL_SCENES = {
           "The world comes back in pieces. A ceiling hung with dead flowers. Something boiling. Two fingers on the inside of your wrist, and somebody counting under their breath.",
       },
       {
-        show: "ElizaTired",
+        show: "ElizaGrief",
         content:
           '"There you are," she says. She has hair the color of autumn leaves, and she has not slept. "I am [[Eliza]]. You were lying in the road. People were stepping over you."',
       },
       {
+        show: "ElizaGrief",
         sound: "glass",
         content:
           "She gives you a cup of water. You drink it, and she watches the whole way down, as if she were not sure that it would stay in.",
@@ -226,22 +227,23 @@ export const SHOP_ARRIVAL_SCENES = {
     ...SHOP_SOUND,
     texts: [
       {
-        show: "ElizaTired",
+        show: "ElizaGrief",
         content:
-          '"This is Beggerit," says Eliza. "What is left. There used to be lanterns across every street. My brother and I used to count them on the way home."',
+          '"You are in [[Beggerit]], and this is my father\'s store," says Eliza. "What is left. There were lanterns across every street. My brother and I used to count them on our way home."',
       },
       {
         show: "MerchantRagnor",
         content:
-          '"Then [[T\'Kr]] came through," says Ragnor. "Went over us the way a cart goes over a frog. I don\'t think it knew. There was one in my grandfather\'s time as well. You sweep up."',
+          '"Then a Weather - [[T\'kr]] came through" says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There was one in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms needs sweeping"',
       },
       {
+        show: "ElizaTired",
         voice: "Ragnor",
         content:
           '"It left a hole in the sky," he says. "The Keeper says that it takes three shards to shut it. One of them is in our own bazaar. I\'d get it myself, if I had the knees."',
       },
       {
-        show: "ElizaWorried",
+        show: "ElizaGrief",
         content:
           '"Most people got out. Not all of them." She folds a cloth in half, and then in half again, until it will not go any smaller. "The Keeper is writing everybody down. He has been very kind about it. He came here himself."',
       },

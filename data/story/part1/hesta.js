@@ -170,13 +170,13 @@ export const HESTA_SCENES = {
       {
         voice: "Hesta",
         content:
-          '"It is [[weather]]," says Hesta, as if you had asked her what rain was. "It is fire, or it is wind, or the ground shakes, or it is the rot. This was fire. You get up, and you see who is still there, and you find a broom. My mother has been through nine."',
+          '"He is [[weather]]," Hesta says, as if you\'d asked her what rain was. "There was fire, and times the very ground trembles. Doesn\'t rot well in beggerit, bless the stars for that. Once it passes, you pick yourself up, see who is left standing, and take to a broom. I know souls who\'ve seen enough of it to lose their hatred."',
       },
       {
         voice: "Hesta",
         note: "weather",
         content:
-          '"And do they always leave a hole?" you say.\n\n"No," says Hesta. "That is new." She looks up at it, but not for long. "The big ones get names. This one is [[T\'Kr]]. It is easier to swear at a thing when it has got a name."',
+          '"And do they always leave a hole?" you say.\n\n"No," says Hesta. "Not always" She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger at her for a minute like the sentence didn\'t end. "It is easier to swear at a thing when it has got a name."',
       },
     ],
     next: "HestaAsk",
@@ -221,7 +221,7 @@ export const HESTA_SCENES = {
           '"The [[dead]]?" you say.\n\nHesta does not answer. She bends down for the bucket, and then she sees that it is empty, and she stays there, holding the handle. "I have been up for two nights," she says. "I didn\'t know him. I only helped to carry him."',
       },
       {
-        art: "HANDS",
+        art: "HANDS_ASH",
         ambience: ["wind", "heartbeat"],
         note: "dead",
         content:
@@ -268,7 +268,7 @@ export const HESTA_SCENES = {
       {
         voice: "Hesta",
         content:
-          '"Go on, then," says Hesta. "Shut that hole, and I will never carry another bucket as long as I live."',
+          '"Go on, then," says Hesta. "Shut that hole, and do your part, maybe do it well enough that I will never carry another bucket again as long as I live."',
       },
       {
         art: "STREET_BURNING",
