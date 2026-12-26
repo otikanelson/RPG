@@ -78,8 +78,8 @@ class CharacterManager {
         const place = node.place || { ...MAP_LOCATIONS[placeId], ...lookOf(gameLogic, placeId) };
         const art = VISUAL_ASSETS.SCENES[node.art];
         this.inPicture = art ? VISUAL_ASSETS.PORTRAITS[node.art] : CHARACTERS[who]?.name.replace('Merchant ', '');
-        if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: '' });
-        if (CHARACTERS[who]) return this.mount({ ...this.inMood(who), kind: 'character' });
+        if (art) return this.mount({ kind: 'location', name: place.name, image: art, focus: VISUAL_ASSETS.FOCUS[node.art], description: node.place?.about || '' });
+        if (CHARACTERS[who]) return this.mount({ ...this.inMood(who), ...(node.place?.about ? { rank: node.place.about } : {}), kind: 'character' });
         if (MONSTERS[who]) return this.showMonster(MONSTERS[who]);
         return this.mount({ kind: 'location', name: place.name, image: place.art, focus: place.focus, description: place.about });
     }

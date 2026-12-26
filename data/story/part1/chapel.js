@@ -184,7 +184,7 @@ export const CHAPEL_SCENES = {
     music: false,
     ambience: ["hush"],
     texts: [
-      "The pen in Midnight's hand scratches once across the stone page. You cannot see what he writes. You think you could guess.",
+      "The pen in Midnight's hand scratches once across the stone page. You cannot see what he writes. You could probably guess.",
       '"Last came a [[stranger]], from very far away. The stranger wore a face that belonged to somebody else, and did not know it. They asked us nothing at all. They should have. Which of us must answer the question they did not ask?"',
       "It is very quiet. All four of the saints appear to be looking at you.",
     ],
@@ -332,7 +332,7 @@ export const CHAPEL_SCENES = {
     ambience: ["hush"],
     do: { heal: 25 },
     texts: [
-      "It takes a while. You get some of them wrong, probably. When you say the last one, all the candles in the chapel lean towards you, just slightly, as if someone has let out a breath. The ache in your arms is not as bad as it was.",
+      "It takes a while. You get some of them wrong, probably. After the last one, all the candles in the chapel lean towards you, just slightly, as if someone has let out a breath. The ache in your arms is not as bad as it was.",
     ],
     next: "ChapelLeave",
   },

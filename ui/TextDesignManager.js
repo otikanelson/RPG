@@ -3,6 +3,8 @@
  * Nothing else writes to either of them, so they can't fight over the screen.
  *
  * Text markup: [[words]] are highlighted. A blank line starts a new paragraph.
+ *   <<"What part?">>        the player says it. It gets its own color, so nobody has to write "you say".
+ *   ((That was quick.))     the player thinks it. It is slanted, so nobody has to write "you think".
  */
 import gameAudio from '../systems/GameAudio.js';
 
@@ -56,24 +58,14 @@ class TextManager {
         // Build everything at once but hidden, then reveal letter by letter. The box
         // keeps its final shape, so lines never jump while typing.
         const letters = [];
-        for (const part of text.split(/(\[\[[\s\S]*?\]\])/)) {
-            const marked = part.startsWith('[[');
-            const holder = document.createElement('span');
-            if (marked) holder.className = 'highlighted-text pending';
-            const plain = marked ? part.slice(2, -2) : part;
-            if (marked) {
-                holder.textContent = plain;
-                letters.push({ show: () => holder.classList.remove('pending'), cost: 4 });
-            } else {
-                for (const word of plain.split(/(\s+)/)) {
-                    const el = document.createElement('span');
-                    el.className = 'pending';
-                    el.textContent = word;
-                    holder.appendChild(el);
-                    letters.push({ show: () => el.classList.remove('pending'), cost: word.length });
-                }
+        for (const [, said, thought, plain] of text.matchAll(/<<([\s\S]*?)>>|\(\(([\s\S]*?)\)\)|((?:(?!<<|\(\()[\s\S])+)/g)) {
+            let host = this.box;
+            if (said || thought) {
+                host = document.createElement('span');
+                host.className = said ? 'player-says' : 'player-thinks';
+                this.box.appendChild(host);
             }
-            this.box.appendChild(holder);
+            this.build(said || thought || plain, host, letters);
         }
 
         this.setHint('SPACE or click to skip');
@@ -101,9 +93,31 @@ class TextManager {
         });
     }
 
+    /** Put words into the box, still hidden. Highlighted ones appear all at once, the others one after another. */
+    build(text, host, letters) {
+        for (const part of text.split(/(\[\[[\s\S]*?\]\])/)) {
+            const marked = part.startsWith('[[');
+            const holder = document.createElement('span');
+            if (marked) {
+                holder.className = 'highlighted-text pending';
+                holder.textContent = part.slice(2, -2);
+                letters.push({ show: () => holder.classList.remove('pending'), cost: 4 });
+            } else {
+                for (const word of part.split(/(\s+)/)) {
+                    const el = document.createElement('span');
+                    el.className = 'pending';
+                    el.textContent = word;
+                    holder.appendChild(el);
+                    letters.push({ show: () => el.classList.remove('pending'), cost: word.length });
+                }
+            }
+            host.appendChild(holder);
+        }
+    }
+
     /**
      * Show buttons and wait for one. Resolves with the picked choice.
-     * choice: { text, hint?, disabled?, title?, tone? }
+     * choice: { text, hint?, disabled?, title?, tone?, thought? }     thought: something to think, not to say
      * layout: 'story' (one column, or two when there are more than three) | 'battle' (three columns)
      */
     choose(choices, layout = 'story') {
@@ -120,6 +134,7 @@ class TextManager {
                 button.type = 'button';
                 button.disabled = Boolean(choice.disabled);
                 if (choice.tone) button.classList.add(`tone-${choice.tone}`);
+                if (choice.thought) button.classList.add('is-thought');
                 if (choice.title) button.title = choice.title;
                 const label = document.createElement('span');
                 label.textContent = choice.text;

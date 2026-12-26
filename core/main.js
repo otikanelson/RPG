@@ -2,6 +2,8 @@
  * main.js - starts the game page. This is the only script game.html loads;
  * everything else is imported from here, in the right order.
  */
+import { TESTING } from './Switches.js';
+import { startTavernTest } from './TestStart.js';
 import controller from './GameController.js';
 import storage from './GameStorage.js';
 import settings from './GameSettings.js';
@@ -11,6 +13,7 @@ import statsPanel from '../ui/StatsPanel.js';
 import equipmentModal from '../ui/EquipmentModal.js';
 import shopModal from '../ui/ShopModal.js';
 import journal from '../ui/Journal.js';
+import rewind from '../ui/Rewind.js';
 import battlePreparation from '../systems/BattlePreparation.js';
 import battleManager from '../systems/BattleLogic.js';
 import mapManager from '../systems/MapManager.js';
@@ -29,6 +32,7 @@ mapManager.init({ canTravel: () => controller.canTravel(), travelTo: (id) => con
 settings.bindGame({ controller, mapManager });
 journal.init((id) => settings.openPopup(id));
 controller.init();
+rewind.init({ controller, openPopup: (id) => settings.openPopup(id), closePopups: () => settings.closePopups() });
 
 // After a mouse click, let go of the button. Otherwise SPACE would press it again
 // (and, for example, reopen the map) instead of continuing the story.
@@ -62,6 +66,7 @@ if (splash) {
     resume.hidden = !storage.latest();
     resume.addEventListener('click', () => leave(false));
 } else {
-    // start.html (the main menu) sends ?new=1 for a new game.
-    begin(new URLSearchParams(window.location.search).has('new'));
+    // start.html (the main menu) sends ?new=1 for a new game. tavern-test.html sends ?tavern=1.
+    if (TESTING) startTavernTest(controller);
+    else begin(new URLSearchParams(window.location.search).has('new'));
 }

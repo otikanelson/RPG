@@ -38,7 +38,9 @@ const freshState = () => ({
     nudge: 0,                                    // small difficulty change from the casual questions
     encounter: { monster: null, to: null },      // what has found you on the road
     roads: { quiet: 0, met: 0, justMet: false, rare: false },
-    notes: { list: [], seen: 0 },                // what the journal has in it: data/journal.js
+    notes: { list: [], seen: 0, linked: [] },    // what the journal has in it, and which notes were put together: data/journal.js
+    folk: {},                                    // the people in the tavern: how well you know each one (systems/Talking.js)
+    suspicion: {},                               // what you think of people, 0 to 4. Only the player changes it
     playSeconds: 0
 });
 
@@ -52,8 +54,8 @@ export class GameLogic {
     reset() { this.importState(freshState()); }
 
     exportState() {
-        const { stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, notes, playSeconds } = this;
-        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, notes, playSeconds }));
+        const { stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, notes, folk, suspicion, playSeconds } = this;
+        return JSON.parse(JSON.stringify({ stats, inventory, flags, map, knownMoves, tally, annoyed, falls, browsed, nudge, encounter, roads, notes, folk, suspicion, playSeconds }));
     }
 
     importState(state) {
@@ -83,6 +85,21 @@ export class GameLogic {
     }
 
     readNotes() { this.notes.seen = this.notes.list.length; this.changed(); }
+
+    /** What you think of somebody: suspect({ Corbet: 2 }). From 0 (nothing odd) to 4 (I am sure). The player picks the thought. */
+    suspect(changes) {
+        for (const [who, amount] of Object.entries(changes)) this.suspicion[who] = Math.max(0, Math.min(4, (this.suspicion[who] || 0) + amount));
+        this.changed();
+    }
+
+    /** Two notes from the journal belong together. Remember it. Returns true the first time. */
+    linkNotes(id) {
+        if (this.notes.linked.includes(id)) return false;
+        this.notes.linked.push(id);
+        this.changed();
+        return true;
+    }
+    linked(id) { return this.notes.linked.includes(id); }
 
     /**
      * Add to (or take from) somebody's annoyance: annoy({ Ragnor: 1 }). It never goes below 0.

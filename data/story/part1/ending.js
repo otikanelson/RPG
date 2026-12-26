@@ -23,7 +23,7 @@ export const ENDING_SCENES = {
           g.flag("tobin") === "robbed" ?
             '"They said that his purse was gone," she says. "Somebody took it before. While he was just standing there." She looks up then, and you see her see it, there on your belt, with her own stitching along the seam.'
           : g.flag("promise") ?
-            '"You promised," she says. She does not say it in an angry way. You think that it would be easier if she had.'
+            '"You promised," she says. She does not say it in an angry way. It would be easier if she had.'
           : '"Did you see him in there?" she says. "Before?" You open your mouth. She watches you decide what to say, and that is an answer.',
           {
             show: "MerchantRagnor",
@@ -41,7 +41,7 @@ export const ENDING_SCENES = {
           {
             show: "place",
             content:
-              "You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. It is only one night. There will be the email, and the washing, and a letter from the bank. [[Two more,]] you think. [[Then the washing.]] You have never looked forward to it so much.",
+              "You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. It is only one night. There will be the email, and the washing, and a letter from the bank. ((Two more. Then the washing.)) You have never looked forward to it so much.",
           },
           'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." "Has anybody seen my hat?" A young man in a red scarf is being hugged hard enough to change his shape.',
           ...(g.flag("purse") ?
@@ -94,13 +94,13 @@ export const ENDING_SCENES = {
       },
       '"Oh, [[well done]]," says V\'ial Imdall, and he claps his hands together like a man whose horse has come in. "The first shard! And so quickly. Do you know, I had quite resigned myself to... but here you are. Here you are."',
       '"One," he says, and he holds up one finger. "Two more, and that dreadful hole will shut. And then..." He looks at the finger for a while, as if he were waiting for it to go on. He puts it away. "The next one is in the forest, to the east," he says. "You are [[good]] at this."',
-      '"Did you do your part?" you say.\n\n"My...? Oh! Yes. Yes, that went very nicely, thank you for asking." You wait for the rest of it, but that seems to be all.',
+      '<<"Did you do your part?">>\n\n"My...? Oh! Yes. Yes, that went very nicely, thank you for asking." You wait for the rest of it, but that seems to be all.',
       "He holds out his hand for it. He does it so naturally, so kindly, that your arm has begun to move before you have told it to.",
       g.flag("ninth") || g.flag("hasList") ?
-        "You think of a grey cloak at the bottom of a hole, and nine neat crosses in a row. [[Asked too many questions.]]"
+        "((A grey cloak at the bottom of a hole, and nine neat crosses in a row.)) [[Asked too many questions.]]"
       : g.flag("erasmus") ?
-        "You think of a man by a window, with his finger on the page. [[He is always very polite. He is also a liar.]]"
-      : "You think of the bell, and the way that it looked at you. You wonder what you did to it.",
+        "There was a man by a window, with his finger on the page. [[He is always very polite. He is also a liar.]]"
+      : "You remember the bell, and the way that it looked at you. ((What did I do to it?))",
     ],
     choices: (g) => [
       {
@@ -174,7 +174,7 @@ export const ENDING_SCENES = {
       {
         show: "place",
         content:
-          "It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. [[Kitchen,]] you think. [[Light off. Shoes off. Bed.]] You say it over to yourself in time with your steps, like a shopping list. And then forty pages, in bed, with the lamp on. You have started to wonder about the doctor.",
+          "It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. ((Kitchen. Light off. Shoes off. Bed.)) It goes around in time with your steps, like a shopping list. And then forty pages, in bed, with the lamp on. You have started to wonder about the doctor.",
       },
       "The shard is warm against your ribs. One. Two more to go. And at the other end of a thread that you cannot feel, somebody is reeling in, very slowly, and humming.",
       g.flag("brand") === "light" ?

@@ -21,6 +21,9 @@ import { MAP_LOCATIONS } from '../data/MapData.js';
 import { onTheRoad } from '../systems/Encounters.js';
 import { STORY, FIRST_SCENE } from '../data/story/part1/index.js';
 
+/** How many scenes the rewind list goes back. */
+const REMEMBER = 120;
+
 export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
 
 /** What dying cost, for the text on the screen. */
@@ -33,16 +36,21 @@ class GameController {
     constructor() {
         this.state = GAME_STATES.MENU;
         this.checkpoint = null;      // { scene, place, state } from the start of the current scene
+        this.past = gameStorage.past();      // the same, for the scenes before it: { scene, place, state, words, picked }
         this.flow = 0;               // goes up when the player loads, travels or restarts
     }
 
     init() {
+        // What was said first, and what you chose, so that ui/Rewind.js can show it in a list.
+        dialogueEngine.onLine = (words) => { this.past[this.past.length - 1].words ||= words; };
+        dialogueEngine.onChoice = (text) => { this.past[this.past.length - 1].picked = text; };
         // Count play time only while the page is visible.
         setInterval(() => { if (!document.hidden && this.state !== GAME_STATES.MENU) gameLogic.playSeconds += 1; }, 1000);
     }
 
     newGame() {
         gameLogic.reset();
+        this.past = [];
         this.goTo(FIRST_SCENE);
     }
 
@@ -58,6 +66,17 @@ class GameController {
     saveGame(slot = 'manual') {
         if (!this.checkpoint) return false;
         return gameStorage.save(slot, this.checkpoint);
+    }
+
+    /** Go back to an earlier scene, with everything as it was at that moment. Whatever came after it is forgotten. */
+    rewind(index) {
+        const moment = this.past[index];
+        if (!moment || !STORY[moment.scene]) return false;
+        this.past.length = index;
+        mapManager.close();
+        gameLogic.importState(moment.state);
+        this.goTo(moment.scene);
+        return true;
     }
 
     // ---------- the main loop ----------
@@ -76,6 +95,9 @@ class GameController {
             place: MAP_LOCATIONS[STORY[key].at || gameLogic.map.current]?.name || 'Prologue',
             state: gameLogic.exportState()
         };
+        this.past.push({ ...this.checkpoint });
+        if (this.past.length > REMEMBER) this.past.shift();
+        gameStorage.keepPast(this.past);
         this.saveGame('auto');
         gameAudio.playMusic(STORY[key].music === false ? null : 'explore');
 

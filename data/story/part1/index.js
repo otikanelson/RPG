@@ -8,6 +8,8 @@
  * and estimates how long the part takes to play.
  */
 import { TAVERN_SCENES } from "../tavern.js";
+import { NEW_TAVERN_SCENES } from "../tavern/index.js";
+import { NEW_TAVERN } from "../../../core/Switches.js";
 import { ROAD_SCENES } from "../road.js";
 import { BOOKSHOP_SCENES } from "./bookshop.js";
 import { IMDALL_SCENES } from "./imdall.js";
@@ -32,7 +34,7 @@ export const FIRST_SCENE = "Prologue";
 
 export const STORY = {
   // In every part: the guests of the tavern, and whatever finds you on the road
-  ...TAVERN_SCENES,
+  ...(NEW_TAVERN ? NEW_TAVERN_SCENES : TAVERN_SCENES),      // core/Switches.js
   ...ROAD_SCENES,
 
   // Places

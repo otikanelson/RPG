@@ -9,6 +9,7 @@
 @import url('styles/start-page.css');
 @import url('styles/modals.css');
 @import url('styles/journal.css');
+@import url('styles/rewind.css');
 @import url('styles/equipment-modal.css');
 @import url('styles/game-page.css');
 @import url('styles/character-components.css');
@@ -35,6 +36,7 @@
    - map.css: World map
    - shop.css: The shop
    - journal.css: The journal
+   - rewind.css: The rewind window, for testing
    - battle.css: Battle buttons, status, hit effects, monster poses
    - battle-prep.css: The window before a battle, and the equipment window
    - notices.css: Popups, save slots, and the small messages in the corner

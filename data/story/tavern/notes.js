@@ -1,0 +1,72 @@
+/**
+ * notes.js - what the tavern adds to the journal, and which two notes belong together.
+ * The ordinary notes, and how they work, are in data/journal.js.
+ */
+export const TAVERN_NOTES = {
+    // ---------- this place
+    eleven: { in: 'world', text: 'Sir Emmerich stood behind the Duke for nineteen years. The Duke went out on his balcony and told a storm to go away. It took the balcony. That was eleven years ago.' },
+    twelve: { in: 'world', text: 'Nan had a pie in the oven on the night that the old Duke died. That was twelve years ago.' },
+    howOld: { in: 'world', text: "When they told the Duke that the king's children were dead, he asked how old they were. Sir Emmerich doesn't know if that means that he did it, or that he didn't." },
+    // ---------- people
+    bishop: { in: 'people', text: 'A Bishop came to Beggerit once, and he went into the river by the fish steps. He would not take the oar. Everybody in the tavern knows the story, and they all stop in the same place.' },
+    barrel: { in: 'people', text: 'They buried the Bishop in one of Garrick\'s barrels. They buried the barrel. They never found the Bishop.' },
+    wheel: { in: 'people', text: "Tam Voll says that there is nothing wrong with the clock. It is only holding its breath. There used to be four hundred and seven parts in it, and now there are four hundred and six." },
+    nanBoy: { in: 'people', text: "Nan's youngest was sixteen. He took his father's helmet and went to fight for the Duke. It came down over his ears. She still lays a plate for him." },
+    bridgeBoy: { in: 'people', text: 'Corbet let a boy over the bridge at night. He had a helmet that came down over his ears, and a mustache made of soot. He paid with a spoon.' },
+    carried: { in: 'people', text: 'Hesta has carried three of them. The Keeper finds them, and he always knows the name. Before her there was an old man who did it, and his back went.' },
+    // ---------- me
+    face: { in: 'me', text: 'People in the tavern know this face. They all stop in the middle of the same sentence.' },
+    thursday: { in: 'me', text: 'He used to come to the tavern every Thursday. No onions. He paid for two suppers, and he only ever ate one.' }
+};
+
+/**
+ * Two notes that belong together. The player finds them in the journal: put a finger on one, and then on another.
+ *   notes     the two of them. A list means: any one of these
+ *   thought   what the player writes down then
+ *   who, ask, tell    somebody in the tavern who can be asked about it now. Leave them out if nobody can.
+ */
+export const LINKS = [
+    {
+        id: 'boy', notes: ['nanBoy', 'bridgeBoy'],
+        thought: 'A helmet that came down over his ears. I have heard that twice now. Corbet eats his supper ten steps away from her kitchen, every night.',
+        who: 'Corbet', ask: 'Does Nan know?',
+        tell: `"Know WHAT?" says Corbet. He says it much too fast. Then he looks at your face, and he stops grinning, a bit at a time. "She gives me the big bowl," he says quietly. "Every night. I have never been able to work out if that means that she doesn't know. Or that she does."`
+    },
+    {
+        id: 'chair', notes: ['duke', 'children'],
+        thought: "If the Duke had them killed, then somebody in that house heard about it. Somebody who stood very close to him, and who was never asked.",
+        who: 'Emmerich', ask: 'What did you hear, behind that chair?',
+        tell: [
+            `"People forget that there is anybody behind a chair," says Sir Emmerich. "So one hears everything, and one can't ask about any of it."`,
+            { note: 'howOld', content: `"He was at supper when they brought him the news about the king's wife, and the children. He put down his glass," he says. "And he asked how old they were." He turns his own glass around, once. "So either he had not known, or he wanted us to hear him ask. I go over it every night. I have never got any further than the glass."` }
+        ]
+    },
+    {
+        id: 'swim', notes: ['liar', 'bishop'],
+        thought: "Two people in this town have been for a long, cold swim. One of them says that he can't swim. The other one went in hat first. Dunstan's gran was there.",
+        who: 'Dunstan', ask: 'Could the Bishop swim?',
+        tell: `"Could he SWIM?" says Dunstan. He is watching your mouth, to see if there is any more of it. "My gran said, like an otter. My grandfather said, like a stone. They were married for fifty years, and they never agreed about it." He looks into his mug. "All that came up was the hat," he says. "You would expect a man to come back for his hat."`
+    },
+    {
+        id: 'ninth', notes: ['swordGirl', 'ninth'],
+        thought: "She sang, and she won at darts, and somebody wrote her down as a number. I don't believe that Erasmus knows.",
+        who: 'Erasmus', ask: 'About the tall girl who sang',
+        tell: [
+            { show: 'ErasmusAgitated', content: `You put the page down in front of him. Erasmus does not say anything. He reaches into his waistcoat, and he puts four coins on the table, one after another, in a row.` },
+            `"I said that she never came back for her change," he says. "I have been telling it like a story about somebody who forgets things." He looks at the coins. "The ninth. So there were eight more, before her, who came in here and ate something, and went out of that door. And I never noticed a single one of them. I was reading."`
+        ]
+    },
+    {
+        id: 'carried', notes: ['others', ['list', 'ninth']],
+        thought: 'He has brought other people here. Somebody has been counting them. Hesta said that she helped to carry this one. Only this one?',
+        who: 'Hesta', ask: 'How many did you carry?',
+        tell: [
+            `Hesta puts down whatever she was doing. She looks to see who is near. "Three," she says. "I don't know about before that. There was an old man who used to do it, and his back went."`,
+            { note: 'carried', content: `"The Keeper finds them. He is out in all weathers, looking," says Hesta. "He takes the head, and I take the feet. He shuts their eyes, and he always knows the name." She pulls at a thread on her glove. "They were cold already, every one of them. If that is what you are asking." She looks at the thread. "I hope that is what you were asking," she says.` }
+        ]
+    },
+    {
+        id: 'years', notes: ['eleven', 'twelve'],
+        thought: "It was the same night. One of them says eleven years, and the other one says twelve. The clock has stopped, so perhaps nobody here can count any more. That must be it."
+    }
+];

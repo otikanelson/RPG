@@ -49,7 +49,7 @@ export const BOOKSHOP_SCENES = {
       {
         sound: "page",
         content:
-          '"Hello?" you say.\n\nNobody answers. Somewhere behind the shelves, somebody turns a page.',
+          '<<"Hello?">>\n\nNobody answers. Somewhere behind the shelves, somebody turns a page.',
       },
     ],
     next: "BookshopLook",
@@ -229,7 +229,7 @@ export const BOOKSHOP_SCENES = {
     art: "VOID",
     texts: [
       "You fall for a long time. There is no wind. There is only the sense of a great many people standing very close to you in the dark, being quiet so as not to frighten you.",
-      "You think about the kitchen light. You should have turned it off. You try to hear your mother say so, and it takes you a moment to find her.",
+      "((The kitchen light. I should have turned it off.)) You try to hear your mother say so, and it takes you a moment to find her.",
       {
         voice: "?",
         content:

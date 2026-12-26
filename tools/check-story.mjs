@@ -1,12 +1,14 @@
 // Plays Part 1 thousands of times without a browser and reports:
 //   dead links, scenes nobody can reach, places where the player could get stuck, and play time.
 // Run from the project folder:  node tools/check-story.mjs
+// With the new tavern, before it is turned on in core/Switches.js:  node tools/check-story.mjs tavern
 
 // The game modules expect a browser, so give them the bare minimum of one.
 const dummy = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : dummy()), set: () => true, apply: () => dummy() });
 globalThis.document = dummy();
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.setTimeout = () => 0;
+if (process.argv.includes('tavern')) globalThis.location = { search: '?tavern=1' };
 
 const { default: g } = await import('../core/GameLogic.js');
 const { default: engine } = await import('../systems/DialogueEngine.js');
@@ -21,7 +23,7 @@ const { STANCES, ACTIONS, MAX_FOCUS } = await import('../systems/BattleCalculati
 const value = (v) => (typeof v === 'function' ? v(g) : v);
 const { onTheRoad, atLevel, meet } = await import('../systems/Encounters.js');
 const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
-const { NOTES } = await import('../data/journal.js');
+const { NOTES, LINKS } = await import('../data/journal.js');
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -106,22 +108,30 @@ function playthrough(direct) {
         engine.apply(scene.do);
         const texts = value(scene.texts).map((t) => (typeof t === 'object' ? t : { content: t })).filter((t) => !t.when || t.when(g));
         for (const t of texts) {
-            const n = words(value(t.content));
+            const line = value(t.content);        // once: some lines are picked at random
+            const n = words(line);
             if (t.art && !VISUAL_ASSETS.SCENES[t.art] && !VISUAL_ASSETS.EXPRESSIONS[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
             if (t.note && !NOTES[t.note]) throw new Error(`${key} writes a note that does not exist: ${t.note}`);
+            if (t.do) engine.apply(t.do);
             if (t.note) { noted.add(t.note); g.addNote(t.note); }
-            if (/undefined|null|NaN/.test(value(t.content))) throw new Error(`Broken text in ${key}: ${value(t.content)}`);
+            // The player's own words and thoughts have their own marks: <<"...">> and ((...)).
+            const narrator = line.replace(/"[^"]*"/g, '');
+            if (/\byou (say|think|ask|answer|reply|wonder|tell (her|him|them|yourself))\b/i.test(narrator) && !SAID.test(narrator)) saysYou.add(`${key}: ${narrator.match(/.{0,30}\byou (say|think|ask|answer|reply|wonder|tell)\b.{0,30}/i)[0]}`);
+            for (const [open, close] of [['<<', '>>'], ['((', '))'], ['[[', ']]']]) if (line.split(open).length !== line.split(close).length) throw new Error(`${key}: ${open} without ${close}`);
+            if (/undefined|null|NaN/.test(line)) throw new Error(`Broken text in ${key}: ${line}`);
             // Once Tobin is safe in the shop, nothing may still show him under the beam or talk about it.
-            if (g.flag('tobin') === 'saved' && !/^Tobin/.test(key) && (/^TOBIN_/.test(t.art) || /\b(oak|the) beam\b/.test(value(t.content)))) throw new Error(`${key} still talks about Tobin and the beam after he was saved`);
+            if (g.flag('tobin') === 'saved' && !/^Tobin/.test(key) && (/^TOBIN_/.test(t.art) || /\b(oak|the) beam\b/.test(line))) throw new Error(`${key} still talks about Tobin and the beam after he was saved`);
             // Eliza never smiles before her brother is home.
             const shown = `${t.show || ''} ${t.art || ''} ${t.show || t.art ? '' : scene.show}`;
             if (g.flag('tobin') !== 'saved' && /Eliza(Happy|Smirk)/.test(shown)) throw new Error(`${key}: Eliza smiles before Tobin is home`);
             // Nor may the shard or the gate mention him to somebody who never found him.
-            if (!g.flag('tobin') && /^(ShardGate|TheShard)$/.test(key) && /red scarf|oak beam/.test(value(t.content))) throw new Error(`${key} mentions Tobin to a player who never found him`);
+            if (!g.flag('tobin') && /^(ShardGate|TheShard)$/.test(key) && /red scarf|oak beam/.test(line)) throw new Error(`${key} mentions Tobin to a player who never found him`);
             if (n > 110) longTexts.add(`${key} (${n} words)`);
             if (!seen) { run.words += n; run.story += (n / PACE.wordsPerMinute) * 60; }
             run.story += PACE.click;
         }
+        // A player who reads the journal finds out which notes belong together.
+        for (const l of LINKS) if (g.has('journal') && l.notes.every((n) => [n].flat().some((id) => g.notes.list.includes(id))) && Math.random() < 0.3) g.linkNotes(l.id);
         const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(g));
         if (value(scene.choices)?.length && !choices.length) throw new Error(`Stuck: ${key} has no available choices`);
         if (choices.length > 6) throw new Error(`${key} offers ${choices.length} choices; the screen fits 6`);
@@ -157,6 +167,55 @@ function playthrough(direct) {
     throw new Error(`Never reached the end (last scene: ${key})`);
 }
 
+/** Many evenings in the tavern and nowhere else, so that every conversation comes up. */
+function nights(n) {
+    for (let run = 0; run < n; run++) {
+        g.reset();
+        g.setFlags({ tavernSeen: true, erasmus: true, beastSlain: Math.random() < 0.8, bazaarSeen: Math.random() < 0.8, tobin: rand([undefined, 'saved']), ninth: Math.random() < 0.7, trollSlain: Math.random() < 0.5, houndsSlain: Math.random() < 0.5, slimeSlain: Math.random() < 0.5 });
+        g.annoyed = { Ragnor: rand([0, 2]), Eliza: rand([0, 2]) };
+        g.tally.defeats = rand([0, 6]);
+        g.addItem('journal');
+        for (const id of ['others', 'liar', 'duke', 'children', 'swordGirl', 'ninth', 'list']) if (Math.random() < 0.6) g.addNote(id);
+        g.stats.gold = 500;
+        if (Math.random() < 0.3) g.flags.pellShoes = rand(['left', 'right', 'both']);
+        const kind = rand(['random', 'talker', 'talker', 'suspicious']);
+        let key = 'TavernEnter';
+        for (let step = 0; step < 500; step++) {
+            const scene = STORY[key];
+            if (!scene) throw new Error(`Dead link: ${key}`);
+            reached.add(key);
+            engine.apply(scene.do);
+            const texts = value(scene.texts).map((t) => (typeof t === 'object' ? t : { content: t })).filter((t) => !t.when || t.when(g));
+            if (!texts.length) throw new Error(`${key} has nothing to show`);
+            for (const t of texts) {
+                const line = value(t.content);
+                if (typeof line !== 'string' || !line || /undefined|null|NaN|\[object/.test(line)) throw new Error(`Broken text in ${key}: ${line}`);
+                if (words(line) > 110) longTexts.add(`${key} (${words(line)} words)`);
+                if (t.note && !NOTES[t.note]) throw new Error(`${key} writes a note that does not exist: ${t.note}`);
+                if (t.note) { noted.add(t.note); g.addNote(t.note); }
+                if (t.do) engine.apply(t.do);
+            }
+            for (const l of LINKS) if (l.notes.every((x) => [x].flat().some((id) => g.notes.list.includes(id))) && Math.random() < 0.3) g.linkNotes(l.id);
+            const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(g));
+            if (value(scene.choices)?.length && !choices.length) throw new Error(`Stuck: ${key}`);
+            if (choices.length > 6) throw new Error(`${key} offers ${choices.length} choices`);
+            for (const c of choices) if (c.next && !STORY[value(c.next)]) throw new Error(`${key}: "${value(c.text)}" goes nowhere`);
+            if (!choices.length) { key = value(scene.next); continue; }
+            let pool = choices.filter((c) => !c.action && !c.battle && !/^(MonsterBattle|AlleyRevisit)$/.test(value(c.next)));
+            if (kind !== 'random' && Math.random() < 0.8) {
+                const keen = pool.filter((c) => (c.thought ? kind === 'talker' || c.do?.suspect : /Tell|More|Next|Hard|Link|Option|Talk|Away|Drink|Table|^Tavern(Pell|Dunstan|Nan|Corbet|Emmerich|Tam|Garrick|Hesta|Erasmus)$/.test(value(c.next))));
+                if (keen.length) pool = keen;
+            }
+            const c = rand(pool);
+            engine.apply(c.do);
+            key = value(c.next);
+        }
+    }
+    console.log(`Evenings in the tavern: ${n} times 500 steps`);
+}
+
+const SAID = /You tell her that|when you ask her what is in it|You ask it (quietly|nicely)/;      // telling somebody something, without saying the words
+const saysYou = new Set();
 const noted = new Set();
 const longTexts = new Set();
 const levels = {};
@@ -173,12 +232,14 @@ const report = (label, direct, n) => {
 };
 report('Straight to the goal', true, 1500);
 report('Exploring freely', false, 1500);
+if (process.argv.includes('tavern')) nights(1200);
 
 const unreached = Object.keys(STORY).filter((k) => !reached.has(k));
 console.log(`\nScenes: ${Object.keys(STORY).length}, never reached: ${unreached.length ? unreached.join(', ') : 'none'}`);
 if (longTexts.size) console.log('Long screens:', [...longTexts].join(', '));
 const unwritten = Object.keys(NOTES).filter((id) => !noted.has(id));
 console.log(`Journal notes: ${Object.keys(NOTES).length}, never written: ${unwritten.length ? unwritten.join(', ') : 'none'}`);
+if (saysYou.size) console.log(`"You say" or "you think" in the narrator's words:\n   ${[...saysYou].join('\n   ')}`);
 console.log('No dead links, no dead ends.');
 for (const boss of ['Blood Beast', 'Shard Warden']) {
     const list = levels[boss].sort((a, b) => a - b);

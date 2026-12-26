@@ -8,8 +8,13 @@
  *     { voice: 'Hesta', note: 'weather', content: '...' }
  * Notes are kept from the first scene on, even before the player has the journal to read them in.
  *
+ * What the tavern adds, and which two notes belong together, is in data/story/tavern/notes.js.
+ *
  * known: for games saved before the journal existed. If it is true, the player must have heard this already.
  */
+import { NEW_TAVERN } from '../core/Switches.js';
+import { TAVERN_NOTES, LINKS as TAVERN_LINKS } from './story/tavern/notes.js';
+
 export const SECTIONS = { job: 'What I have to do', world: 'This place', people: 'People', me: 'Me' };
 
 const past = (g) => Boolean(g.flag('hasMap'));
@@ -41,8 +46,22 @@ export const NOTES = {
     avatar: { in: 'me', known: past, text: 'They call me an Avatar. It means somebody from outside, who comes when they need help.' },
     body: { in: 'me', text: 'This is not my body. Imdall says that it was lent to me. I asked him who had it before, and he told me about the teeth.' },
     dead: { in: 'me', text: 'Hesta did not mean to say it. The man whose body this is was dead. She helped to carry him.' },
-    thread: { in: 'me', known: (g) => g.flag('hoursSolved'), text: 'In the chapel I saw a thread. It goes from the green light in my chest up through the roof, and something is holding the other end.' }
+    thread: { in: 'me', known: (g) => g.flag('hoursSolved'), text: 'In the chapel I saw a thread. It goes from the green light in my chest up through the roof, and something is holding the other end.' },
+    ...(NEW_TAVERN ? TAVERN_NOTES : {})
 };
+
+/** Two notes that belong together. When there are none, the journal can only be read. */
+export const LINKS = NEW_TAVERN ? TAVERN_LINKS : [];
+
+/** What the player thinks of somebody, from 0 to 4. The player picks the thought in a conversation (suspect: { Name: 2 }). */
+export const TRUST = ['Nothing odd.', 'A little odd.', 'Odd.', "I don't trust them.", 'I am sure.'];
+
+/** Said when two notes have nothing to do with each other. */
+export const NOT_YET = [
+    "These two don't talk to each other. Not yet.",
+    'No. I have only put them next to each other because they were next to each other.',
+    'In a book, that would have worked.'
+];
 
 /** The first page. Erasmus filled it in himself, to show how it is done. */
 export const FIRST_PAGE = "The Keeper told me that he can't swim. The Keeper told me about a long swim. - E.";

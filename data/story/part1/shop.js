@@ -148,7 +148,7 @@ export const SHOP_SCENES = {
           {
             show: "ElizaTired",
             content:
-              "She asks if you have seen him. You say that it is a big bazaar. Tobin's coins are very heavy in your pouch, and you have the odd feeling that she can hear them.",
+              'She asks if you have seen him.\n\n<<"It\'s a big bazaar.">>\n\nTobin\'s coins are very heavy in your pouch, and you have the odd feeling that she can hear them.',
             do:
               g.flag("elizaHeard") ?
                 {}
@@ -178,7 +178,7 @@ export const SHOP_SCENES = {
           {
             show: "ElizaWorried",
             content:
-              '"But he was all right?" she says. You say that nothing can happen to him while the clock is stopped. It is perfectly true, and you leave very quickly.',
+              '"But he was all right?" she says.\n\n<<"Nothing can happen to him while the clock is stopped.">>\n\nIt is perfectly true, and you leave very quickly.',
           },
         ]
       : [

@@ -1,5 +1,6 @@
 /** The Drowned Lantern in Part 1: arriving, resting, and Erasmus. The room and its guests are in data/story/tavern.js. */
 import { TAVERN_LEVEL } from "../tavern.js";
+import { NEW_TAVERN } from "../../../core/Switches.js";
 
 export const TAVERN_IN_PART_1 = {
   TavernArrival: {
@@ -78,7 +79,7 @@ export const TAVERN_IN_PART_1 = {
         show: "ErasmusWarning",
         note: "liar",
         content:
-          '"What did he lie about?" you say.\n\n"I can\'t prove anything. He told me once that he can\'t swim. A week later he told me about a long swim that he had had, and how cold it was." He holds up one finger, and then he does not seem to know what to do with it. "It is not a crime. I only noticed."',
+          '<<"What did he lie about?">>\n\n"I can\'t prove anything. He told me once that he can\'t swim. A week later he told me about a long swim that he had had, and how cold it was." He holds up one finger, and then he does not seem to know what to do with it. "It is not a crime. I only noticed."',
       },
       {
         show: "ErasmusSmile",
@@ -226,13 +227,13 @@ export const TAVERN_IN_PART_1 = {
       {
         show: "ErasmusSkeptical",
         content:
-          '"And the names?" you say.\n\n"The king had a wife, and he had children," says Erasmus. "People say that the Duke had them killed. It was never proved. I want you to notice that I said that." He lines up the edges of his books. "And some people say that the weather is the children."',
+          '<<"And the names?">>\n\n"The king had a wife, and he had children," says Erasmus. "People say that the Duke had them killed. It was never proved. I want you to notice that I said that." He lines up the edges of his books. "And some people say that the weather is the children."',
       },
       {
         note: "children",
         ambience: ["fire", "wind"],
         content:
-          '"Then [[T\'Kr]]..." you say.\n\n"Was somebody\'s boy," says Erasmus. "So they say." He opens his book again, and he finds his place. It is some time before he turns the page.',
+          '<<"Then [[T\'Kr]]...">>\n\n"Was somebody\'s boy," says Erasmus. "So they say." He opens his book again, and he finds his place. It is some time before he turns the page.',
       },
     ],
     next: "ErasmusAsk",
@@ -279,8 +280,12 @@ export const TAVERN_IN_PART_1 = {
       },
       {
         text: "Talk to Erasmus",
-        next: (g) => (g.flag("erasmus") ? "ErasmusAsk" : "ErasmusTalk"),
+        next: (g) =>
+          !g.flag("erasmus") ? "ErasmusTalk"
+          : NEW_TAVERN ? "TavernErasmus"
+          : "ErasmusAsk",
         when: (g) =>
+          NEW_TAVERN ||
           !g.flag("erasmus") ||
           !g.flag("askedWeather") ||
           !g.has("journal") ||

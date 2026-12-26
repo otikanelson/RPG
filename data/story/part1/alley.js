@@ -55,7 +55,7 @@ export const ALLEY_SCENES = {
         "Then there is nobody in the alley but you. Your hands are shaking. They are not even your hands, and they are shaking.",
         {
           content:
-            "You try to remember what you were worried about this morning. There was an email that you had not answered. You had read it four times on the bus. [[I'm sorry for the late reply,]] you think, wiping your weapon on your sleeve, and something comes out of you that is nearly a laugh.",
+            "You try to remember what you were worried about this morning. There was an email that you had not answered. You had read it four times on the bus. ((I'm sorry for the late reply.)) You wipe your weapon on your sleeve, and something comes out of you that is nearly a laugh.",
         },
         "There are chalk drawings on the wall, and a hopscotch grid on the ground. Children used to play here. You fought all over it, and it is not even smudged.",
       ];

@@ -187,7 +187,7 @@ export const SYLAS_SCENES = {
       {
         art: "SYLAS_HIDDEN",
         content:
-          "You do not find him. You say his name once, to an empty doorway, and the doorway sighs with happiness.",
+          'You do not find him.\n\n<<"Sylas?">>\n\nIt is only an empty doorway. The doorway sighs with happiness.',
       },
       {
         show: "SylasSmirk",

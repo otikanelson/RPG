@@ -10,7 +10,7 @@ export const SHOP_ARRIVAL_SCENES = {
       "An hour passes. Then possibly another. The houses thin out into fields, and the fields are black as far as you can see. Whatever happened here did not stop at the town wall.",
       {
         content:
-          "At home it is twenty minutes from the bus stop to your door. You know every step of it. The pharmacy, the laundrette, the wall with the cat. You used to complain about that walk. [[I will never complain about it again,]] you think, and then you think that you probably will, and that cheers you up a little.",
+          "At home it is twenty minutes from the bus stop to your door. You know every step of it. The pharmacy, the laundrette, the wall with the cat. You used to complain about that walk. ((I will never complain about it again.)) You probably will, and that cheers you up a little.",
       },
       "You are just admitting to yourself that you are lost when something flickers at the edge of your eye. A shadow, low and quick, slips off the road behind you and back towards the houses. There was nothing there to cast it.",
       "If you did not know any better, you would follow it. It is the first thing you have seen move since you got here. On the other hand, it moved like something that wanted to be followed.",
@@ -32,7 +32,7 @@ export const SHOP_ARRIVAL_SCENES = {
       "You give the shadow a hard sideways look and keep walking. It seems like the mature decision for almost an hour.",
       "By then your lips have split and you are cursing Imdall under your breath, wondering what he expected of you with so little to go on. That is when you remember that he did mention the amulet. It finds people. Presumably it also finds places.",
       "You reach a fork in the road. Both sides look like they lead to nowhere, and one of the nowheres is starting to tilt.",
-      'There is a figure ahead, dark against the haze. You try to say "help". What comes out is mostly dust. You take three steps towards it, and the ground comes up to save you the trouble of a fourth.',
+      'There is a figure ahead, dark against the haze.\n\n<<"Help.">>\n\nWhat comes out is mostly dust. You take three steps towards it, and the ground comes up to save you the trouble of a fourth.',
     ],
     next: "Rescue",
   },
@@ -86,7 +86,7 @@ export const SHOP_ARRIVAL_SCENES = {
       {
         art: "AMULET",
         content:
-          "You hold the amulet up by its chain. The green part swings, and steadies, and goes on pointing the same way when you turn your hand. [[It is a compass.]] You wonder what it thinks is north.",
+          "You hold the amulet up by its chain. The green part swings, and steadies, and goes on pointing the same way when you turn your hand. [[It is a compass.]] ((So what does it think is north?))",
       },
       {
         art: "STREET_RUINS",
@@ -298,10 +298,10 @@ export const SHOP_ARRIVAL_SCENES = {
         art: "HERBS",
         note: "clock",
         content:
-          '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust, and she goes on grinding.',
+          '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust, she takes a sit tilts her head down, and she goes on grinding.',
       },
       {
-        show: "ElizaWorried",
+        show: "ElizaTired",
         note: "tobin",
         content:
           '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."',
@@ -316,7 +316,11 @@ export const SHOP_ARRIVAL_SCENES = {
         content:
           "\"She'd go herself if I didn't lock the door,\" says Ragnor. \"So I lock the door. She hasn't forgiven me. I'd think less of her if she had.\"",
       },
-      'Eliza unrolls a sheet of stained parchment on the counter, and holds the corners down with both hands. "This was his. Every street in Beggerit. It is yours, if you will look for him."',
+      {
+        show: "ElizaTired",
+        content:
+          'Eliza unrolls a sheet of stained parchment on the counter, and holds the corners down with both hands. "This was his. Every street in Beggerit. It is yours, if you will look for him."',
+      },
     ],
     next: "InfoChoice",
   },
@@ -368,7 +372,7 @@ export const SHOP_ARRIVAL_SCENES = {
 
   InfoChoice: {
     at: "MERCHANTS_SHOP",
-    show: "Eliza",
+    show: "ElizaTired",
     ...SHOP_SOUND,
     texts: [
       "The map lies on the counter between you. She has not let go of the corners.",

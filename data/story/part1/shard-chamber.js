@@ -74,7 +74,7 @@ export const SHARD_CHAMBER_SCENES = {
                 art: "TOBIN_LOOKING",
                 sound: "timber",
                 content:
-                  "You think about a red scarf, and an oak beam, and how little air there was between them.",
+                  "((A red scarf, and an oak beam, and hardly any air between them.))",
               },
             ]
           : []),
@@ -85,7 +85,7 @@ export const SHARD_CHAMBER_SCENES = {
           "The doors are twice the height of a house. There are two locks in them. One is shaped like a key, with four small saints carved around it. The other is a round hollow lined with tooth marks.",
           g.has("crypt_key") || g.has("beast_talisman") ?
             "One of them you can open now. The other stays shut, and the doors do not so much as tremble."
-          : "You push. You kick. You say please. The amulet pulls so hard that the chain bites into your neck, but the doors do not move. The saints must mean the [[chapel]]. As for the teeth, something has been howling at the south end of the market, down on [[Butcher's Row]].",
+          : "You push. You kick. You ask it nicely. The amulet pulls so hard that the chain bites into your neck, but the doors do not move. The saints must mean the [[chapel]]. As for the teeth, something has been howling at the south end of the market, down on [[Butcher's Row]].",
         ],
     choices: [
       {
@@ -161,7 +161,7 @@ export const SHARD_CHAMBER_SCENES = {
       {
         show: "place",
         content:
-          "You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. [[I'll need it to see by,]] you think, [[when I get back.]]",
+          "You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. ((I'll need it to see by, when I get back.))",
       },
       {
         show: "SylasAnnoyed",
@@ -258,7 +258,7 @@ export const SHARD_CHAMBER_SCENES = {
       {
         show: "place",
         content:
-          "You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. [[I'll need it to see by,]] you think, [[when I get back.]]",
+          "You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. ((I'll need it to see by, when I get back.))",
       },
       "It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars going up into a light that has no window. There are chains wound around both of them. At the foot of the pillars a splinter of light hangs in the air and turns, and your heart slows down to match it.",
       "Somebody is hanging from the long chain between the pillars, very high up. He has been there for some time. He is turning too. There is something round and bright on his neck, and it catches the light each time that he comes around. [[You put your hand up to your own.]]",

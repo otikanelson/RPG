@@ -25,7 +25,7 @@ const states = Array.from({ length: 1500 }, () => {
     return g;
 });
 const val = (v, g) => (typeof v === 'function' ? v(g) : v);
-const clean = (t) => String(t ?? '').replace(/\[\[(.*?)\]\]/gs, '**$1**');
+const clean = (t) => String(t ?? '').replace(/\[\[(.*?)\]\]/gs, '**$1**').replace(/<<(.*?)>>/gs, '$1').replace(/\(\((.*?)\)\)/gs, '*$1*');
 
 let out = '# Shadow of the Arcane\n\n## Part 1: The Shattered Bazaar\n\nLines marked *(varies)* only appear after certain choices.\n';
 // Start at the beginning of the story. The tavern guests and the road, which can come at any time, go last.

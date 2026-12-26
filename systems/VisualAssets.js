@@ -115,7 +115,8 @@ export const VISUAL_ASSETS = {
         TAVERN_COUNTER: img('Locations/TavernCounter.webp'),
         TAVERN_FIRE: img('Locations/TavernFire.webp'),
         TAVERN_CROWD: img('Locations/TavernCrowd.webp'),
-        // the people in data/story/tavern.js
+        // the people in the tavern: data/story/tavern/people/ (Hesta: her face from the square, in front of the tavern fire)
+        TAVERN_HESTA: img('Characters/Tavern/HestaTavern.webp'),
         TAVERN_NAN: img('Characters/Tavern/Cook.webp'),
         TAVERN_PELL: img('Characters/Tavern/HoodedDrinker.webp'),
         TAVERN_DUNSTAN: img('Characters/Tavern/MerryMan.webp'),
@@ -168,7 +169,7 @@ export const VISUAL_ASSETS = {
      * because you can already see them. When you add a portrait to SCENES, add it here too.
      */
     PORTRAITS: {
-        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
+        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', TAVERN_HESTA: 'Hesta', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
         TAVERN_NAN: 'Nan', TAVERN_PELL: 'Pell', TAVERN_DUNSTAN: 'Dunstan', TAVERN_CORBET: 'Corbet',
         TAVERN_EMMERICH: 'Sir Emmerich', TAVERN_TAM: 'Tam Voll', TAVERN_GARRICK: 'Garrick',
         ARMOURED_MAN: 'The armoured man', TOBIN_LOOKING: 'Tobin', TOBIN_FALLEN: 'Tobin', SYLAS_HIDDEN: 'Sylas',

@@ -9,7 +9,7 @@
  *     do: {...},                    effects when the scene starts
  *     hub: true,                    a free moment: the map can be used to travel
  *     texts: [ 'line', { content, do, when }, ... ],
- *     choices: [ { text, next, do, when, battle, action } ],
+ *     choices: [ { text, next, do, when, battle, action, thought } ],     thought: true = something to think, not to say
  *     next: 'SceneKey'              where to go when there are no choices
  *   }
  * A line can also change what you see and hear:
@@ -19,6 +19,8 @@
  *     sound: 'pen',                 one sound as the line starts
  *     note: 'weather',              written in the journal once the line has been read (data/journal.js)
  *     content: '...' }
+ * In the words themselves: [[highlighted]], <<"what the player says">>, ((what the player thinks)).
+ * Never write "you say" or "you think": tools/check-story.mjs finds it.
  * art and ambience can be set on the whole scene too. music: false stops the music.
  * content, next, texts and choices may also be functions of the player: (g) => ...
  */
@@ -43,6 +45,8 @@ class DialogueEngine {
         this.run = 0;            // goes up each time a new scene starts, so an old one stops
         this.sceneKey = null;
         this.inHub = false;
+        this.onLine = null;      // (words) => ... and (choice) => ...: the rewind list wants to know what was said
+        this.onChoice = null;
     }
 
     /** Stop whatever is playing (loading a save, travelling, quitting). */
@@ -71,13 +75,13 @@ class DialogueEngine {
             const art = step.art || (step.show ? undefined : scene.art);
             if (`${who}|${art}` !== shown) {
                 shown = `${who}|${art}`;
-                characterManager.showScene({ show: who, art, place: value(scene.place) }, gameLogic.map.current);
+                characterManager.showScene({ show: who, art, place: step.place || value(scene.place) }, gameLogic.map.current);
             }
             characterManager.showSpeaker(step.voice);
             if (step.ambience) gameAudio.setAmbience(sounds(step.ambience));
             if (step.sound) gameAudio.play(step.sound);
         };
-        gameAudio.setAmbience(sounds(scene.ambience || []));
+        gameAudio.setAmbience(sounds(value(scene.ambience) || []));
 
         const texts = (value(scene.texts) || [])
             .map((t) => (typeof t === 'object' ? t : { content: t }))
@@ -89,7 +93,9 @@ class DialogueEngine {
             const step = texts[i];
             show(step);
             this.apply(step.do);
-            await textManager.type(value(step.content));
+            const words = value(step.content);
+            this.onLine?.(words);
+            await textManager.type(words);
             if (!live()) return null;
             if (step.note && gameLogic.addNote(step.note) && gameLogic.has('journal')) notify('Written in your journal');
             const last = i === texts.length - 1;
@@ -106,6 +112,7 @@ class DialogueEngine {
         const choice = await textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint) })));
         if (!live()) return null;
         this.inHub = false;
+        this.onChoice?.(choice.text);
         this.apply(choice.do);
         return { next: value(choice.next), battle: value(choice.battle), action: choice.action };
     }
@@ -115,12 +122,13 @@ class DialogueEngine {
         if (typeof effects === 'function') effects = effects(gameLogic);
         if (!effects) return;
         const g = gameLogic;
-        const { flags, light, shadow, gold, health, harm, heal, items, xp, discover, objective, achievement, sound, annoy, nudge, remark, meet: where } = effects;
+        const { flags, light, shadow, gold, health, harm, heal, items, xp, discover, objective, achievement, sound, annoy, nudge, remark, suspect, meet: where } = effects;
         if (flags) g.setFlags(flags);
         if (where) meet(g, where);
         if (annoy) tellMood(g.annoy(annoy));
         if (nudge) tellDifficulty(g.addNudge(nudge));
-        if (remark) banner(remark.text, 'grudge', remark.who);
+        if (remark) banner(remark.text, remark.kind || 'grudge', remark.who);
+        if (suspect) g.suspect(suspect);
         if (light) g.tally.light += light;
         if (shadow) g.tally.shadow += shadow;
         if (gold) { g.modifyGold(gold); notify(`${gold > 0 ? '+' : ''}${gold} gold`, 'gold'); }

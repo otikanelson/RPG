@@ -14,13 +14,13 @@ export const IMDALL_SCENES = {
       {
         art: "WAKING",
         content:
-          "You are lying on your side in a road. There is a sword on the stones in front of you, and there is a hand beside it. You wonder whose it is. You try to move your fingers, and the hand moves.",
+          "You are lying on your side in a road. There is a sword on the stones in front of you, and there is a hand beside it. ((Whose is that?)) You try to move your fingers, and the hand moves.",
       },
       {
         art: "WAKING",
         voice: "?",
         content:
-          '"Leave the sword," says somebody above you. "It\'s broken, I\'m afraid. I did look. Now, can you count these for me?"\n\nHe is holding up three fingers. "Three," you say.\n\n"[[Good.]] That is a very good start."',
+          '"Leave the sword," says somebody above you. "It\'s broken, I\'m afraid. I did look. Now, can you count these for me?"\n\nHe is holding up three fingers.\n\n<<"Three.">>\n\n"[[Good.]] That is a very good start."',
       },
       {
         art: "SQUARE_BURNING",
@@ -29,7 +29,7 @@ export const IMDALL_SCENES = {
       },
       {
         content:
-          "The man beside you is old, with a pipe in his mouth and sleeves that are too short for him. There is a blanket over your legs, and you think that it might be his. He has been smoothing the ash flat with the side of his hand while he waited. He has done a very large, neat circle of it, with the two of you in the middle.",
+          "The man beside you is old, with a pipe in his mouth and sleeves that are too short for him. There is a blanket over your legs. It might be his. He has been smoothing the ash flat with the side of his hand while he waited. He has done a very large, neat circle of it, with the two of you in the middle.",
       },
       {
         voice: "V'ial Imdall",
@@ -161,7 +161,7 @@ export const IMDALL_SCENES = {
         content:
           '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. You will know it when you see it."',
       },
-      '"And then I go home?" you ask.\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. When you\'ve found all three shards, I will help you with the rift which pulled you away from home." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."',
+      '<<"And then I go home?">>\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. When you\'ve found all three shards, I will help you with the rift which pulled you away from home." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."',
     ],
     next: "ImdallAsk",
   },
@@ -190,7 +190,7 @@ export const IMDALL_SCENES = {
         when: (g) => !g.flag("askedShards"),
       },
       {
-        text: "You didn't say if I go home",
+        text: "But will I get home?",
         next: "ImdallHome",
         when: (g) => !g.flag("askedHome"),
       },
@@ -209,7 +209,7 @@ export const IMDALL_SCENES = {
       {
         note: "body",
         content:
-          '"Who had it before?" you say.\n\n"Somebody with excellent teeth," says Imdall. "You will be glad of those." He taps one of his own with the end of the pen. "They are the first thing to go, teeth."',
+          '<<"Who had it before?">>\n\n"Somebody with excellent teeth," says Imdall. "You will be glad of those." He taps one of his own with the end of the pen. "They are the first thing to go, teeth."',
       },
     ],
     next: "ImdallAsk",
@@ -223,7 +223,7 @@ export const IMDALL_SCENES = {
     do: { flags: { imdallAsked: true, askedWhy: true } },
     texts: [
       '"You opened the book," he says. "I do wish that I had something better to tell you. A prophecy, perhaps. People like a prophecy."',
-      '"It was raining," you say. "I only went in to get dry."\n\n"There," says Imdall kindly. "You see? You came in out of the rain. I have known people do it for much worse reasons."',
+      '<<"It was raining. I only went in to get dry.">>\n\n"There," says Imdall kindly. "You see? You came in out of the rain. I have known people do it for much worse reasons."',
     ],
     next: "ImdallAsk",
   },
@@ -242,7 +242,7 @@ export const IMDALL_SCENES = {
       {
         sound: "pen",
         content:
-          '"What was it?" you say. "Before it broke?"\n\n"Do you know, that is a very good question," says Imdall. He takes out the little book, and he writes the question down. He underlines it. Then he puts the book away.',
+          '<<"What was it? Before it broke?">>\n\n"Do you know, that is a very good question," says Imdall. He takes out the little book, and he writes the question down. He underlines it. Then he puts the book away.',
       },
     ],
     next: "ImdallAsk",
@@ -255,7 +255,7 @@ export const IMDALL_SCENES = {
     art: "IMDALL_PIPE",
     do: { flags: { imdallAsked: true, askedHome: true } },
     texts: [
-      '"No," says Imdall. "I didn\'t, did I?" He turns around so that he is facing you. "Is there somebody waiting for you?"\n\n"There is a light on," you say. It sounds very small when you say it here. "In the kitchen. I left it on."',
+      'Imdall turns around so that he is facing you. "Is there somebody waiting for you?" he says.\n\n<<"There is a light on. In the kitchen. I left it on.">>\n\nIt sounds very small, out here.',
       {
         sound: "pen",
         content:
@@ -345,7 +345,7 @@ export const IMDALL_SCENES = {
       {
         art: "IMDALL_PIPE",
         content:
-          '"You live here," you say. "You know the way. Why haven\'t you got them yourself?"\n\n"Oh, one tries," says Imdall. "One does try. But sometimes a person needs a little..." He turns his hand over in the air, looking for the word. "[[Help]]," he says, and he seems pleased with it. "Everybody does, sometimes. It is nothing to be ashamed of. And so I..."',
+          '<<"You live here. You know the way. Why haven\'t you got them yourself?">>\n\n"Oh, one tries," says Imdall. "One does try. But sometimes a person needs a little..." He turns his hand over in the air, looking for the word. "[[Help]]," he says, and he seems pleased with it. "Everybody does, sometimes. It is nothing to be ashamed of. And so I..."',
       },
       {
         art: "IMDALL_PIPE",
@@ -356,7 +356,7 @@ export const IMDALL_SCENES = {
       {
         art: "STREET_BURNING",
         content:
-          '"What part?" you say, but he is already going, stepping over things and waving to people. "Eat something!" he calls, without turning around. "You will be [[fine]]! I have a good feeling about you!"',
+          '<<"What part?">>\n\nBut he is already going, stepping over things and waving to people. "Eat something!" he calls, without turning around. "You will be [[fine]]! I have a good feeling about you!"',
       },
       {
         art: "STREET_RUINS",

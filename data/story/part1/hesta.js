@@ -23,7 +23,7 @@ export const HESTA_SCENES = {
         art: "HESTA_CLOSE",
         voice: "Hesta",
         content:
-          '"He didn\'t tell me anything," you say.\n\n"No," says Hesta. "But that is all there is. There is a hole in the sky. Three shards will shut it, and one of them is in our bazaar. I could say it again more slowly, but it would not get any longer."',
+          '<<"He didn\'t tell me anything.">>\n\n"No," says Hesta. "But that is all there is. There is a hole in the sky. Three shards will shut it, and one of them is in our bazaar. I could say it again more slowly, but it would not get any longer."',
       },
     ],
     next: "HestaAsk",
@@ -154,7 +154,7 @@ export const HESTA_SCENES = {
       {
         voice: "Hesta",
         content:
-          '"I don\'t know anything either," you say.\n\nHesta looks at you properly for the first time. "No," she says. "I don\'t suppose that you do." She pulls the wet cloth off her neck, and tears it in half, and gives you the half that is cleaner. "Well. That is two of us."',
+          '<<"I don\'t know anything either.">>\n\nHesta looks at you properly for the first time. "No," she says. "I don\'t suppose that you do." She pulls the wet cloth off her neck, and tears it in half, and gives you the half that is cleaner. "Well. That is two of us."',
       },
     ],
     next: "HestaAsk",
@@ -176,7 +176,7 @@ export const HESTA_SCENES = {
         voice: "Hesta",
         note: "weather",
         content:
-          '"And do they always leave a hole?" you say.\n\n"No," says Hesta. "Not always" She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger at her for a minute like the sentence didn\'t end. "It is easier to swear at a thing when it has got a name."',
+          '<<"And do they always leave a hole?">>\n\n"No," says Hesta. "Not always" She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger at her for a minute like the sentence didn\'t end. "It is easier to swear at a thing when it has got a name."',
       },
     ],
     next: "HestaAsk",
@@ -192,7 +192,7 @@ export const HESTA_SCENES = {
       {
         voice: "Hesta",
         content:
-          '"You must know something," you say. "You live here."\n\n"I know which wells have got ash in them," says Hesta. "I know that the roof on the corner is going to come down, and I know who will not leave until it does. What do you want me to say?"',
+          '<<"You must know something. You live here.">>\n\n"I know which wells have got ash in them," says Hesta. "I know that the roof on the corner is going to come down, and I know who will not leave until it does. What do you want me to say?"',
       },
     ],
     choices: [
@@ -218,14 +218,14 @@ export const HESTA_SCENES = {
         ambience: ["fire", "heartbeat"],
         voice: "Hesta",
         content:
-          '"The [[dead]]?" you say.\n\nHesta does not answer. She bends down for the bucket, and then she sees that it is empty, and she stays there, holding the handle. "I have been up for two nights," she says. "I didn\'t know him. I only helped to carry him."',
+          '<<"The [[dead]]?">>\n\nHesta does not answer. She bends down for the bucket, and then she sees that it is empty, and she stays there, holding the handle. "I have been up for two nights," she says. "I didn\'t know him. I only helped to carry him."',
       },
       {
         art: "HANDS_ASH",
         ambience: ["wind", "heartbeat"],
         note: "dead",
         content:
-          "You look at the scar across the left thumb. It is an old one, and it has healed very well. Somebody must have cleaned it, and tied it up, and told him not to use that hand for a week. [[He was dead this morning,]] you think. You close the hand, and it closes.",
+          "You look at the scar across the left thumb. It is an old one, and it has healed very well. Somebody must have cleaned it, and tied it up, and told him not to use that hand for a week. ((He was dead this morning.)) You close the hand, and it closes.",
       },
       {
         ambience: ["fire", "wind"],
@@ -286,7 +286,7 @@ export const HESTA_SCENES = {
         art: "SHOP_STREET",
         ambience: ["rain"],
         content:
-          "You think: the light is still on in the kitchen. It is a stupid thing to think. There is a hole in the sky. But you can see it quite clearly, the one bulb, and the cup in the sink, and the chair with your other coat on it. [[I'll turn it off when I get in,]] you tell yourself, as if you were only late.",
+          "((The light is still on in the kitchen.)) It is a stupid thing to think. There is a hole in the sky. But you can see it quite clearly, the one bulb, and the cup in the sink, and the chair with your other coat on it. ((I'll turn it off when I get in.)) As if you were only late.",
       },
       {
         art: "STREET_RUINS",

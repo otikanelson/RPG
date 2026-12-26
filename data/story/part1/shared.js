@@ -81,7 +81,7 @@ export const onTheWayHome = (g) =>
       {
         art: "FROZEN_WOMAN",
         content:
-          "There is a woman in a blue hood stopping people in the road. She has half a letter, and she is asking if anybody has seen the rest. She asks you. You say no. You keep your hand in your pocket.",
+          'There is a woman in a blue hood stopping people in the road. She has half a letter, and she is asking if anybody has seen the rest. She asks you.\n\n<<"No.">>\n\nYou keep your hand in your pocket.',
       },
     ],
   })[g.flag("letterDone")] || [

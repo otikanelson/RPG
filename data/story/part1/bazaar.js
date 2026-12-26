@@ -35,12 +35,12 @@ export const BAZAAR_SCENES = {
       {
         art: "FROZEN_MAN",
         content:
-          'You have to turn sideways to get between them. They are warm. You can feel it coming off their faces as you go by. You say "sorry" to the first few, and then you notice that you are whispering it.',
+          'You have to turn sideways to get between them. They are warm. You can feel it coming off their faces as you go by.\n\n<<"Sorry. Sorry.">>\n\nAfter the first few you notice that you are whispering it.',
       },
       {
         art: "BAZAAR_MARKET",
         content:
-          "There is a market at home on Saturdays, two streets from you. You always go too late, when they are packing up, and the man with the fruit gives you the soft ones for nothing. [[I don't even know his name,]] you think. You look at the faces, and you wish that you had asked.",
+          "There is a market at home on Saturdays, two streets from you. You always go too late, when they are packing up, and the man with the fruit gives you the soft ones for nothing. ((I don't even know his name.)) You look at the faces, and you wish that you had asked.",
       },
       {
         art: "BAZAAR_TOWER",

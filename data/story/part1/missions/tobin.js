@@ -20,7 +20,7 @@ export const TOBIN_SCENES = {
       {
         art: "BAZAAR_LANTERNS",
         content:
-          "On Sundays your mother burned the toast. She did it every single week. She would scrape it over the sink, and say that it was better for you like that, and you would eat it, because she was watching. You stand in the street with your eyes shut and breathe in. [[Five more seconds,]] you think. [[Then I'll go.]]",
+          "On Sundays your mother burned the toast. She did it every single week. She would scrape it over the sink, and say that it was better for you like that, and you would eat it, because she was watching. You stand in the street with your eyes shut and breathe in. ((Five more seconds. Then I'll go.))",
       },
       {
         art: "TOBIN_LOOKING",
@@ -164,7 +164,7 @@ export const TOBIN_SCENES = {
         content:
           'Eliza puts both of her hands on his face. She is laughing, and it takes her a while to stop. "He went back for the [[bread]]," she says. "He is so stupid." It is the first time that you have seen her face with nothing in front of it.',
       },
-      '"He won\'t wake up until the clock starts," you say.\n\n"I know," says Eliza. She puts his scarf straight. "But now I can wait in the same room."',
+      '<<"He won\'t wake up until the clock starts.">>\n\n"I know," says Eliza. She puts his scarf straight. "But now I can wait in the same room."',
     ],
     next: "ShopHub",
   },

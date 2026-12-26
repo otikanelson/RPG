@@ -82,7 +82,7 @@ export const SHARD_WARDEN_DATA = {
         fullHealth: ['It has not moved from its place. It does not look as if it ever means to.'],
         playerLowHealth: [
             '"Good," it says. "Go back. Go back and [[tell]] them that it cannot be done."',
-            'It looks down at you. If it had a face you think that it would be relieved.'
+            'It looks down at you. If it had a face, it would look relieved.'
         ],
         stalemate: ['The chains creak. It is waiting to see what you will do, and it expects the worst.']
     },

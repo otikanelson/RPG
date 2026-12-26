@@ -2,7 +2,9 @@
  * GameStorage.js - saving, loading and achievements.
  * Two slots: "auto" (written at the start of every scene) and "manual" (the Save button).
  */
-const PREFIX = 'sota_part1_';
+import { TESTING } from './Switches.js';
+
+const PREFIX = TESTING ? 'sota_test_' : 'sota_part1_';      // a test never touches the real save
 const VERSION = 2;
 
 const read = (key) => {
@@ -27,6 +29,10 @@ class GameStorage {
         return ['auto', 'manual'].map((s) => this.load(s)).filter(Boolean)
             .sort((a, b) => b.savedAt - a.savedAt)[0] || null;
     }
+
+    // ---------- the rewind list: only the last few scenes survive a refresh ----------
+    past() { return read('past') || []; }
+    keepPast(list) { write('past', list.slice(-25)); }
 
     // ---------- achievements (kept across playthroughs) ----------
     achievements() { return read('achievements') || []; }

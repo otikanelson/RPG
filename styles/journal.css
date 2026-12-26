@@ -4,6 +4,7 @@
 
 #popup5.popup {
     width: min(600px, 92vw);
+    max-width: none;
     box-sizing: border-box;
     padding: 24px 28px;
     border: 6px solid #3a2415;
@@ -25,11 +26,21 @@
 
 #journalPages h3 { margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(58, 36, 21, 0.4); font-size: 19px; color: #6d2716; }
 #journalPages ul { display: block; margin: 0; padding: 0; list-style: none; }
-#journalPages li { margin: 0 0 10px; }
+#journalPages li { display: block; margin: 0 0 10px; }
 #journalPages li.new::before { content: 'New'; margin-right: 8px; padding: 1px 7px; border-radius: 3px; background: #6d2716; color: #f3e6c8; font-size: 13px; }
 
 /* Erasmus writes on a slant */
 #journalPages .journal-first { margin: 0; color: #5c4a35; font-style: italic; }
+
+/* Two notes can be put together: touch one, and then another */
+#journalPages .journal-note { padding: 1px 3px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; }
+#journalPages .journal-note:hover { background: rgba(109, 39, 22, 0.12); }
+#journalPages .journal-note.picked { background: rgba(109, 39, 22, 0.24); box-shadow: 0 2px 0 #6d2716; }
+#popup5 #journalThought { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid #6d2716; background: rgba(255, 246, 222, 0.55); color: #4a2a17; font-size: 17px; font-style: italic; text-align: left; }
+#popup5 #journalThought[hidden] { display: none; }
+#journalPages .journal-link { font-style: italic; }
+#journalPages .journal-trust strong { margin-right: 10px; }
+#journalPages .trust-marks { margin-right: 10px; color: #6d2716; letter-spacing: 2px; }
 
 .nav-journal { position: relative; }
 .nav-journal[hidden] { display: none; }

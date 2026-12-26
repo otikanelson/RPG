@@ -289,7 +289,7 @@ export const SUPPER_SCENES = {
     show: "MerchantRagnor",
     ...SHOP_SOUND,
     texts: [
-      '"So what happened?" you say.\n\n"Nothing happened," says Ragnor. "They lived there for forty years. She buried him, and she cried like anybody."',
+      '<<"So what happened?">>\n\n"Nothing happened," says Ragnor. "They lived there for forty years. She buried him, and she cried like anybody."',
       '"My grandfather asked her about it, right at the end. He said, Marta, did you never know? And she said, of course I knew. She said, he was polite, and he came home. The other one never did either."',
       {
         art: "EMPTY_CHAIR",

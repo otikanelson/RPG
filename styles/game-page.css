@@ -163,6 +163,11 @@
     border-radius: 4px;
 }
 
+/* What the player says, and what the player thinks. Markup: <<"...">> and ((...)), see ui/TextDesignManager.js */
+.player-says { color: hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 80%); }
+.player-thinks, .dialogueBtns .is-thought span { font-style: italic; }
+.player-thinks { color: hsl(calc(212 + 3 * var(--theme-spread) + var(--theme-shift)) calc(30% * var(--theme-sat)) 76%); }
+
 /* ========== CHOICES ========== */
 .dialogueBtns {
     display: grid;
