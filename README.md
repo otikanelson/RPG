@@ -47,7 +47,7 @@ What you start with is in `core/TestStart.js`.
 
 The round arrow in the top bar is the **rewind**: a list of the conversations that you have had. Click on one, and you are back
 there, with everything as it was. The key B goes back one conversation. In the test it can also jump to any person, any step,
-any mood, and any talk between two people. In the real game you can turn the rewind on in Settings.
+any mood, any talk between two people, and to Imdall at the end of Part 1. In the real game you can turn the rewind on in Settings.
 
 ## Checks (they need Node.js)
 

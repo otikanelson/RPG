@@ -106,6 +106,8 @@ function playthrough(direct) {
         run.scenes.add(key);
         if (scene.at) map.arrive(scene.at);
         engine.apply(scene.do);
+        // Imdall always gets the shard, whatever you answer.
+        if (key === 'EndSequence' && g.has('arcane_shard')) throw new Error('The player leaves Part 1 with the shard still in the bag');
         const texts = value(scene.texts).map((t) => (typeof t === 'object' ? t : { content: t })).filter((t) => !t.when || t.when(g));
         for (const t of texts) {
             const line = value(t.content);        // once: some lines are picked at random

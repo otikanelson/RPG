@@ -6,7 +6,7 @@
  *     at: 'TOWN_SQUARE',            place on the map (moves the player there)
  *     show: 'Sylas',                who to show on the left (leave out, or use 'place', to show the place)
  *                                   a single line can override it: { show: 'Eliza', content: '...' }
- *     do: {...},                    effects when the scene starts
+ *     do: {...},                    effects when the scene starts (the list of them is in apply(), below)
  *     hub: true,                    a free moment: the map can be used to travel
  *     texts: [ 'line', { content, do, when }, ... ],
  *     choices: [ { text, next, do, when, battle, action, thought } ],     thought: true = something to think, not to say
@@ -122,7 +122,7 @@ class DialogueEngine {
         if (typeof effects === 'function') effects = effects(gameLogic);
         if (!effects) return;
         const g = gameLogic;
-        const { flags, light, shadow, gold, health, harm, heal, items, xp, discover, objective, achievement, sound, annoy, nudge, remark, suspect, meet: where } = effects;
+        const { flags, light, shadow, gold, health, harm, heal, items, take, xp, discover, objective, achievement, sound, annoy, nudge, remark, suspect, meet: where } = effects;
         if (flags) g.setFlags(flags);
         if (where) meet(g, where);
         if (annoy) tellMood(g.annoy(annoy));
@@ -146,6 +146,7 @@ class DialogueEngine {
         for (const [id, amount = 1] of items || []) {
             if (g.addItem(id, amount)) notify(`${getItem(id).name}${amount > 1 ? ` x${amount}` : ''} added`, 'gold');
         }
+        for (const id of take || []) g.removeQuest(id);      // { take: ['arcane_shard'] }: without a message, because the story says who has it now
         if (xp) {
             notify(`+${xp} experience`);
             if (g.addExperience(xp)) { notify(`Level ${g.stats.level}! Health restored`); gameAudio.play('victory'); }

@@ -3,7 +3,7 @@
  *
  * The button is always there in tavern-test.html. In the real game it is off: turn it on in Settings.
  * Press B to go back one conversation, or open the list and choose one.
- * In tavern-test.html the same window can also jump straight to any person, step, mood or talk.
+ * In tavern-test.html the same window can also jump straight to any person, step, mood or talk, and to the end of Part 1.
  */
 import gameLogic from '../core/GameLogic.js';
 import { TESTING } from '../core/Switches.js';
@@ -100,6 +100,9 @@ class Rewind {
         fillMoods();
         const talk = pick('Two people', TALKS.map((t) => [t.id, `${t.who.map((w) => PEOPLE[w].name).join(' and ')}: ${t.about}`]));
 
+        const tobin = pick('The end of Part 1', [['home', 'Tobin is home'], ['dead', 'Tobin died']]);
+        const list = pick('and', [['no', 'without the list from the chapel'], ['yes', 'with the list from the chapel']]);
+
         $('#rewindTests').replaceChildren(
             el('h3', { textContent: 'Jump to a conversation' }),
             el('div', { className: 'rewind-line' }, [who.label, step.label, mood.label, button('Go', () => {
@@ -115,7 +118,14 @@ class Rewind {
             el('div', { className: 'rewind-line' }, ['The room', ...[['empty', 'Empty'], ['few', 'A few'], ['full', 'Everybody']].map(([level, text]) => button(text, () => {
                 gameLogic.setFlags({ testRoom: level });
                 start('TavernEnter');
-            }))])
+            }))]),
+            el('div', { className: 'rewind-line' }, [tobin.label, list.label, button('Go', () => {
+                const home = tobin.select.value === 'home';
+                const torn = list.select.value === 'yes';
+                gameLogic.setFlags({ tobin: home ? 'saved' : 'left', tobinDead: !home, avatars: torn, hasList: torn, wardenSlain: true, imdall: undefined, nineNames: undefined });
+                gameLogic.addItem('arcane_shard');
+                start('ImdallReturns');
+            })])
         );
         $('#rewindTests').hidden = false;
     }

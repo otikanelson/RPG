@@ -187,6 +187,14 @@ export class GameLogic {
         return true;
     }
 
+    /** Something from the story leaves your bag, for example when you give it to somebody. */
+    removeQuest(id) {
+        if (!this.inventory.quest.includes(id)) return false;
+        this.inventory.quest = this.inventory.quest.filter((other) => other !== id);
+        this.changed();
+        return true;
+    }
+
     removeConsumable(id) {
         if (this.count(id) < 1) return false;
         this.inventory.consumables[id] -= 1;

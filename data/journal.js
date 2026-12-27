@@ -27,7 +27,7 @@ export const NOTES = {
     clock: { in: 'job', known: past, text: 'When the sky tore, the market clock began to strike, and it never finished. Everybody in the bazaar is standing still. They are warm. If I take the shard, they start again.' },
     falling: { in: 'job', text: 'If something was already falling when the clock stopped, it will go on falling when the clock starts.' },
     locks: { in: 'job', text: 'Two things open the Shard Chamber: the Crypt Key, which is in the chapel, and a Beast Talisman. Sylas says that he has one.' },
-    vision: { in: 'job', known: (g) => g.has('arcane_shard'), text: 'There are two more shards. When I held the first one, I saw a forest that whispers, and a fortress in the sky.' },
+    vision: { in: 'job', known: (g) => g.has('arcane_shard') || Boolean(g.flag('imdall')), text: 'There are two more shards. When I held the first one, I saw a forest that whispers, and a fortress in the sky.' },
     // ---------- this place ----------
     hole: { in: 'world', known: past, text: "The town is called Beggerit. T'Kr came over it and tore a hole in the sky. While the hole is open, things keep coming through." },
     weather: { in: 'world', text: 'This is not the first time. They call it weather. It can be fire, or wind, or the ground shaking, or the rot. The big ones get names.' },

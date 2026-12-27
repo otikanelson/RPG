@@ -1,4 +1,5 @@
 /** The end of Part 1. */
+import { NEW_TAVERN } from "../../../core/Switches.js";
 import { onTheWayHome } from "./shared.js";
 
 export const ENDING_SCENES = {
@@ -83,74 +84,143 @@ export const ENDING_SCENES = {
     next: "ImdallReturns",
   },
 
+  // In Part 1 Imdall is an honorable old mage: warm, proud of the player, and a bit forgetful (Otika, 26 Dec 2026).
+  // Every answer ends with him having the shard, and he never tricks the player out of it.
+  // The player does not ask him about the Warden: it would show that he knows him.
   ImdallReturns: {
     at: "TOWN_SQUARE",
     show: "V'ial Imdall",
-    texts: (g) => [
+    texts: [
       {
-        show: "place",
+        art: "STREET_RUINS",         // the square's own picture is still on fire
         content:
-          "The amulet calls you to the square at dusk. The fires are out, and the smoke is lying in the streets like fog. Somebody has set candles along the edge of the melted fountain, and there are people sitting around it, wrapped in blankets, not saying very much. He is waiting on the far side, by himself. The ash all around him is perfectly smooth.",
+          "The amulet calls you to the square at dusk. The fires are out. Somebody has set candles along the edge of the melted fountain, and there are people sitting around it, wrapped in blankets, not saying very much. V'ial Imdall is going from one to the next with a pot of soup. He has been doing it for some time, and nobody has told him that it is cold.",
       },
-      '"Oh, [[well done]]," says V\'ial Imdall, and he claps his hands together like a man whose horse has come in. "The first shard! And so quickly. Do you know, I had quite resigned myself to... but here you are. Here you are."',
-      '"One," he says, and he holds up one finger. "Two more, and that dreadful hole will shut. And then..." He looks at the finger for a while, as if he were waiting for it to go on. He puts it away. "The next one is in the forest, to the east," he says. "You are [[good]] at this."',
-      '<<"Did you do your part?">>\n\n"My...? Oh! Yes. Yes, that went very nicely, thank you for asking." You wait for the rest of it, but that seems to be all.',
-      "He holds out his hand for it. He does it so naturally, so kindly, that your arm has begun to move before you have told it to.",
-      g.flag("ninth") || g.flag("hasList") ?
-        "((A grey cloak at the bottom of a hole, and nine neat crosses in a row.)) [[Asked too many questions.]]"
-      : g.flag("erasmus") ?
-        "There was a man by a window, with his finger on the page. [[He is always very polite. He is also a liar.]]"
-      : "You remember the bell, and the way that it looked at you. ((What did I do to it?))",
+      'Then he sees you, and he forgets the soup. "You are [[back]]," says Imdall. He puts the pot down on somebody\'s foot. He walks all the way around you, and he counts your arms, and he looks very pleased with the number. "Oh, well done," he says. "Well [[done]]."',
+      'He holds up one finger. "That is one. Two more, and that dreadful hole will shut. And then..." He looks at the finger for a while, as if he were waiting for it to go on. He puts it away.\n\n<<"Did you do your part?">>\n\n"My...? Oh! Yes. Yes, that went very nicely, thank you for asking."',
+      {
+        when: (g) => g.flag("erasmus"),
+        content: "((He can't swim. That's all that anybody has got against him.))",
+      },
+      {
+        art: "IMDALL_REACH",
+        content:
+          "He holds out his hand for the shard. It is an old hand, with ink on it, and it shakes a little.",
+      },
     ],
-    choices: (g) => [
+    choices: [
       {
-        text: '"The Warden said that I was evil."',
-        next: "ImdallConfront",
-        do: { flags: { imdall: "confronted" } },
+        text: "Here. It's heavier than it looks",
+        next: "ImdallGive",
+        do: { flags: { imdall: "trusted" } },
       },
       {
-        text: '"I\'d rather carry it myself."',
+        text: "Can't I carry it myself?",
         next: "ImdallDeflect",
         do: { flags: { imdall: "careful" } },
       },
       {
-        text: "Give him the shard",
-        next: "ImdallGive",
-        do: { flags: { imdall: "trusted" } },
+        text: "Is everybody all right?",
+        next: "ImdallCount",
+        do: { flags: { imdall: "asked" } },
+      },
+      {
+        text: "What is this?",
+        hint: "Show him the list from the chapel",
+        next: "ImdallConfront",
+        when: (g) => g.flag("hasList"),
+        do: { flags: { imdall: "list" } },
       },
     ],
-  },
-
-  ImdallConfront: {
-    at: "TOWN_SQUARE",
-    show: "V'ial Imdall",
-    texts: (g) => [
-      '"Did it?" he says, and his face falls. "Oh, how horrible for you. You mustn\'t mind it. They go strange, left alone with a thing like that for so long. They think that everybody is a thief." He takes your hand and pats it. "You have started four hundred hearts today. Does that sound evil to you?"',
-      g.flag("hasList") ?
-        'You take the page out of your boot, unfold it, and hold it up. For the first time since you met him, V\'ial Imdall has nothing prepared. It lasts for perhaps a second. "I write down the names," he says softly, "because nobody else would. I hope that you will never have to understand that."'
-      : '"I have lost a great many friends to those shards. I will not pretend otherwise. I carry it as well as I can." His eyes are wet. They are really very good.',
-      '"Keep it, if that makes you easier. Bring me all three together. I can wait." He leans on his staff, and for a moment there is no old man there at all, only something patient wearing a hat. "I am [[extremely]] good at waiting."',
-    ],
-    next: "EndSequence",
-  },
-
-  ImdallDeflect: {
-    at: "TOWN_SQUARE",
-    show: "V'ial Imdall",
-    texts: [
-      '"Of course, of course!" He takes his hand back at once. "Very wise. It has chosen you, after all." He beams at you. You beam at him. It is one of the most frightening conversations of your life.',
-      '"East, then," he says. "Through the forest. You will meet a young mage there. Pay her no mind, she is quite [[confused]]." He pats your cheek with two dry fingers. "Do take care of that face. They are so difficult to come by."',
-    ],
-    next: "EndSequence",
   },
 
   ImdallGive: {
     at: "TOWN_SQUARE",
     show: "V'ial Imdall",
     texts: [
-      "You put it into his hand. For a heartbeat the light of the shard shines up through his fingers, and it shows you the bones. There are too many of them.",
-      'Then he yelps and drops it, and it hits the ash and rolls to a stop against your boot. His palm is smoking. "Ah," says Imdall, after a while. He is still smiling. "It seems that it will only be carried by [[you]]. How very vexing. I mean, how very fitting."',
-      '"Then you must bring them all to me together, when it is done. East, now. Through the forest. Quickly." He tucks the burned hand up into his sleeve, where he perhaps thinks that you will not see it healing.',
+      {
+        art: "SHARD",
+        content:
+          'You put it into his hand. He holds it up to the candles, and the light goes all over his face, and for a moment you can see what he must have looked like when he was young. "There you are," he says. He says it to the shard.',
+      },
+    ],
+    next: "ImdallWraps",
+  },
+
+  ImdallDeflect: {
+    at: "TOWN_SQUARE",
+    show: "V'ial Imdall",
+    texts: [
+      '"You can," says Imdall at once. "You found it." He sits down on the edge of the fountain, and he moves over, so that there is room for you. You both look up at the hole. It makes no sound at all.',
+      '"It is only that it can\'t do much good in a pocket," he says after a while. "It has to go back up there. I was going to see to it tonight." He doesn\'t hold out his hand again. He only sits there, and offers you some of the soup.\n\nIt is very cold. You give him the shard.',
+    ],
+    next: "ImdallWraps",
+  },
+
+  ImdallCount: {
+    at: "TOWN_SQUARE",
+    show: "V'ial Imdall",
+    texts: (g) => [
+      ...(g.flag("tobinDead") ?
+        [
+          'Imdall lowers his hand. "Four hundred and nine," he says. "I stood at the end of the market, and I counted them as they came out." He takes out his little book, and he finds the page, and he shows it to you. There is one name on it. [[Tobin.]] Under it, in very small letters, it says: Went out for the bread.\n\n"I thought that somebody should write that down," says Imdall.',
+        ]
+      : [
+          'Imdall lowers his hand. "Four hundred and nine," he says. "I stood at the end of the market, and I counted them as they came out. And they have all gone home to supper." He beams at you. "I counted them twice. It was so nice the first time."',
+        ]),
+      "You give him the shard. He had forgotten to ask for it again.",
+    ],
+    next: "ImdallWraps",
+  },
+
+  // Only if you tore the list of names out of the register in the chapel.
+  ImdallConfront: {
+    at: "TOWN_SQUARE",
+    show: "V'ial Imdall",
+    texts: [
+      "You unfold the page, and you hold it up. Nine names, and nine crosses.",
+      'Imdall reads it, all the way down, and his lips move a little. "They came to help," he says. "The same as you. I write down the names, because nobody else would." He folds the page up again, along your folds, and he gives it back to you. "I should have told you," he says. "I did mean to."',
+    ],
+    choices: [
+      {
+        text: "He knows them by heart. That's more than anybody else does",
+        thought: true,
+        next: "ImdallListGiven",
+        do: { flags: { nineNames: "kind" } },
+      },
+      {
+        text: 'Nine people. And he "meant to"',
+        thought: true,
+        next: "ImdallListGiven",
+        do: { flags: { nineNames: "doubt" }, ...(NEW_TAVERN ? { suspect: { "V'ial Imdall": 1 } } : {}) },
+      },
+    ],
+  },
+
+  ImdallListGiven: {
+    at: "TOWN_SQUARE",
+    show: "V'ial Imdall",
+    texts: ["You give him the shard."],
+    next: "ImdallWraps",
+  },
+
+  ImdallWraps: {
+    at: "TOWN_SQUARE",
+    show: "V'ial Imdall",
+    do: { take: ["arcane_shard"] },
+    texts: [
+      {
+        sound: "pen",
+        content:
+          'He wraps the shard in a handkerchief. Then he pats his pockets until he finds a piece of string and a small paper label. He writes one word on it, and he ties it on. [[Sky.]] "So that I don\'t lose it," says Imdall.\n\n((That\'s exactly how I would have done it.))',
+      },
+      '"The next one is in the forest, to the east," he says. "There is a young mage in there. Do be patient with her. She gets quite [[confused]]." He does up the top button of your coat, because it is getting cold. "You are good at this," says Imdall. "I am so glad that it was you."',
+      {
+        art: "STREET_RUINS",
+        voice: "V'ial Imdall",
+        content:
+          'When you look back from the corner, somebody has told him about the soup. "Is it?" he is saying. "Oh dear. And you [[ate]] it?"',
+      },
     ],
     next: "EndSequence",
   },
@@ -172,11 +242,12 @@ export const ENDING_SCENES = {
         "You leave Beggerit by the East Gate as the lamps come on. They come on one at a time, a little way apart, and you do not see who is lighting them. Behind you there are voices, and hammering, and somebody singing a dirty song about a bishop. In front of you, the road goes in under the trees."
       : "You leave Beggerit by the East Gate as the lamps come on. Behind you there are voices, and hammering, and somebody singing a filthy song about a bishop. In front of you, the road goes in under the trees.",
       {
-        show: "place",
-        content:
-          "It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. ((Kitchen. Light off. Shoes off. Bed.)) It goes around in time with your steps, like a shopping list. And then forty pages, in bed, with the lamp on. You have started to wonder about the doctor.",
+        voice: "Hesta",
+        // In the new tavern you may have seen her sit down already.
+        content: `Hesta is sitting beside the road, on her bucket. She has turned it upside down. ${g.folk.Hesta?.met ? "" : "It is the first time that you have seen her sit. "}She looks at you, and then at the trees. "Go on, then," she says.`,
       },
-      "The shard is warm against your ribs. One. Two more to go. And at the other end of a thread that you cannot feel, somebody is reeling in, very slowly, and humming.",
+      "It is a bit more than twenty minutes on foot, this time. You turn up your collar, out of habit, although it is not raining. You try to work out what day it is. If it is Wednesday, then your sister has rung by now. ((I'll ring her back. Before I've even got my coat off.))",
+      "You put your hand in your pocket for the shard, and it isn't there. It takes you a moment to remember that you gave it to him.",
       g.flag("brand") === "light" ?
         "The mark in your palm gives off just enough light to walk by. It isn't much. You find that you are glad of it."
       : "The mark in your palm is cold, and the dark between the trees seems to make a little room for you. You find that you are not sure how you feel about that.",
@@ -205,11 +276,7 @@ export const ENDING_SCENES = {
               enemy: "Sylas will be waiting for you in the forest.",
               respect: "Sylas still wants your boots.",
             }[g.flag("sylasEnd")] || "",
-            {
-              confronted: "Imdall says not to mind what the Warden said.",
-              careful: "You are carrying the shard yourself.",
-              trusted: "Imdall is very proud of you.",
-            }[g.flag("imdall")] || "",
+            "Imdall is very proud of you.",
           ]
             .filter(Boolean)
             .join(" "),
