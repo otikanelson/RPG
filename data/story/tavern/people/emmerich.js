@@ -1,37 +1,21 @@
 /** Sir Emmerich, the king's man. Correct, sad, dry. He says that the Duke died eleven years ago; Nan says twelve. */
 export const EMMERICH = {
     name: 'Sir Emmerich', about: "The king's man", them: 'him', they: 'He',
-    moods: [
-        {
-            hint: 'Stiff tonight',
-            sight: `In the corner there is an old soldier in a red cloak. Sir Emmerich has one bottle in front of him, and one glass, and an empty stool on each side.`,
-            open: `"Good evening," says Sir Emmerich. He says it as if there were somebody behind you who might be listening.`
-        },
-        {
-            hint: 'Remembering tonight',
-            sight: `Sir Emmerich has his head on his fist. The glass in front of him is full, and it has been full for a long time.`,
-            open: `You have to say his name twice. "I beg your pardon," says Sir Emmerich. "I was on duty."`
-        },
-        {
-            hint: 'Almost smiling tonight',
-            sight: `Sir Emmerich is sitting very straight, and there is an egg on the table in front of him. He is looking at it with something that is nearly a smile.`,
-            open: `"Do sit down," says Sir Emmerich. "I have had some news from the hens."`
-        }
-    ],
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'almost', soft: 'remembering' }, stands: 'emmerich-rain',
     face: `Sir Emmerich looks at you, and all of his buttons seem to come to attention by themselves. "Ah," he says. "I was told that it was not you. One is told a great many things." He bows, a little lower than you would for a stranger. "Then we have not met," says Sir Emmerich. "I am sorry about that. I would have liked to say good evening to him."`,
 
     steps: [
-        {   // 1. He stands up when you sit down
-            start: `He gets to his feet when you sit down. You get up again, because it seems rude not to. He waits. You wait. It could go on like this until the morning.`,
-            ask: 'Please, sit down',
-            tell: `"After you," says Sir Emmerich. In the end you both do it at the same time, slowly, holding on to the table, like two people getting into a cold bath. "There," he says. "That was very nearly correct."`,
-            more: { ask: 'Do you do that for everybody?', tell: `"I did it for a king," says Sir Emmerich. "It would be odd to do less for people who have done something."` }
-        },
-        {   // 2. The hens
+        {   // 1. The hens
             start: `"May I ask you something about hens?" says Sir Emmerich. He has clearly been building up to it.`,
             ask: "I don't know anything about hens",
             tell: `"Nobody does," says Sir Emmerich. "I still go to work, you see. I put this on in the morning. There isn't a chair any more, so I stand in the yard. At first they were afraid of me. And now, when I stand to attention, they form a line." He turns his glass around, once. "I did not teach them. I want to be quite clear about that."`,
             more: { ask: 'Are they any good?', tell: `"The brown one drags her foot," says Sir Emmerich. "But she has heart."` }
+        },
+        {   // 2. There is only one stool
+            start: `There is one stool that nobody is using. Sir Emmerich looks at it, and then he looks at you, and he waits. You wait. It could go on like this until the morning.`,
+            ask: 'Please, sit down',
+            tell: `"After you," says Sir Emmerich. In the end you each take half of it. You both do it at the same time, slowly, holding on to the wall, like two people who are getting into a cold bath. "There," he says. "That was very nearly correct."`,
+            more: { ask: 'Do you do that for everybody?', tell: `"I did it for a king," says Sir Emmerich. "It would be odd to do less for people who have done something."` }
         },
         {   // 3. The king's chair. Eleven years
             start: `"You will have heard what they call him," says Sir Emmerich. "The true king of Orlenmark. In here they say it when somebody falls off a stool." He does not seem to be angry about it. "Halvard. I stood behind his chair for nineteen years."`,
@@ -51,6 +35,7 @@ export const EMMERICH = {
             }
         },
         {   // 4. What he would have said, if anybody had asked him
+            serious: true,
             start: `"Nineteen years," says Sir Emmerich. He is not really talking to you. "And in all that time nobody ever once turned around."`,
             ask: 'What would you have said?',
             tell: [
@@ -124,7 +109,6 @@ export const EMMERICH = {
     noticed: `"You are watching me," says Sir Emmerich. "I don't mind it. I would have put somebody there to watch me a long time ago." He does not get up for you, though. It is a small thing. Everybody at the next table has seen it.`,
     wrong: `Sir Emmerich gets to his feet, which is how you know.`,
     away: {
-        Nan: `"Madam has retired," says Sir Emmerich. He has stacked up his own bowl, and the bowls of four other people, in order of size.`,
         Tam: `"He has taken my strap away to look at it," says Sir Emmerich. "He looked at it as if it were ill."`,
         Hesta: `"She is out there in it," says Sir Emmerich. "I offered to go. She gave me a look. I have been dismissed by kings who were less clear."`
     }

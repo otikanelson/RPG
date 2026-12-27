@@ -197,6 +197,7 @@ export class GameLogic {
 
     removeConsumable(id) {
         if (this.count(id) < 1) return false;
+        if (getItem(id)?.endless) return true;       // it never gets empty
         this.inventory.consumables[id] -= 1;
         this.changed();
         return true;
@@ -205,9 +206,11 @@ export class GameLogic {
     /** Drink a healing potion outside or inside battle. Returns HP restored. */
     drink(id) {
         const item = getItem(id);
-        if (item?.effect?.type !== 'heal' || this.stats.health >= this.stats.maxHealth) return 0;
+        // Some of them only get you back on your feet: effect: { upTo: 0.5 } = never above half of your health.
+        const top = Math.floor(this.stats.maxHealth * (item?.effect?.upTo || 1));
+        if (item?.effect?.type !== 'heal' || this.stats.health >= top) return 0;
         if (!this.removeConsumable(id)) return 0;
-        return this.heal(item.effect.value);
+        return this.heal(Math.min(item.effect.value, top - this.stats.health));
     }
 
     /** Who sells it: Ragnor has the weapons and armor, Eliza makes the potions. */
@@ -259,11 +262,13 @@ export class GameLogic {
         return paid;
     }
 
-    /** A night's sleep closes the scars. Returns the maximum health that came back. */
-    mend() {
-        const back = this.falls.scarHealth;
+    /** A night's sleep closes the scars: all of them in a bed, or only some of them. Returns the maximum health that came back. */
+    mend(howMany = Infinity) {
+        const { scars, scarHealth } = this.falls;
+        const closed = Math.min(scars, howMany);
+        const back = scars ? Math.round((scarHealth * closed) / scars) : 0;
         this.stats.maxHealth += back;
-        Object.assign(this.falls, { sinceRest: 0, scars: 0, scarHealth: 0 });
+        Object.assign(this.falls, { sinceRest: closed < scars ? 1 : 0, scars: scars - closed, scarHealth: scarHealth - back });
         this.changed();
         return back;
     }
@@ -275,9 +280,10 @@ export class GameLogic {
         this.changed();
     }
 
-    heal(amount) {
+    /** over: this much more than the maximum is allowed. It lasts until you lose it. */
+    heal(amount, over = 0) {
         const before = this.stats.health;
-        this.stats.health = Math.min(this.stats.maxHealth, before + Math.round(amount));
+        this.stats.health = Math.max(before, Math.min(this.stats.maxHealth + over, before + Math.round(amount)));
         this.changed();
         return this.stats.health - before;
     }

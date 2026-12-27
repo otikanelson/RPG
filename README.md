@@ -9,12 +9,20 @@ A horror role-playing game in the browser. No build step: open it with any small
 | --- | --- |
 | what people say, choices, what happens | `data/story/part1/`, one file for each place |
 | a side mission | `data/story/part1/missions/`, one file for each mission |
-| the people in the tavern | `data/story/tavern/people/`, one file for each person |
-| two people in the tavern talking to each other | `data/story/tavern/talks.js` |
+| **the tavern:** its rooms, doors and what you can do in them | `data/story/tavern/rooms.js` |
+| what people in the tavern are doing | `data/story/tavern/acts/`, one file for each room |
+| the people in the tavern and their stories | `data/story/tavern/people/`, one file for each person |
+| two people in the tavern talking to each other | `data/story/tavern/talks.js`, `talks-more.js` |
+| the big moments with the whole room | `data/story/tavern/crowd.js`, `moments.js` |
+| food, drinks, sleeping, and every price | `data/story/tavern/bar.js`, `money.js` |
+| Darts and Long Face: the words, and who plays well | `data/story/tavern/darts.js`, `long-face.js` |
+| Darts and Long Face: how they are played | `ui/DartsGame.js`, `ui/LongFaceGame.js` |
+| Ragnor, Eliza and Corin in the tavern | `data/story/tavern/visitors.js`, `acts/visitors.js` |
+| the last drink before the East Gate | `data/story/tavern/last-drink.js` |
+| **the pictures of the tavern** | `data/story/tavern/pictures.js` (see below) |
+| a quest or a secret inside the tavern | `data/story/tavern/extras.js` |
 | what people in the tavern say about news | `data/story/tavern/news.js` |
 | which two notes in the journal belong together | `data/story/tavern/notes.js` |
-| the old guests in the tavern (until the new ones are turned on) | `data/story/tavern.js` |
-| turning the new tavern on in the real game | `core/Switches.js` |
 | what the player notices on the road | `data/story/road.js` |
 | the notes in the journal | `data/journal.js` |
 | a monster: its words, health and moves | `data/monsters/` |
@@ -40,14 +48,27 @@ player thinks something. The game gives them their own color.
 2. Add it to the two lists in `data/story/part1/index.js`.
 3. Run the first check below.
 
+## Putting in a picture for the tavern
+
+Every picture that has not arrived yet is a dark drawing with its file name on it. When a picture is ready:
+
+1. Save it as `Assets/Images/Tavern/<name>.webp`, for example `hesta-bucket.webp`. People need a transparent background.
+2. Open `data/story/tavern/pictures.js`, and add the name to the list `READY` at the top.
+
+## A place that you can walk through
+
+The tavern is made of rooms, with people in them, doors between them, and a candle for the time. `systems/House.js` does all of
+that, and it knows nothing about the tavern itself, so another place can be built in the same way. How an act and a room are
+written is explained at the top of that file. The tavern's own files are listed at the top of `data/story/tavern/index.js`.
+
 ## Testing the tavern alone
 
-Open `tavern-test.html`. It starts in a full tavern, with everybody in it. It has its own save, so your real one is safe.
+Open `tavern-test.html`. It starts at your very first visit. It has its own save, so your real one is safe.
 What you start with is in `core/TestStart.js`.
 
 The round arrow in the top bar is the **rewind**: a list of the conversations that you have had. Click on one, and you are back
-there, with everything as it was. The key B goes back one conversation. In the test it can also jump to any person, any step,
-any mood, any talk between two people, and to Imdall at the end of Part 1. In the real game you can turn the rewind on in Settings.
+there, with everything as it was. The key B goes back one conversation. In the test it can also jump to any evening, any person
+and step, anything that somebody is doing, any talk between two people, the visitors, Imdall, and the last drink. In the real game you can turn the rewind on in Settings.
 
 ## Checks (they need Node.js)
 

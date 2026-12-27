@@ -444,7 +444,7 @@ export const SHOP_ARRIVAL_SCENES = {
     },
     texts: [
       "The map is covered in round, careless handwriting: which doors stick, which dogs bite, which grandmothers will try to feed you. Somebody has gone over it afterwards, in ink, and crossed out some of the grandmothers.",
-      '"The scroll at the top of your sight will open it," says Eliza. "If a place is marked, you can walk to it. Go to the [[Drowned Lantern]] before you do anything else. There is soup, and a fire, and you can sleep there as often as you like. Nobody should go in there on an empty stomach."',
+      '"The scroll at the top of your sight will open it," says Eliza. "If a place is marked, you can walk to it. Go to the [[Drowned Lantern]] before you do anything else. There is soup, and a fire, and a bed, and none of it costs much. Nobody should go in there on an empty stomach."',
       {
         when: (g) => g.annoyed.Eliza >= 1,
         note: "alley",

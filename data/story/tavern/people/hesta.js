@@ -1,25 +1,9 @@
-/** Hesta, who runs the buckets. You know her from the square (part1/hesta.js). She comes in late, and she never takes off her cloak. */
+/** Hesta, who runs the buckets. You know her from the square (part1/hesta.js). In here she is warm, and tired, and nearly happy. */
 export const HESTA = {
     name: 'Hesta', about: 'She runs the buckets', them: 'her', they: 'She',
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'trying', soft: 'kind' }, stands: 'hesta-lantern',
     drinkText: 'Get her something hot',
-    moods: [
-        {
-            hint: 'Giving orders tonight',
-            sight: `Hesta is standing at the bar with her cloak on, pointing at people. The ones that she points at get up.`,
-            open: `"You," says Hesta. "Good. Hold this." It is a list. She takes it back, and crosses something out, and gives it to you again.`
-        },
-        {
-            hint: 'Worn out tonight',
-            sight: `Hesta is asleep with her eyes open. There is a bucket between her feet, the way that other people bring a dog.`,
-            open: `"Don't be nice to me," says Hesta. "I will only lie down on the floor."`
-        },
-        {
-            hint: 'Laughing at last',
-            sight: `Somebody by the door is laughing so hard that she has had to put down her bucket. It takes you a moment to see that it is Hesta. You had not known that she could.`,
-            open: `"Don't ask me," says Hesta. She wipes her eyes with her wrist. "It was the baker's trousers. You would have had to be there. HE wasn't. It was only the trousers."`
-        }
-    ],
-    face: `Hesta looks at you across the table, the way that you look at a house where you once put out a fire. "You look better, sitting up," she says. Then she hears herself. "Eat something," says Hesta.`,
+    face: `Hesta looks you up and down, the way that you look at a house where you once put out a fire. "You look better, standing up," she says. Then she hears herself. "Have you eaten?" says Hesta.`,
 
     steps: [
         {   // 1. Sit down before you fall down
@@ -29,7 +13,8 @@ export const HESTA = {
             more: { ask: 'Lean back. I will listen for you', tell: `She looks at you as if it might be a trick. Then she leans back. She gets as far as four. "What was that?" says Hesta.` }
         },
         {   // 2. Buckets
-            start: `There is a bucket under the table. It has a dent in it, and a patch, and a patch on the patch. She has got one foot on it.`,
+            at: ['cards', 'bucket'],
+            start: `There is another bucket under the table. It has a dent in it, and a patch, and a patch on the patch. She has got her cloak in it, folded.`,
             ask: 'Do you take that everywhere?',
             tell: `"People walk off with them," says Hesta. "You put a bucket down for one minute, and somebody is keeping a hen in it. I had thirty, before this. I have got nineteen. Two of those are hats."`,
             more: { ask: 'What makes a good bucket?', tell: `"Somebody on the other end of it," says Hesta.` }
@@ -41,6 +26,7 @@ export const HESTA = {
             more: { ask: "Couldn't you stop?", tell: `"I tried. I told them that I was not in charge," says Hesta. "And they said, all right, who is? And then I had to go and arrange it."` }
         },
         {   // 4. Someone she could not carry
+            at: ['lantern', 'situp'], serious: true,
             start: `Hesta has got both hands around her mug, and she is looking at the stairs. There are children asleep on them, all the way up. You can see her lips move. She is counting.`,
             ask: 'Are they all there?',
             tell: [
@@ -58,6 +44,7 @@ export const HESTA = {
             }
         },
         {   // 5. Ten minutes
+            at: ['situp'],
             start: `"Ten minutes," says Hesta. She has put her head down on the table, next to the bread. "Wake me in ten minutes. Not eleven." She is asleep before she gets to the end of it.`,
             options: [
                 {
@@ -111,7 +98,7 @@ export const HESTA = {
         `Hesta moves her bucket, so that you can have the good end of the bench.`,
         `"Nothing is burning," says Hesta. "I keep going out to look."`
     ],
-    beat: `Hesta pulls her cloak tighter around her.`,
+    beat: `Hesta pushes her hair back with her wrist. It comes down again.`,
     hard: {
         ask: 'How did you choose?',
         tell: `She does not pretend that she hasn't understood. "Two of them were screaming," says Hesta. "The third one was only looking at me. He was so quiet. So I decided that he was all right."`,

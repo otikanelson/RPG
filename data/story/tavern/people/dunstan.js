@@ -6,30 +6,15 @@ const talkedAboutFeet = (g) => (g.folk.Pell?.step || 0) >= 2;
 
 export const DUNSTAN = {
     name: 'Dunstan', about: 'An hour caller', them: 'him', they: 'He',
-    moods: [
-        {
-            hint: 'Sleepy tonight',
-            sight: `Dunstan is asleep sitting up, with a smile on his face. Every now and then one of his feet dances.`,
-            open: `Dunstan opens one eye. "I was up all NIGHT," he says. "It is the only way to do it."`
-        },
-        {
-            hint: 'Far away tonight',
-            sight: `Dunstan is smiling at the fire. It is the right smile, but he has left it there and gone somewhere else.`,
-            open: `Dunstan does not look around when you sit down. You have to touch his arm. He jumps, as if you had come up through the floor, and then he laughs, very loudly, and for a bit too long.`
-        },
-        {
-            hint: 'Dancing tonight',
-            sight: `Dunstan is dancing with a chair. He is being very careful of its feet.`,
-            open: `"HOLD THIS!" says Dunstan, and he gives you a mug, and then another mug, and then a boot. It isn't his.`
-        }
-    ],
-    face: `"YOU'RE BACK!" shouts Dunstan. He picks you up. He actually picks you up, off the floor, with both arms. "THEY SAID THAT YOU WERE..." Then he sees somebody's face over your shoulder, and he puts you down again, slowly, the way that you put down something that belongs to a shop. "New," says Dunstan. "They said that you were new. WELCOME!"`,
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'worried', soft: 'faraway' }, stands: 'dunstan-dance',
+    face: { cast: ['dunstan-hug'], content: `"YOU'RE BACK!" shouts Dunstan. He picks you up. He actually picks you up, right off the floor. Then he sees somebody's face over your shoulder. He puts you down again, slowly, the way that you put down something that belongs to a shop. "New," says Dunstan. "They said that you were new. WELCOME!"` },
 
     steps: [
         {   // 1. Dance with me
-            start: `"Come on!" says Dunstan. "On your FEET. You can't sit down in a place like this, you will stick to it."`,
+            at: ['dance'],
+            start: `"Come on!" says Dunstan. "On your FEET. You can't stand still in a place like this, you will stick to it."`,
             ask: "There isn't any music",
-            tell: `"Is there not?" says Dunstan. He looks around at the people's feet, and at their hands on the tables, until he finds one that is tapping. "THERE it is," he says. He takes both of your hands. He dances the way that some people fall down stairs. But he is never off the beat, not once, and he never takes his eyes off that hand.`,
+            tell: `"Is there not?" says Dunstan. He looks around at the people's feet, and at their hands on the tables, until he finds one that is tapping. "THERE it is," he says. He takes both of your hands. You would not call it dancing. It is more like helping a cupboard down the stairs. But he is never off the beat, not once, and he never takes his eyes off that hand.`,
             more: {
                 ask: "You're standing on my foot",
                 tell: `"THANK you!" says Dunstan. He is very pleased. "My mother taught me."`
@@ -48,6 +33,7 @@ export const DUNSTAN = {
             }
         },
         {   // 3. Why he loves the night
+            at: ['bells', 'asleep'],
             start: `Dunstan has got his bell out, and he is polishing it with somebody's scarf. It is a big one. It has been dropped a great many times.`,
             ask: "Don't you mind the dark?",
             tell: `"It IS a nice bell," says Dunstan. "Me and Pell, we call the hours. He does it like a man who is reading out a bill. I do it so that they know there is somebody UP." He breathes on the bell. "That is all that they want, you know. They wake up, and it is dark, and they don't care if it is two or three. They think, there goes that fool Dunstan. And they turn over."`,
@@ -57,8 +43,9 @@ export const DUNSTAN = {
             }
         },
         {   // 4. The day under the bell
+            at: ['asleep', 'bells'], serious: true,
             start: `Dunstan has stopped smiling. He does not look unhappy. It is only that you had believed his face was made like that. "I was up there," he says. "In the tower. Did Pell tell you?"`,
-            ask: 'When the sky tore?',
+            ask: 'When the ground shook?',
             tell: [
                 `"I take a pie up to the clock on my day off. It is the best view in town," says Dunstan. "And the light went funny. I looked up, and the big bell was coming over, right above my head. It was going to strike. And I thought, now THAT is going to be loud."`,
                 `"And it was," he says. "And I came down all those stairs, and everybody was standing in the market with their mouths open. And it was so QUIET." He looks around at the whole roaring room, and he smiles at it. "It has been very quiet since," says Dunstan.`
@@ -95,21 +82,21 @@ export const DUNSTAN = {
         }
     ],
 
-    // Silence and teasing make no difference to him. He doesn't notice either of them.
+    // Nothing that you say or don't say can offend him.
     quiet: {
         lines: [
-            `You don't say anything. It makes no difference at all. Dunstan nods, and laughs, and says, "That is what I told THEM!"`,
-            `You sit with him, and you both watch the fire. He is humming something. It is a good deal louder than he thinks it is.`
+            `You don't say anything. Dunstan doesn't mind. He hums something, and he leaves room in it for you.`,
+            `You stand next to him, and you both watch the fire. Now and then he points out a good bit.`
         ]
     },
     tease: {
         lines: [
             `<<"Is that your shirt, or did somebody die in it?">>\n\n"THANK you!" says Dunstan. "It was a present."`,
-            `<<"You are the worst dancer I have ever seen.">>\n\n"EVERY night!" says Dunstan proudly. "Twice on Sundays."`
+            `<<"You are the worst dancer I have ever seen.">>\n\n"I KNOW!" says Dunstan. He is delighted. "And look how many people it has made happy!"`
         ]
     },
     hurt: `Dunstan has his back to you.`,
-    sorry: `"ELEVEN!" says Dunstan. He forgave you some time ago.`,
+    sorry: `Dunstan has forgiven you already. He has forgotten what it was.`,
     drink: [
         `"Is that for ME?" says Dunstan. He holds it up so that the whole room can see. They have all seen somebody buy him a drink before. They cheer anyway.`,
         `Dunstan kisses you on the forehead, and then he kisses the mug, and then he is not sure which of you to go on with.`
@@ -120,8 +107,8 @@ export const DUNSTAN = {
     ],
     busy: `"LATER!" says Dunstan. He is dancing with a broom. "She gets jealous."`,
     again: [
-        `"ELEVEN!" says Dunstan happily.`,
-        `Dunstan moves three people along the bench, by lifting them, and he pats the place.`,
+        `Dunstan has taught the cat to dance. Nobody has told the cat.`,
+        `Dunstan moves three people along the bench, by lifting them, and he pats the place for you.`,
         `"HERE is somebody who can dance," says Dunstan to the whole room. It isn't true.`
     ],
     beat: `Dunstan beams at you. He has no idea that you are thinking.`,
@@ -135,10 +122,9 @@ export const DUNSTAN = {
         think: [{ text: 'He is lying to his best friend', suspect: 2 }, { text: "I won't tell anybody", suspect: -2 }]
     },
     noticed: `Dunstan has seen how you are looking at him. He turns around, to see who it is that you are angry with. There is only a wall there.`,
-    wrong: `"ELEVEN!" says Dunstan, and he pours half of his drink into yours. He forgave you some time ago.`,
+    wrong: `Dunstan pours half of his drink into yours. He had not known that there was anything wrong.`,
     away: {
         Pell: `"He is out CALLING," says Dunstan. "Listen!" He holds up a finger, and you both listen, and there is only the rain. "There he goes," says Dunstan. "NINE. What did I tell you?"`,
-        Nan: `"She is making up her mind," says Dunstan. "It takes her a week. Then she says no."`,
         Hesta: `"Don't SAY it," says Dunstan. "She comes when you say it. And she brings buckets."`
     }
 };

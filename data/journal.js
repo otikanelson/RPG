@@ -31,8 +31,8 @@ export const NOTES = {
     // ---------- this place ----------
     hole: { in: 'world', known: past, text: "The town is called Beggerit. T'Kr came over it and tore a hole in the sky. While the hole is open, things keep coming through." },
     weather: { in: 'world', text: 'This is not the first time. They call it weather. It can be fire, or wind, or the ground shaking, or the rot. The big ones get names.' },
-    duke: { in: 'world', text: 'The country is called Orlenmark. The old Duke of Beggerit should have been its king. He spent his life spiting the man who was. He got the crown in the end, and the weather killed him.' },
-    children: { in: 'world', text: "People say that the Duke had the king's wife and children killed. Nobody has proved it. The weathers are named after the children." },
+    duke: { in: 'world', text: 'The country is called Orlenmark. In the Drowned Lantern they throw darts at a painting of the old Duke. "The true king of Orlenmark" is something that they say when somebody falls off a stool.' },
+    children: { in: 'world', text: "Isolde made the candles when they buried the king's wife and her four children. People say that the old Duke had it done. Nobody has proved it. He paid for the candles." },
     // ---------- people ----------
     imdall: { in: 'people', known: past, text: "V'ial Imdall is the Keeper here. He sent me to get the shards. He has a part of his own to do, and he did not say what it is." },
     others: { in: 'people', text: 'Imdall has brought people here before, from different places. Hesta says that they mostly do the job well enough.' },

@@ -1,32 +1,9 @@
 /** Nan, the cook. Feeds people so that they can't leave. Nobody connects her fourth step with Corbet's. The player can. */
 export const NAN = {
     name: 'Nan', about: 'The cook', them: 'her', they: 'She',
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'eyebrow', soft: 'soft' }, stands: 'nan-potato',
     drinkText: 'Make her sit down for a minute',
-    moods: [
-        {
-            hint: 'Bossy tonight',
-            sight: `Nan has come out of the kitchen to see whether people are finishing. She stands behind them with her hands folded until they do.`,
-            open: `"Elbows," says Nan. You take them off the table. You had not known that they were on it.`
-        },
-        {
-            hint: 'Tired tonight',
-            sight: `Nan is sitting down. Nobody in the room has ever seen it before, and they are all pretending not to look.`,
-            open: `"My feet have gone home without me," says Nan. "Sit. You don't have to talk. Just eat where I can see it."`
-        },
-        {
-            hint: 'Pleased tonight',
-            sight: `Nan is leaning in the kitchen door with a spoon in her hand. She is looking at a row of empty bowls, the way that other people look at the sea.`,
-            open: `"Look at that," says Nan. She tips up an empty bowl, so that you can see the bottom of it. "He wiped it. With his BREAD." She looks as if she might frame it.`
-        }
-    ],
-    face: {
-        lines: `Nan puts a bowl down in front of you before you have asked for anything. "No onions," she says. "I picked them out for..." She stops. She looks at you, and then she looks at the bowl, for quite a long time. "No," says Nan. "Well. That was somebody else." She takes it away again, and she comes back with onions.`,
-        think: [
-            { text: 'She knows more about him than that', suspect: 2 },
-            { text: 'She is only being kind' },
-            { text: 'I wish that people would finish their sentences', suspect: 1 }
-        ]
-    },
+    face: `Nan looks up, and the knife stops. Then it goes on again. "You are letting the heat out," says Nan.`,
 
     steps: [
         {   // 1. You are too thin
@@ -36,9 +13,9 @@ export const NAN = {
             more: { ask: 'What is in it?', tell: `"Onions," says Nan. She seems to think that this is a full answer.` }
         },
         {   // 2. Who took the good spoon (Corbet has it)
-            start: `"Somebody in this room has got my good spoon," says Nan. She does not say it loudly. All the same, half of the room looks at what it is holding.`,
-            ask: "How do you know that it's one of us?",
-            tell: `"Because I can hear it," says Nan. "All the others scrape. They are cheap, and they scrape, and I lie in bed and I still hear them. And then there is one that doesn't. Somebody in here eats his soup every night without a sound." She looks along the benches, slowly, from one end to the other. "I had that spoon from my mother," she says.`,
+            start: `"Somebody in this house has got my good spoon," says Nan. She does not say it loudly. All the same, on the other side of the door, half of the room looks at what it is holding.`,
+            ask: "How do you know that it's one of them?",
+            tell: `"Because I can hear it," says Nan. "All the others scrape. They are cheap, and they scrape, and I lie in bed and I still hear them. And then there is one that doesn't. Somebody out there eats his soup every night without a sound." She looks through the door and along the benches, slowly, from one end to the other. "I had that spoon from my mother," she says.`,
             more: { ask: 'What will you do to him?', tell: `"Nothing," says Nan. "I am going to give everybody else pudding."` }
         },
         {   // 3. Three bad weathers, three generations of soup. She says twelve years. Sir Emmerich says eleven
@@ -48,7 +25,8 @@ export const NAN = {
             more: { ask: 'And then?', tell: `"And then I took it out when it was done," says Nan. "He was dead already. It wanted another ten minutes."` }
         },
         {   // 4. Whom she still lays a plate for
-            start: `There is always one plate too many on the end of that table. You have counted them twice. It has a knife and a spoon, and a piece of bread with a cloth over it, and nobody ever sits there.`,
+            at: ['sitting', 'potato'], serious: true,
+            start: `There is always one plate too many on the end of the long table. You have counted them twice. It has a knife and a spoon, and a piece of bread with a cloth over it, and nobody ever sits there.`,
             ask: 'Whose is that?',
             tell: [
                 `"That is only in case," says Nan. She straightens the spoon. "My youngest. He was sixteen. It was the Duke's last fight, the one about the river, and they were shouting for men in the square. He could hear it from his bed."`,
@@ -78,12 +56,12 @@ export const NAN = {
         }
     ],
 
-    // Somebody who eats and says nothing is the best kind of person. Teasing her is a mistake that you make once.
+    // Somebody who works and says nothing is the best kind of person. Teasing her is a mistake that you make once.
     quiet: {
         good: true,
         lines: [
-            `You don't say anything, and you eat. Nan does not say anything either, and she watches you do it. It is possibly the nicest thing that you could have said.`,
-            `You finish the bowl without a word. She fills it again, without one.`
+            `You don't say anything, and you go on peeling. Nan does not say anything either, and she watches you do it. It is possibly the nicest thing that you could have said.`,
+            `You get to the bottom of the bowl without a word. She fills it again, without one.`
         ]
     },
     tease: {

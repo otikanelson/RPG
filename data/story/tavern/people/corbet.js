@@ -1,31 +1,15 @@
 /** Corbet, who guarded the bridge. Lets people off, tells stories. The one story that he doesn't tell is his fourth step. */
 export const CORBET = {
     name: 'Corbet', about: 'He guarded the bridge', them: 'him', they: 'He',
-    moods: [
-        {
-            hint: 'Bored tonight',
-            sight: `Corbet has built a small bridge out of spoons. He is charging the salt to go over it.`,
-            open: `"Halt," says Corbet. He has not got the strength to say it properly. "Who goes there. Never mind. Go there."`
-        },
-        {
-            hint: 'Homesick for his bridge tonight',
-            sight: `Corbet is looking at the door. He has been looking at it for some time, the way that a dog looks at a door.`,
-            open: `"You can't hear the water from in here," says Corbet. "I keep thinking that somebody has turned it off."`
-        },
-        {
-            hint: 'Up to something tonight',
-            sight: `There is a man by the fire in an old mail hood, with a black dog sewn on his chest. That is Corbet. He grins at you as if the two of you had done something terrible together, and got away with it.`,
-            open: `"Don't look now," says Corbet, "but I have put the baker's hat on the cat." You look. The cat does not seem to mind.`
-        }
-    ],
-    face: `"Your usual..." says Corbet. He has already pushed the stool out for you with his foot. The grin stays where it is, but for a moment there is nobody behind it. Then he pulls the stool back again, and he looks at it, and he pushes it out a second time, as if he were starting over. "Sit down, stranger," says Corbet. "I have never seen you before in my life."`,
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'serious', soft: 'homesick' }, stands: 'corbet-broom',
+    face: `Corbet moves up for you before you have asked him to, and he puts his mug where there will be room for yours. Then he looks at the mug, and he takes it back. "Evening, stranger," says Corbet.`,
 
     steps: [
-        {   // 1. Is that chair a toll road?
-            start: `"That is a toll road, though," says Corbet. He means the stool. "One penny to sit down. A halfpenny, if you are a pig."`,
-            ask: "And if I don't pay?",
-            tell: `"Then I have to chase you," says Corbet. He looks at his knees, and all three of them think about it. "You would get a good start," he says. "You would get a very good start. I have never actually caught anybody. One of them came back and asked me if I was all right."`,
-            more: { ask: 'What if I am a pig?', tell: `"Then I will want to see a hat," says Corbet.` }
+        {   // 1. You didn't pay
+            start: `"You didn't pay, you know," says Corbet. He says it out of the side of his mouth, as if he were doing you a favor. "When you came in here. I am not angry. I only have to say it."`,
+            ask: 'What happens now?',
+            tell: `"Now I have to chase you," says Corbet. He looks at his knees, and all three of them think about it. "You would get a good start," he says. "You would get a very good start. I have never actually caught anybody. One of them came back and asked me if I was all right."`,
+            more: { ask: 'And if I pay?', tell: `"Nobody has ever tried it," says Corbet. He looks quite worried. "I don't know what I would do with my hands."` }
         },
         {   // 2. Pigs in hats
             start: `"I will tell you the cleverest thing that I ever saw," says Corbet. "It had four legs, and it was wearing a bonnet."`,
@@ -36,10 +20,11 @@ export const CORBET = {
         {   // 3. Twenty-two years on a bridge
             start: `"Twenty-two years," says Corbet. He taps the black dog on his chest. "In the same place. My wife used to say that she had married a gatepost."`,
             ask: "Didn't you get bored?",
-            tell: `"Of a BRIDGE?" says Corbet. "Everybody goes over a bridge. Brides go over it, and dead people, and a man with a bear. You only have to stand still, and the whole world comes past, and it wipes its feet." He moves one of the spoons. "And now nobody comes. I stood there for a week, after the sky tore. It was like waiting for people who have already been."`,
+            tell: `"Of a BRIDGE?" says Corbet. "Everybody goes over a bridge. Brides go over it, and dead people, and a man with a bear. You only have to stand still, and the whole world comes past, and it wipes its feet." He moves one of the spoons. "And now nobody comes. I stood there for a week, after the ground shook. It was like waiting for people who have already been."`,
             more: { ask: 'Who was the man with the bear?', tell: `"I never found out," says Corbet. "He told me that it was his uncle."` }
         },
         {   // 4. The one person he should not have let over
+            at: ['step'], serious: true,
             start: `Corbet is not grinning. It makes him look like his own older brother. "He let everybody through," he says. "That is what they will put on my grave. Here lies Corbet. He let everybody through."`,
             ask: 'Who should you have stopped?',
             tell: [
@@ -57,7 +42,8 @@ export const CORBET = {
             }
         },
         {   // 5. The spoon. The first answer is only there if the player has put the two notes together
-            start: `Corbet puts something on the table, and he keeps his hand over it. When he takes the hand away, there is a spoon. It is a good one. It is worn thin on one side, the way that they get when the same person has stirred with them for years. "I eat with it every night," he says. "I have never said anything to anybody. What would you do with it?"`,
+            at: ['step', 'spoons'],
+            start: `Corbet puts something down between you, and he keeps his hand over it. When he takes the hand away, there is a spoon. It is a good one. It is worn thin on one side, the way that they get when the same person has stirred with them for years. "I eat with it every night," he says. "I have never said anything to anybody. What would you do with it?"`,
             options: [
                 {
                     text: 'Leave it in your bowl. She does the washing-up',

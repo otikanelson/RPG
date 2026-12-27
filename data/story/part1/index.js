@@ -7,9 +7,7 @@
  * Run `node tools/check-story.mjs` after editing: it finds dead links, scenes nobody can reach,
  * and estimates how long the part takes to play.
  */
-import { TAVERN_SCENES } from "../tavern.js";
-import { NEW_TAVERN_SCENES } from "../tavern/index.js";
-import { NEW_TAVERN } from "../../../core/Switches.js";
+import { TAVERN_SCENES } from "../tavern/index.js";
 import { ROAD_SCENES } from "../road.js";
 import { BOOKSHOP_SCENES } from "./bookshop.js";
 import { IMDALL_SCENES } from "./imdall.js";
@@ -33,8 +31,8 @@ import { HOUNDS_SCENES } from "./missions/hounds.js";
 export const FIRST_SCENE = "Prologue";
 
 export const STORY = {
-  // In every part: the guests of the tavern, and whatever finds you on the road
-  ...(NEW_TAVERN ? NEW_TAVERN_SCENES : TAVERN_SCENES),      // core/Switches.js
+  // In every part: the tavern, and whatever finds you on the road
+  ...TAVERN_SCENES,
   ...ROAD_SCENES,
 
   // Places

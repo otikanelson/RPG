@@ -15,7 +15,7 @@ class StatsPanel {
 
     render() {
         const { health, maxHealth, gold, xp, level } = gameLogic.stats;
-        const percent = (health / maxHealth) * 100;
+        const percent = Math.min(100, (health / maxHealth) * 100);
         $('healthBarFill').style.width = `${percent}%`;
         $('healthBarFill').classList.toggle('is-low', percent <= 30);
         $('healthValue').textContent = `${health}/${maxHealth}`;

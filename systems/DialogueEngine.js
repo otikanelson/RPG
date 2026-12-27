@@ -9,7 +9,8 @@
  *     do: {...},                    effects when the scene starts (the list of them is in apply(), below)
  *     hub: true,                    a free moment: the map can be used to travel
  *     texts: [ 'line', { content, do, when }, ... ],
- *     choices: [ { text, next, do, when, battle, action, thought } ],     thought: true = something to think, not to say
+ *     choices: [ { text, next, do, when, battle, action, thought, disabled } ],     thought: true = something to think, not to say
+ *     people, doors, candle         a room that you can walk through: systems/House.js and ui/RoomView.js
  *     next: 'SceneKey'              where to go when there are no choices
  *   }
  * A line can also change what you see and hear:
@@ -18,6 +19,7 @@
  *     ambience: ['wind', 'drone'],  background sounds, kept until changed ([] = fade to silence, ['cut'] = silence at once)
  *     sound: 'pen',                 one sound as the line starts
  *     note: 'weather',              written in the journal once the line has been read (data/journal.js)
+ *     cast: ['hesta-bucket'],       people who are cut out, in front of a blurred art. lit: 1 = the second one is talking
  *     content: '...' }
  * In the words themselves: [[highlighted]], <<"what the player says">>, ((what the player thinks)).
  * Never write "you say" or "you think": tools/check-story.mjs finds it.
@@ -27,6 +29,7 @@
 import gameLogic from '../core/GameLogic.js';
 import gameStorage from '../core/GameStorage.js';
 import textManager from '../ui/TextDesignManager.js';
+import roomView from '../ui/RoomView.js';
 import characterManager from '../managers/CharacterManager.js';
 import mapManager from './MapManager.js';
 import gameAudio from './GameAudio.js';
@@ -73,9 +76,10 @@ class DialogueEngine {
         const show = (step) => {
             const who = step.show || scene.show || 'place';
             const art = step.art || (step.show ? undefined : scene.art);
-            if (`${who}|${art}` !== shown) {
-                shown = `${who}|${art}`;
-                characterManager.showScene({ show: who, art, place: step.place || value(scene.place) }, gameLogic.map.current);
+            const picture = [who, art, step.cast, step.lit].join('|');
+            if (picture !== shown) {
+                shown = picture;
+                characterManager.showScene({ show: who, art, cast: step.cast, lit: step.lit, place: step.place || value(scene.place) }, gameLogic.map.current);
             }
             characterManager.showSpeaker(step.voice);
             if (step.ambience) gameAudio.setAmbience(sounds(step.ambience));
@@ -87,9 +91,22 @@ class DialogueEngine {
             .map((t) => (typeof t === 'object' ? t : { content: t }))
             .filter((t) => !t.when || t.when(gameLogic));
         if (!texts.length) show({});
-        const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(gameLogic));
+        const open = (list) => (value(list) || []).filter((c) => !c.when || c.when(gameLogic));
+        const choices = open(scene.choices);
 
-        for (let i = 0; i < texts.length; i++) {
+        // In a room, somebody on the picture or a door can be picked at any moment, also while the words are still coming.
+        let picked = null;
+        roomView.light(value(scene.candle));
+        const people = scene.doors ? open(scene.people) : [];
+        const tip = people.length && !gameLogic.flag('tipPeople') ? 'tipPeople' : !gameLogic.flag('tipDoors') ? 'tipDoors' : null;
+        roomView.show(scene.doors ? { people, doors: open(scene.doors), tip } : null, (choice) => {
+            if (!live() || picked) return;
+            gameLogic.setFlags({ [people.includes(choice) ? 'tipPeople' : 'tipDoors']: true });
+            picked = choice;
+            textManager.take(choice);
+        });
+
+        for (let i = 0; i < texts.length && !picked; i++) {
             const step = texts[i];
             show(step);
             this.apply(step.do);
@@ -99,22 +116,22 @@ class DialogueEngine {
             if (!live()) return null;
             if (step.note && gameLogic.addNote(step.note) && gameLogic.has('journal')) notify('Written in your journal');
             const last = i === texts.length - 1;
-            if (!last || !choices.length) {
+            if ((!last || (!choices.length && !scene.doors)) && !picked) {
                 await textManager.continue(scene.end && last ? scene.end : undefined);
                 if (!live()) return null;
             }
         }
-        if (!choices.length) return { next: value(scene.next), action: scene.action };
+        if (!choices.length && !scene.doors) return { next: value(scene.next), action: scene.action, game: value(scene.game) };
 
         document.querySelectorAll('.float-text').forEach((old) => old.remove());
         this.inHub = Boolean(scene.hub);
         if (this.inHub) mapManager.render();      // the map may already be open: unlock its Travel button
-        const choice = await textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint) })));
+        const choice = picked || await textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint), disabled: value(c.disabled) })), scene.doors ? 'room' : 'story');
         if (!live()) return null;
         this.inHub = false;
-        this.onChoice?.(choice.text);
+        this.onChoice?.(value(choice.text));
         this.apply(choice.do);
-        return { next: value(choice.next), battle: value(choice.battle), action: choice.action };
+        return { next: value(choice.next), battle: value(choice.battle), action: choice.action, game: value(choice.game) };
     }
 
     /** Apply the consequences written next to a line or a choice. */
@@ -122,7 +139,7 @@ class DialogueEngine {
         if (typeof effects === 'function') effects = effects(gameLogic);
         if (!effects) return;
         const g = gameLogic;
-        const { flags, light, shadow, gold, health, harm, heal, items, take, xp, discover, objective, achievement, sound, annoy, nudge, remark, suspect, meet: where } = effects;
+        const { flags, light, shadow, gold, health, harm, heal, over, items, take, xp, discover, objective, achievement, sound, annoy, nudge, remark, suspect, meet: where } = effects;
         if (flags) g.setFlags(flags);
         if (where) meet(g, where);
         if (annoy) tellMood(g.annoy(annoy));
@@ -140,7 +157,7 @@ class DialogueEngine {
             gameAudio.play('hurt');
         }
         if (heal) {
-            const restored = g.heal(heal === 'full' ? Infinity : heal);
+            const restored = g.heal(heal === 'full' ? Infinity : heal, over);      // over: 10 = ten more than the maximum
             if (restored) { notify(`+${restored} health`); gameAudio.play('heal'); }
         }
         for (const [id, amount = 1] of items || []) {

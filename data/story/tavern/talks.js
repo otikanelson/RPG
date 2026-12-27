@@ -1,6 +1,6 @@
 /**
  * talks.js - two people talking to each other. It starts when you have asked one of them enough and then ask the other
- * what they think, or when they are already at it when you walk in.
+ * what they think, or when they are already at it when you walk in. The other half is in talks-more.js.
  *
  *   id, who        the two of them (the names from people/index.js)
  *   about          on the button: "About the step"
@@ -8,8 +8,12 @@
  *   sides          likes: who is pleased (and wants to talk longer tonight), hurts: who has had enough of you for tonight
  *   outText, out   the button for not taking a side, and what happens then
  *   again          one line for another night, when they have got back to the same subject
+ *
+ * Where they stand is in the list at the end of this file.
  */
-export const TALKS = [
+import { MORE_TALKS } from './talks-more.js';
+
+const FIRST_TALKS = [
     {
         id: 'PellDunstan', who: ['Pell', 'Dunstan'], about: 'the step',
         lines: [
@@ -32,7 +36,7 @@ export const TALKS = [
                 text: 'He wanted it to be good. That is why he paid', likes: ['Pell', 'Dunstan'],
                 lines: [
                     ['Pell', `"Nineteen pennies," says Pell. He is counting them on his fingers. "And he never said a word. I believed that he had forgotten." He gets up, and he puts Dunstan's collar straight, quite roughly. "You are an idiot," he says.`],
-                    ['Dunstan', `"ELEVEN!" says Dunstan, and he hugs him.`]
+                    ['Dunstan', `"I KNOW!" says Dunstan, and he hugs him.`]
                 ]
             }
         ],
@@ -199,7 +203,7 @@ export const TALKS = [
     {
         id: 'DunstanHesta', who: ['Dunstan', 'Hesta'], about: 'the goose',
         lines: [
-            ['Hesta', `"You SANG," says Hesta. "The house was on fire. There were eleven of us in a line, and you sang the one about the goose."`],
+            ['Hesta', `"You SANG," says Hesta. "The house was on fire. There were ten of us in a line, and you sang the one about the goose."`],
             ['Dunstan', `"It has a good SWING to it," says Dunstan. "One for the bucket, and one for the goose."`],
             ['Hesta', `"There were people crying. A woman had lost her roof. And you were doing the goose's voice."`],
             ['Dunstan', `"She laughed, though," says Dunstan. He holds up one finger. "The woman with the ROOF. Right at the end. I was watching her."`],
@@ -473,10 +477,10 @@ export const TALKS = [
         id: 'TamHesta', who: ['Tam', 'Hesta'], about: 'the same bucket',
         lines: [
             ['Hesta', `"It is leaking," says Hesta. She puts a bucket down on the bar. It has a patch on it, and a patch on the patch.`],
-            ['Tam', `Tam picks it up in one hand, and turns it to the light. "Hello," he says to it. He goes a bit red. "This is the eleventh time," he says to her.`],
+            ['Tam', `Tam picks it up in one hand, and turns it to the light. "Hello," he says to it. He goes a bit red. "This is the seventh time," he says to her.`],
             ['Hesta', `"You could just give me a new one."\n\n"You would not like a new one," says Tam. "You would put it down somewhere, and you would not go back for it."`],
             ['Hesta', `"It is a BUCKET, Tam."\n\n"It was at Rope Street," says Tam.`],
-            ['Hesta', `Hesta does not say anything. She puts her hand on the rim of it. Then she takes her hand away again, and puts it in her pocket, as if it had been caught doing something. "Eleven," she says. "Make it hold until Sunday."`]
+            ['Hesta', `Hesta does not say anything. She puts her hand on the rim of it. Then she takes her hand away again, and puts it in her pocket, as if it had been caught doing something. "Seven," she says. "Make it hold until Sunday."`]
         ],
         sides: [
             {
@@ -533,7 +537,7 @@ export const TALKS = [
         lines: [
             ['Hesta', `"Nine of them leak," says Hesta. "They are the ones that you made."`],
             ['Garrick', `"They are BUCKETS," says Garrick. "I am a cooper. I make things with a LID."`],
-            ['Hesta', `"We passed them down the line, and by the time that they got to the fire there was a spoonful in each. I had eleven people standing in a row, throwing spoonfuls."`],
+            ['Hesta', `"We passed them down the line, and by the time that they got to the fire there was a spoonful in each. I had a dozen people standing in a row, throwing spoonfuls."`],
             ['Garrick', `"And what were you doing with them?"\n\n"Putting out your house," says Hesta.`],
             ['Garrick', `There is a pause. Garrick strokes his beard. "And did it go out?" he says, in quite a different voice.`],
             ['Hesta', `"Half of it," says Hesta. "The half that we got to with Tam's buckets."`]
@@ -559,3 +563,19 @@ export const TALKS = [
         again: `There are nine new buckets behind the bar. Garrick is standing next to them, in case somebody wants to ask.`
     }
 ];
+
+/** Where you find them when they are already talking: the room, and the place in it (rooms.js). */
+const WHERE = {
+    PellDunstan: 'big front', PellNan: 'kitchen stool', PellTam: 'big corner', DunstanNan: 'kitchen stool',
+    DunstanGarrick: 'big floor', DunstanCorbet: 'big fire', DunstanHesta: 'big fire', NanErasmus: 'gallery table',
+    NanEmmerich: 'big table', CorbetGarrick: 'big front', CorbetEmmerich: 'door way', EmmerichErasmus: 'gallery table',
+    EmmerichTam: 'big corner', EmmerichHesta: 'big table', TamGarrick: 'big front', TamHesta: 'big corner',
+    TamErasmus: 'gallery table', GarrickHesta: 'big fire', PellIsolde: 'stairs wall', PellWren: 'big floor',
+    PellMaud: 'kitchen riverdoor', DunstanOsk: 'big bar', NanOsk: 'big bar', NanMaud: 'kitchen table',
+    CorbetMaud: 'back bench', CorbetOsk: 'big bar', CorbetWren: 'big floor', EmmerichWren: 'stairs landing',
+    EmmerichIsolde: 'stairs wall', TamIsolde: 'stairs landing', GarrickMaud: 'stairs landing', GarrickOsk: 'big bar',
+    OskIsolde: 'big bar', OskErasmus: 'gallery table', MaudWren: 'kitchen riverdoor', MaudHesta: 'big fire',
+    WrenIsolde: 'stairs cupboard', WrenHesta: 'door wall', WrenErasmus: 'gallery coat', IsoldeErasmus: 'gallery table'
+};
+
+export const TALKS = [...FIRST_TALKS, ...MORE_TALKS].map((talk) => { const [room, spot] = WHERE[talk.id].split(' '); return { ...talk, room, spot }; });

@@ -15,11 +15,16 @@ import mapManager from '../systems/MapManager.js';
 import gameAudio from '../systems/GameAudio.js';
 import textManager from '../ui/TextDesignManager.js';
 import shopModal from '../ui/ShopModal.js';
+import dartsGame from '../ui/DartsGame.js';
+import longFaceGame from '../ui/LongFaceGame.js';
 import { notify, tellMood } from '../ui/Effects.js';
 import { MONSTERS } from '../systems/BattleDialogue.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 import { onTheRoad } from '../systems/Encounters.js';
 import { STORY, FIRST_SCENE } from '../data/story/part1/index.js';
+
+/** Small games. A choice starts one with { action: 'darts', game: {...} }, and the result is in the flag `score`. */
+const GAMES = { darts: dartsGame, longface: longFaceGame };
 
 /** How many scenes the rewind list goes back. */
 const REMEMBER = 120;
@@ -56,9 +61,12 @@ class GameController {
 
     loadGame(slot) {
         const save = slot === 'latest' ? gameStorage.latest() : gameStorage.load(slot);
-        if (!save || !STORY[save.scene]) return false;
+        if (!save) return false;
+        // The scene may have been taken out of the story since then. In that case, start again at the door of the same place.
+        const place = MAP_LOCATIONS[save.state?.map?.current];
+        if (!STORY[save.scene] && !place) return false;
         gameLogic.importState(save.state);
-        this.goTo(save.scene);
+        this.goTo(STORY[save.scene] ? save.scene : place.scene(gameLogic));
         return true;
     }
 
@@ -84,6 +92,7 @@ class GameController {
         const flow = ++this.flow;
         dialogueEngine.stop();
         battleManager.stop();
+        Object.values(GAMES).forEach((game) => game.stop());
         while (key && flow === this.flow) key = await this.playScene(key, flow);
     }
 
@@ -109,6 +118,11 @@ class GameController {
             const visit = await shopModal.open('MerchantRagnor');
             tellMood(gameLogic.leftShop(visit.bought, visit.couldBuy));
             gameLogic.setFlags({ justBought: visit.bought });      // Ragnor writes it down
+        }
+        if (GAMES[result.action]) {
+            const score = await GAMES[result.action].play(result.game || {});
+            if (!score || flow !== this.flow) return null;
+            gameLogic.setFlags({ score });
         }
         if (result.action === 'map') mapManager.open();
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }

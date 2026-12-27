@@ -6,6 +6,10 @@ export const TAVERN_NOTES = {
     // ---------- this place
     eleven: { in: 'world', text: 'Sir Emmerich stood behind the Duke for nineteen years. The Duke went out on his balcony and told a storm to go away. It took the balcony. That was eleven years ago.' },
     twelve: { in: 'world', text: 'Nan had a pie in the oven on the night that the old Duke died. That was twelve years ago.' },
+    weatherNames: { in: 'world', text: "Most people say that it is easier to blame a thing that has a name. Erasmus says that there are people who believe that the weathers were somebody's children. He didn't say whose." },
+    dukeFather: { in: 'world', text: "The old Duke's father was the king, until they threw him out. They gave the son this town, so that he wouldn't make a fuss. Osk has got a coin with the father on it." },
+    spite: { in: 'world', text: 'The Duke put a tax on salt, so that the king would not get any. The king was two hundred miles away, and he had his own. Beggerit ate without salt for six years.' },
+    towns: { in: 'world', text: 'Corin went to four other towns. In one of them they were very kind. They gave him a coat, and they called him by a name that was not his, and they told him that he had always lived there.' },
     howOld: { in: 'world', text: "When they told the Duke that the king's children were dead, he asked how old they were. Sir Emmerich doesn't know if that means that he did it, or that he didn't." },
     // ---------- people
     bishop: { in: 'people', text: 'A Bishop came to Beggerit once, and he went into the river by the fish steps. He would not take the oar. Everybody in the tavern knows the story, and they all stop in the same place.' },
@@ -13,9 +17,9 @@ export const TAVERN_NOTES = {
     wheel: { in: 'people', text: "Tam Voll says that there is nothing wrong with the clock. It is only holding its breath. There used to be four hundred and seven parts in it, and now there are four hundred and six." },
     nanBoy: { in: 'people', text: "Nan's youngest was sixteen. He took his father's helmet and went to fight for the Duke. It came down over his ears. She still lays a plate for him." },
     bridgeBoy: { in: 'people', text: 'Corbet let a boy over the bridge at night. He had a helmet that came down over his ears, and a mustache made of soot. He paid with a spoon.' },
+    warning: { in: 'people', text: 'The man whose body this is went to Eliza before he went to the Keeper. He was crying. He asked her to tell the next ones not to go to him. She has never told anybody.' },
     carried: { in: 'people', text: 'Hesta has carried three of them. The Keeper finds them, and he always knows the name. Before her there was an old man who did it, and his back went.' },
     // ---------- me
-    face: { in: 'me', text: 'People in the tavern know this face. They all stop in the middle of the same sentence.' },
     thursday: { in: 'me', text: 'He used to come to the tavern every Thursday. No onions. He paid for two suppers, and he only ever ate one.' }
 };
 
@@ -33,7 +37,7 @@ export const LINKS = [
         tell: `"Know WHAT?" says Corbet. He says it much too fast. Then he looks at your face, and he stops grinning, a bit at a time. "She gives me the big bowl," he says quietly. "Every night. I have never been able to work out if that means that she doesn't know. Or that she does."`
     },
     {
-        id: 'chair', notes: ['duke', 'children'],
+        id: 'chair', notes: [['duke', 'dukeFather', 'spite'], 'children'],
         thought: "If the Duke had them killed, then somebody in that house heard about it. Somebody who stood very close to him, and who was never asked.",
         who: 'Emmerich', ask: 'What did you hear, behind that chair?',
         tell: [
@@ -64,6 +68,14 @@ export const LINKS = [
             `Hesta puts down whatever she was doing. She looks to see who is near. "Three," she says. "I don't know about before that. There was an old man who used to do it, and his back went."`,
             { note: 'carried', content: `"The Keeper finds them. He is out in all weathers, looking," says Hesta. "He takes the head, and I take the feet. He shuts their eyes, and he always knows the name." She pulls at a thread on her glove. "They were cold already, every one of them. If that is what you are asking." She looks at the thread. "I hope that is what you were asking," she says.` }
         ]
+    },
+    {
+        id: 'warned', notes: ['liar', 'warning'],
+        thought: "Two people have warned me about him now. One of them can't prove it. The other one is dead, and I am wearing his coat."
+    },
+    {
+        id: 'candles', notes: ['weatherNames', 'children'],
+        thought: "Somebody's children, Erasmus said. And Isolde once made four very small candles. I don't like it that I have put those two next to each other."
     },
     {
         id: 'years', notes: ['eleven', 'twelve'],

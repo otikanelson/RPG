@@ -14,6 +14,9 @@ class TextManager {
     init() {
         this.box = document.getElementById('text');
         this.scroller = this.box.parentElement;
+        this.game = document.getElementById('Game');
+        this.scroller.addEventListener('scroll', () => this.fade(), { passive: true });
+        new ResizeObserver(() => this.fade()).observe(this.scroller);
         this.buttons = document.querySelector('.dialogueBtns');
         this.hint = document.createElement('div');
         this.hint.className = 'skip-instruction';
@@ -21,6 +24,7 @@ class TextManager {
 
         this.finishNow = null;
         this.pickFirst = null;
+        this.waiting = null;         // answers the choice that is open now
 
         this.scroller.addEventListener('click', () => this.advance());
         document.addEventListener('keydown', (e) => this.onKey(e));
@@ -33,7 +37,8 @@ class TextManager {
     onKey(e) {
         if (this.modalOpen() || e.target.matches('input, a, .navBar *, #splashScreen *')) return;
         if (e.code === 'Space' || e.code === 'Enter') {
-            if (this.finishNow || !e.target.matches('.dialogueBtns button')) {
+            if (e.repeat && document.querySelector('.darts-board')) { e.preventDefault(); return; }      // one press, one dart
+            if (this.finishNow || !e.target.matches('.dialogueBtns button, .room-person, .room-door')) {
                 e.preventDefault();
                 this.advance();
             }
@@ -53,6 +58,7 @@ class TextManager {
         this.finishNow?.();
         this.clearChoices();
         this.box.replaceChildren();
+        this.game.classList.remove('long-text');
         this.scroller.scrollTop = 0;
 
         // Build everything at once but hidden, then reveal letter by letter. The box
@@ -119,6 +125,7 @@ class TextManager {
      * Show buttons and wait for one. Resolves with the picked choice.
      * choice: { text, hint?, disabled?, title?, tone?, thought? }     thought: something to think, not to say
      * layout: 'story' (one column, or two when there are more than three) | 'battle' (three columns)
+     *         'room' (like a story, but the space bar never presses the only button, because the doors are choices too)
      */
     choose(choices, layout = 'story') {
         this.clearChoices();
@@ -129,6 +136,7 @@ class TextManager {
                 this.clearChoices();
                 resolve(choice);
             };
+            this.waiting = pick;
             for (const choice of choices) {
                 const button = document.createElement('button');
                 button.type = 'button';
@@ -147,19 +155,40 @@ class TextManager {
                 button.addEventListener('click', () => pick(choice));
                 this.buttons.appendChild(button);
             }
-            if (choices.length === 1 && !choices[0].disabled) {
+            if (choices.length === 1 && !choices[0].disabled && layout !== 'room') {
                 this.pickFirst = () => pick(choices[0]);
                 this.setHint('SPACE to continue');
             }
             // In a fight the last lines say what is coming, so never leave them below the edge.
             if (layout === 'battle') this.scroller.scrollTop = this.scroller.scrollHeight;
+            else this.makeRoom();
         });
+    }
+
+    /** On a phone the buttons can cover the end of a long text. Then the picture gets smaller, by as much as it takes. */
+    makeRoom() {
+        const hidden = this.scroller.scrollHeight - this.scroller.clientHeight;
+        if (hidden > 4) {
+            this.game.style.setProperty('--text-more', `${hidden + 6}px`);
+            this.game.classList.add('long-text');
+        }
+        this.fade();
+    }
+
+    /** The last line fades out while there is still something below it. */
+    fade() { this.scroller.classList.toggle('more-below', this.scroller.scrollHeight - this.scroller.clientHeight - this.scroller.scrollTop > 6); }
+
+    /** Something else on the screen was picked (a person or a door on the picture): stop typing, and answer with that. */
+    take(choice) {
+        if (this.waiting) this.waiting(choice);
+        else this.finishNow?.();
     }
 
     continue(label = 'Continue...') { return this.choose([{ text: label }]); }
 
     clearChoices() {
         this.pickFirst = null;
+        this.waiting = null;
         this.setHint('');
         this.buttons.replaceChildren();
     }

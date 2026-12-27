@@ -56,6 +56,10 @@ export const ITEM_REGISTRY = {
         withheld: { by: 'Eliza', from: 2, reason: (g) => `Eliza won't sell you this. ${g.flag('saidDead') ? 'You told her that her brother is dead.' : g.flag('elizaHeard') ? 'She knows whose coins you are carrying.' : g.flag('satInChair') ? "You sat in Tobin's chair." : 'You asked what her brother was worth.'}` }, effect: { type: 'heal', value: 60 },
         description: 'Restores 60 HP.', image: A.CONSUMABLES.HEALTH_POTION
     },
+    ragnor_bottle: {
+        name: 'The Bottle That Doesn\'t Stop', type: 'consumable', endless: true, effect: { type: 'heal', value: 15, upTo: 0.5 },
+        description: 'Restores 15 HP, but never above half of your health. It never gets empty. Eliza made it when she was nine.', image: A.CONSUMABLES.HEALTH_POTION
+    },
     elixir_of_force: {
         name: 'Elixir of Force', type: 'consumable', cost: 20, effect: { type: 'force', value: 4 }, icon: '🔥',
         description: 'Battle only. +4 damage on every hit until the fight ends.'

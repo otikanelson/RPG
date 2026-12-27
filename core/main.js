@@ -9,6 +9,7 @@ import storage from './GameStorage.js';
 import settings from './GameSettings.js';
 import textManager from '../ui/TextDesignManager.js';
 import characterManager from '../managers/CharacterManager.js';
+import roomView from '../ui/RoomView.js';
 import statsPanel from '../ui/StatsPanel.js';
 import equipmentModal from '../ui/EquipmentModal.js';
 import shopModal from '../ui/ShopModal.js';
@@ -23,6 +24,7 @@ import { CHARACTERS } from '../managers/CharacterManager.js';
 
 textManager.init();
 characterManager.init();
+roomView.init();
 statsPanel.init();
 equipmentModal.init();
 shopModal.init();

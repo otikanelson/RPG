@@ -13,6 +13,7 @@ const OPTIONS = {
 };
 const SWITCHES = [...new Set([...readFlags()])];
 function readFlags() { return Object.values(STORY).join('') && [...JSON.stringify(STORY, (k, v) => (typeof v === 'function' ? v.toString() : v)).matchAll(/flag\(\\?['"](\w+)\\?['"]\)/g)].map((m) => m[1]).filter((f) => !(f in OPTIONS)); }
+const { TAVERN_SCENES } = await import('../data/story/tavern/index.js');
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const states = Array.from({ length: 1500 }, () => {
     const g = new GameLogic();
@@ -31,7 +32,7 @@ let out = '# Shadow of the Arcane\n\n## Part 1: The Shattered Bazaar\n\nLines ma
 // Start at the beginning of the story. The tavern guests and the road, which can come at any time, go last.
 const scenes = Object.entries(STORY), first = scenes.findIndex(([key]) => key === FIRST_SCENE);
 for (const [key, scene] of [...scenes.slice(first), ...scenes.slice(0, first)]) {
-    if (key === 'PartOneEnd') continue;
+    if (key === 'PartOneEnd' || key in TAVERN_SCENES) continue;      // the tavern has a file of its own: export-tavern.mjs
     const lines = new Map(), choices = new Map();
     for (const g of states) {
         // Some scenes work something out as they open (who is in the tavern tonight), and their words need it.

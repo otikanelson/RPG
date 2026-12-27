@@ -1,0 +1,183 @@
+/* ============================================
+   A PLACE THAT YOU CAN WALK THROUGH (ui/RoomView.js), and the two games in it
+   ============================================ */
+
+/* ========== THE ROOM ========== */
+.stage { transition: flex-basis 0.45s ease; }
+.in-room .stage { flex-basis: 60%; }
+.text.more-below { mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); }
+.in-battle .text.more-below { mask-image: none; }
+.in-room #characterInfo { bottom: 58px; }
+.in-room .stage-art img { object-position: center 95%; }
+
+/* The name of the room is small, in the corner. The picture belongs to the people. */
+.in-room .stage-caption { inset: 0 auto auto 0; padding: 12px 90px 34px 16px; background: radial-gradient(ellipse at top left, rgba(6, 3, 10, 0.85), transparent 70%); }
+.in-room .stage-name { font-size: 28px; }
+
+.room-people, .room-doors { display: none; }
+.in-room .room-people { position: absolute; inset: 0 0 58px; z-index: 2; display: block; overflow: hidden; container-type: size; }
+/* Exactly as large as the picture behind it, so that everybody stands where they should. */
+.room-wide {
+    position: absolute;
+    left: 50%;
+    top: calc((100cqh - max(100cqh, 56.25cqw)) * 0.95);      /* the feet are never cut off */
+    width: max(100cqw, 177.78cqh);
+    height: max(100cqh, 56.25cqw);
+    transform: translateX(-50%);
+    animation: fadeIn 0.7s ease 0.15s backwards;
+}
+
+.room-person {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateX(-50%);
+    color: #fff;
+    cursor: pointer;
+}
+.room-figures { display: flex; height: 100%; filter: brightness(0.92); transition: filter 0.2s ease; }
+.room-figures img { width: auto; height: 100%; }
+.room-figures img + img { margin-left: -28%; }
+.room-person:hover, .room-person:focus-visible { z-index: 5; outline: none; }
+.room-person.lit .room-figures, .room-person:focus-visible .room-figures { filter: brightness(1.35) drop-shadow(0 0 14px rgba(255, 190, 110, 0.55)); }
+
+.room-label {
+    position: absolute;
+    z-index: 6;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
+    max-width: clamp(96px, 21cqw, 190px);
+    padding: 4px 10px 5px;
+    border: 1px solid rgba(224, 164, 88, 0.45);
+    border-radius: 6px;
+    background: rgba(8, 4, 12, 0.86);
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.room-label strong { color: #ffd59a; }
+.room-label small { color: #d8cbd6; font-size: 13px; }
+.room-label.lit, .room-person:focus-visible + .room-label { border-color: #ffcf8a; background: rgba(48, 26, 14, 0.94); }
+
+/* ========== DOORS ========== */
+.in-room .room-doors { position: absolute; inset: auto 0 0; z-index: 3; display: flex; gap: 4px; height: 58px; padding: 4px; background: #07040b; }
+.room-door {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    column-gap: 8px;
+    min-width: 0;
+    padding: 2px 8px;
+    border: 1px solid rgba(224, 164, 88, 0.3);
+    border-radius: 5px;
+    background: linear-gradient(180deg, #1c1215, #0f090d);
+    color: #f0e2cf;
+    font-size: 16px;
+    line-height: 1.15;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.room-door svg { grid-row: span 2; width: 18px; fill: #6b4526; }
+.room-door svg circle { fill: #ffcf8a; }
+.room-door strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-door strong:last-child { grid-row: span 2; }
+.room-door small { overflow: hidden; color: #b9a7b5; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.room-door:hover, .room-door:focus-visible { border-color: #ffcf8a; background: linear-gradient(180deg, #3a2314, #1c1009); outline: none; }
+
+/* How it works, the first time. */
+.room-tip { position: absolute; top: 64px; left: 50%; z-index: 8; width: max-content; max-width: 92%; padding: 6px 16px; border: 1px solid #ffcf8a; border-radius: 16px; background: rgba(20, 10, 6, 0.95); color: #ffe6b0; font-size: 16px; transform: translateX(-50%); pointer-events: none; animation: tipGlow 1.8s ease-in-out infinite; }
+.room-tip[hidden] { display: none; }
+@keyframes tipGlow { 50% { box-shadow: 0 0 16px rgba(255, 190, 110, 0.6); } }
+
+/* ========== THE CANDLE ========== */
+.room-candle { position: absolute; top: 8px; right: 12px; z-index: 3; width: 58px; color: #ffd59a; font-size: 13px; line-height: 1; text-align: center; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.room-candle[hidden], .in-battle .room-candle { display: none; }
+.room-candle svg { display: block; width: 100%; overflow: visible; }
+.candle-wax { fill: #e9dcc0; }
+.candle-dish { fill: #7a5330; }
+.candle-flame { fill: #ffb84d; transform-origin: 0 0; animation: candleFlicker 2.3s ease-in-out infinite; }
+.candle-glow { fill: #ffb84d; filter: blur(5px); }
+@keyframes candleFlicker { 0%, 100% { transform: scale(1, 1) skewX(0); } 30% { transform: scale(0.92, 1.08) skewX(4deg); } 60% { transform: scale(1.05, 0.94) skewX(-3deg); } }
+
+/* ========== PEOPLE WHO ARE CUT OUT, IN FRONT OF THE ROOM ========== */
+.stage-art.has-cast { overflow: hidden; }
+.stage-art.has-cast > img { filter: blur(4px) brightness(0.55); transform: scale(1.05); }
+.stage-cast { position: absolute; inset: 9% 0 0; display: flex; align-items: flex-end; justify-content: center; }
+.stage-cast img { flex: 0 1 auto; width: auto; max-width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transition: filter 0.3s ease; }
+.stage-cast.n2 img { max-width: 58%; height: 86%; margin-inline: -4%; }
+.stage-cast.n3 img, .stage-cast.n4 img, .stage-cast.n5 img, .stage-cast.n6 img { max-width: 42%; height: 76%; margin-inline: -5%; }
+.stage-cast img.unlit { filter: brightness(0.5); }
+
+/* ========== DARTS ========== */
+.darts-board { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #2a1a14, #07040a 75%); }
+.darts-painting { position: relative; height: min(96%, 118cqw); aspect-ratio: 4 / 5; box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 4px #1b110b; }
+.darts-painting > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.darts-ring { position: absolute; border: 3px solid #ffe6b0; border-radius: 50%; background: rgba(255, 214, 140, 0.16); box-shadow: 0 0 12px rgba(255, 200, 110, 0.9); transform: translate(-50%, -50%); aspect-ratio: 1; }
+.darts-dart { position: absolute; width: 9%; transform: translate(-50%, -50%); filter: drop-shadow(3px 5px 3px rgba(0, 0, 0, 0.8)); animation: dartLands 0.16s ease-out; }
+.darts-dart svg { display: block; width: 100%; }
+.darts-dart.other { opacity: 0.55; }
+@keyframes dartLands { from { transform: translate(-50%, -50%) scale(2.4); opacity: 0.2; } }
+.darts-score { position: absolute; top: 10px; left: 10px; min-width: 132px; padding: 8px 12px; border: 4px solid #4a3120; border-radius: 4px; background: #15181a; color: #e8e6df; font-size: 17px; line-height: 1.5; }
+.darts-score div { display: flex; justify-content: space-between; gap: 18px; }
+.darts-score small { color: #a7a59d; font-size: 13px; }
+
+/* ========== LONG FACE ========== */
+.long-face { position: absolute; left: 50%; bottom: 7%; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(420px, 88%); transform: translateX(-50%); }
+.long-face button { width: 100%; padding: 14px 10px; border: 3px solid #ffd59a; border-radius: 10px; background: #2b160c; color: #fff; font-size: 30px; font-weight: bold; cursor: pointer; animation: popIn 0.12s ease-out; }
+.long-face button.hold { border-color: #e0503f; background: #45100b; }
+.long-face button[hidden] { display: none; }
+.long-face-time { width: 100%; height: 7px; overflow: hidden; border-radius: 4px; background: rgba(0, 0, 0, 0.7); }
+.long-face-time i { display: block; height: 100%; background: #ffd59a; }
+.long-face-mouth { padding: 4px 14px; border-radius: 12px; background: rgba(8, 4, 12, 0.86); color: #ffd59a; font-size: 15px; }
+@keyframes popIn { from { transform: scale(0.8); } }
+
+@media (min-width: 1600px) and (min-height: 850px) {
+    .room-label { max-width: clamp(96px, 21cqw, 240px); font-size: 20px; }
+    .room-label small { font-size: 16px; }
+    .in-room .room-doors { height: 70px; }
+    .in-room #characterInfo { bottom: 70px; }
+    .in-room .room-people { inset: 0 0 70px; }
+    .room-door { font-size: 19px; }
+    .room-door small { font-size: 15px; }
+    .room-candle { width: 74px; font-size: 16px; }
+}
+
+@media (max-width: 900px) {
+    .in-room .stage { flex: 0 0 47%; }
+    .long-text .stage { flex-basis: max(15%, calc(34% - var(--text-more))); }
+    .long-text.in-room .stage { flex-basis: max(34%, calc(47% - var(--text-more))); }
+    .in-room #characterInfo { bottom: 46px; }
+    .in-room .room-people { inset: 0 0 46px; }
+    .in-room .room-doors { height: 46px; gap: 3px; padding: 3px; }
+    .in-room .stage-name { font-size: 19px; }
+    .in-room .stage-caption { padding: 7px 60px 20px 10px; }
+    .room-label { max-width: 25cqw; padding: 2px 5px 3px; font-size: 12px; }
+    .room-label small { font-size: 10.5px; }
+    .crowded .room-label small { display: none; }
+    .room-door { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1px 2px; font-size: 13px; text-align: center; }
+    .room-door svg { display: none; }
+    .room-door strong, .room-door small { max-width: 100%; }
+    .room-door small { font-size: 10px; }
+    .room-tip { top: 34px; padding: 4px 12px; font-size: 13px; }
+    .room-candle { top: 4px; right: 6px; width: 40px; font-size: 11px; }
+    .stage:has(.darts-board), .stage:has(.long-face) { flex-basis: 52%; }
+    .darts-score { top: 6px; left: 6px; min-width: 0; padding: 4px 7px; border-width: 2px; font-size: 13px; }
+    .long-face button { padding: 9px; font-size: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .candle-flame, .room-wide, .room-tip { animation: none; }
+    .stage { transition: none; }
+}

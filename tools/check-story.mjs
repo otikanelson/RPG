@@ -1,14 +1,13 @@
 // Plays Part 1 thousands of times without a browser and reports:
 //   dead links, scenes nobody can reach, places where the player could get stuck, and play time.
 // Run from the project folder:  node tools/check-story.mjs
-// With the new tavern, before it is turned on in core/Switches.js:  node tools/check-story.mjs tavern
+// Many evenings in the tavern as well, so that every conversation comes up:  node tools/check-story.mjs tavern
 
 // The game modules expect a browser, so give them the bare minimum of one.
 const dummy = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : dummy()), set: () => true, apply: () => dummy() });
 globalThis.document = dummy();
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.setTimeout = () => 0;
-if (process.argv.includes('tavern')) globalThis.location = { search: '?tavern=1' };
 
 const { default: g } = await import('../core/GameLogic.js');
 const { default: engine } = await import('../systems/DialogueEngine.js');
@@ -24,6 +23,19 @@ const value = (v) => (typeof v === 'function' ? v(g) : v);
 const { onTheRoad, atLevel, meet } = await import('../systems/Encounters.js');
 const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
 const { NOTES, LINKS } = await import('../data/journal.js');
+const { home } = await import('../data/story/tavern/evening.js');
+/** Everything that can be picked: the buttons, and in a room also the people and the doors. */
+const open = (list) => (value(list) || []).filter((c) => !c.when || c.when(g)).map((c) => ({ ...c, disabled: value(c.disabled) }));
+/** The small games in the tavern, played by somebody who is neither good nor bad at them. */
+const GAMES = {
+    darts: () => ({ you: Math.floor(Math.random() * 30), other: Math.floor(Math.random() * 30), hits: { nose: Math.floor(Math.random() * 3), eye: Math.random() < 0.2 ? 1 : 0 } }),
+    longface: ({ rounds }) => {
+        for (const r of rounds) for (const l of [...r.lines, r.after || '', ...(r.choices || []).map((c) => c.tell)]) if (typeof l !== 'string' || /undefined|\[object/.test(l)) throw new Error(`Broken joke: ${r.name}`);
+        const mistakes = Math.floor(Math.random() * 4);
+        return { lost: mistakes === 3, mistakes, at: rounds.length };
+    }
+};
+const playGame = (c) => { if (GAMES[c.action]) g.setFlags({ score: GAMES[c.action](value(c.game)) }); };
 const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
 const rand = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -95,6 +107,11 @@ function fight({ monster, options }) {
     }
 }
 
+function pictures(key, t) {
+    if (t.art && !VISUAL_ASSETS.SCENES[t.art] && !VISUAL_ASSETS.EXPRESSIONS[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
+    for (const name of t.cast || []) if (!VISUAL_ASSETS.SCENES[name]) throw new Error(`${key} uses a picture that does not exist: ${name}`);
+}
+
 function playthrough(direct) {
     g.reset();
     const run = { scenes: new Set(), words: 0, story: 0, battle: 0, fights: 0, defeats: 0 };
@@ -112,7 +129,7 @@ function playthrough(direct) {
         for (const t of texts) {
             const line = value(t.content);        // once: some lines are picked at random
             const n = words(line);
-            if (t.art && !VISUAL_ASSETS.SCENES[t.art] && !VISUAL_ASSETS.EXPRESSIONS[t.art]) throw new Error(`${key} uses a picture that does not exist: ${t.art}`);
+            pictures(key, t);
             if (t.note && !NOTES[t.note]) throw new Error(`${key} writes a note that does not exist: ${t.note}`);
             if (t.do) engine.apply(t.do);
             if (t.note) { noted.add(t.note); g.addNote(t.note); }
@@ -134,15 +151,19 @@ function playthrough(direct) {
         }
         // A player who reads the journal finds out which notes belong together.
         for (const l of LINKS) if (g.has('journal') && l.notes.every((n) => [n].flat().some((id) => g.notes.list.includes(id))) && Math.random() < 0.3) g.linkNotes(l.id);
-        const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(g));
-        if (value(scene.choices)?.length && !choices.length) throw new Error(`Stuck: ${key} has no available choices`);
-        if (choices.length > 6) throw new Error(`${key} offers ${choices.length} choices; the screen fits 6`);
+        const buttons = open(scene.choices);
+        if (value(scene.choices)?.length && !buttons.some((c) => !c.disabled)) throw new Error(`Stuck: ${key} has no available choices`);
+        if (buttons.length > 6) throw new Error(`${key} offers ${buttons.length} choices; the screen fits 6`);
+        const choices = [...buttons, ...open(scene.people), ...open(scene.doors)].filter((c) => !c.disabled);
         if (!choices.length) { key = value(scene.next); continue; }
+        // The map can be opened in every room. Somebody who is in a hurry does that at once.
+        if (scene.doors && g.flag('tavern')?.level !== 'goodbye' && Math.random() < (direct ? 1 : 0.05)) { key = g.flag('beastSlain') ? 'AlleyRevisit' : 'MonsterBattle'; continue; }
 
         run.story += PACE.choice;
         let pool = choices;
         if (direct) {        // someone heading straight for the goal: no detours, no repeats
             pool = choices.filter((c) => !c.action || c.action === 'menu');
+            if (key === 'TavernMorning') pool = choices.filter((c) => /Leave/.test(c.text));
             const fresh = pool.filter((c) => c.battle || !run.scenes.has(value(c.next)));
             if (fresh.length) pool = fresh;
         }
@@ -153,7 +174,8 @@ function playthrough(direct) {
             const r = fight(battle);
             run.battle += r.time; run.fights += 1; run.defeats += r.attempts - 1;
             key = battle.win;
-        } else if (c.action === 'menu') return run;
+        } else if (GAMES[c.action]) { playGame(c); run.story += 60; key = value(c.next); }
+        else if (c.action === 'menu') return run;
         else if (c.action === 'shop') {
             run.story += PACE.shop;
             let bought = false;
@@ -171,50 +193,77 @@ function playthrough(direct) {
 
 /** Many evenings in the tavern and nowhere else, so that every conversation comes up. */
 function nights(n) {
+    let evenings = 0;
+    const steps = [];
     for (let run = 0; run < n; run++) {
         g.reset();
-        g.setFlags({ tavernSeen: true, erasmus: true, beastSlain: Math.random() < 0.8, bazaarSeen: Math.random() < 0.8, tobin: rand([undefined, 'saved']), ninth: Math.random() < 0.7, trollSlain: Math.random() < 0.5, houndsSlain: Math.random() < 0.5, slimeSlain: Math.random() < 0.5 });
-        g.annoyed = { Ragnor: rand([0, 2]), Eliza: rand([0, 2]) };
+        const kind = rand(['random', 'talker', 'talker', 'talker', 'merry', 'last']);
+        g.setFlags({ tavernSeen: Math.random() < 0.9, erasmus: Math.random() < 0.7, beastSlain: Math.random() < 0.8, bazaarSeen: Math.random() < 0.8, tobin: rand([undefined, 'saved', 'saved']), ninth: Math.random() < 0.7, trollSlain: Math.random() < 0.5, houndsSlain: Math.random() < 0.5, slimeSlain: Math.random() < 0.5 });
+        g.annoyed = { Ragnor: rand([0, 0, 2]), Eliza: rand([0, 0, 2]) };
         g.tally.defeats = rand([0, 6]);
-        g.addItem('journal');
-        for (const id of ['others', 'liar', 'duke', 'children', 'swordGirl', 'ninth', 'list']) if (Math.random() < 0.6) g.addNote(id);
-        g.stats.gold = 500;
-        if (Math.random() < 0.3) g.flags.pellShoes = rand(['left', 'right', 'both']);
-        const kind = rand(['random', 'talker', 'talker', 'suspicious']);
-        let key = 'TavernEnter';
-        for (let step = 0; step < 500; step++) {
+        if (g.flag('erasmus')) g.addItem('journal');
+        for (const id of ['others', 'liar', 'swordGirl', 'ninth', 'list']) if (Math.random() < 0.6) g.addNote(id);
+        g.stats.gold = rand([0, 30, 500, 500]);
+        if (Math.random() < 0.2) g.flags.pellShoes = rand(['left', 'right', 'both']);
+        if (Math.random() < 0.1) for (const name of ["Erasmus", "Nan", "Pell", "Dunstan", "Corbet", "Sir Emmerich", "Tam Voll", "Garrick", "Hesta", "Osk", "Maud", "Wren", "Isolde"]) g.suspect({ [name]: 2 });
+        let key = g.flag('tavernSeen') ? 'TavernEnter' : 'TavernArrival';
+        for (let step = 0; step < 900; step++) {
+            if (key === 'EndSequence') break;
             const scene = STORY[key];
             if (!scene) throw new Error(`Dead link: ${key}`);
             reached.add(key);
+            g.stats.health = Math.max(1, Math.min(g.stats.health, rand([20, 60, 200])));
             engine.apply(scene.do);
             const texts = value(scene.texts).map((t) => (typeof t === 'object' ? t : { content: t })).filter((t) => !t.when || t.when(g));
             if (!texts.length) throw new Error(`${key} has nothing to show`);
             for (const t of texts) {
                 const line = value(t.content);
-                if (typeof line !== 'string' || !line || /undefined|null|NaN|\[object/.test(line)) throw new Error(`Broken text in ${key}: ${line}`);
+                if (typeof line !== 'string' || !line || /undefined|null|NaN|\[object|=>/.test(line)) throw new Error(`Broken text in ${key}: ${line}`);
                 if (words(line) > 110) longTexts.add(`${key} (${words(line)} words)`);
+                const narrator = line.replace(/"[^"]*"/g, '');
+                if (/\byou (say|think|ask|answer|reply|wonder|tell (her|him|them|yourself))\b/i.test(narrator) && !SAID.test(narrator)) saysYou.add(`${key}: ${narrator.match(/.{0,30}\byou (say|think|ask|answer|reply|wonder|tell)\b.{0,30}/i)[0]}`);
+                for (const [open, close] of [['<<', '>>'], ['((', '))'], ['[[', ']]']]) if (line.split(open).length !== line.split(close).length) throw new Error(`${key}: ${open} without ${close}`);
+                pictures(key, t);
+                heard.set(line, (heard.get(line) || 0) + 1);
                 if (t.note && !NOTES[t.note]) throw new Error(`${key} writes a note that does not exist: ${t.note}`);
                 if (t.note) { noted.add(t.note); g.addNote(t.note); }
                 if (t.do) engine.apply(t.do);
             }
             for (const l of LINKS) if (l.notes.every((x) => [x].flat().some((id) => g.notes.list.includes(id))) && Math.random() < 0.3) g.linkNotes(l.id);
-            const choices = (value(scene.choices) || []).filter((c) => !c.when || c.when(g));
-            if (value(scene.choices)?.length && !choices.length) throw new Error(`Stuck: ${key}`);
-            if (choices.length > 6) throw new Error(`${key} offers ${choices.length} choices`);
-            for (const c of choices) if (c.next && !STORY[value(c.next)]) throw new Error(`${key}: "${value(c.text)}" goes nowhere`);
-            if (!choices.length) { key = value(scene.next); continue; }
-            let pool = choices.filter((c) => !c.action && !c.battle && !/^(MonsterBattle|AlleyRevisit)$/.test(value(c.next)));
-            if (kind !== 'random' && Math.random() < 0.8) {
-                const keen = pool.filter((c) => (c.thought ? kind === 'talker' || c.do?.suspect : /Tell|More|Next|Hard|Link|Option|Talk|Away|Drink|Table|^Tavern(Pell|Dunstan|Nan|Corbet|Emmerich|Tam|Garrick|Hesta|Erasmus)$/.test(value(c.next))));
+            const buttons = open(scene.choices), people = open(scene.people), doors = open(scene.doors);
+            if (value(scene.choices)?.length && !buttons.some((c) => !c.disabled)) throw new Error(`Stuck: ${key}`);
+            if (buttons.length > 6) throw new Error(`${key} offers ${buttons.length} choices`);
+            for (const p of people) for (const name of p.cast) if (!VISUAL_ASSETS.SCENES[name]) throw new Error(`${key}: ${p.text} has a picture that does not exist: ${name}`);
+            const spots = people.map((p) => `${p.x},${p.y}`);
+            if (new Set(spots).size !== spots.length) throw new Error(`${key}: two people are standing in the same place`);
+            const choices = [...buttons, ...people, ...doors].filter((c) => !c.disabled);
+            for (const c of choices) {
+                const next = c.next && value(c.next);
+                if (c.next && !STORY[next]) throw new Error(`${key}: "${value(c.text)}" goes nowhere (${next})`);
+                if (!c.next && !c.action) throw new Error(`${key}: "${value(c.text)}" does nothing`);
+            }
+            if (!choices.length) { key = value(scene.next); if (!key) throw new Error(`${key} ends without a next scene`); continue; }
+            let pool = choices.filter((c) => c.action !== 'map' && !c.battle && !/^(MonsterBattle|AlleyRevisit)$/.test(value(c.next)));
+            if (kind !== 'random' && Math.random() < 0.85) {
+                const want = kind === 'merry' ? /^(Drink|TavernDrinks|TavernRound|Group|Act_dance|DartsWho|DartsOver|LongFace|Act_longface|Act_darts|TavernFire)/ : /^(Tavern[A-Z][a-z]+(Tell|More|Next|Hard|Link|Option|Talk|Away|Drink|Sorry)|Talk|Act_|Tavern(Pell|Dunstan|Nan|Corbet|Emmerich|Tam|Garrick|Hesta|Erasmus|Osk|Maud|Wren|Isolde)$|Erasmus|TheNail)/;
+                const keen = pool.filter((c) => (c.thought ? c.do?.suspect : want.test(value(c.next)) && c.next !== home));
                 if (keen.length) pool = keen;
             }
-            const c = rand(pool);
+            const c = rand(pool.length ? pool : choices.filter((x) => x.action !== 'map'));
             engine.apply(c.do);
+            playGame(c);
             key = value(c.next);
+            if (key === 'TavernEnter' || key === 'TavernStay') evenings += 1;
+            // Now and then somebody finishes Part 1 from here.
+            if (kind === 'last' && step > 300 && key === 'TavernHub' && g.flag('tavern')?.level !== 'goodbye') key = 'LastDrink';
+            if (key === 'MonsterBattle' || key === 'AlleyRevisit') key = 'TavernEnter';
         }
+        steps.push(Object.values(g.folk).filter((f) => f && f.step).reduce((a, f) => a + f.step, 0) / Math.max(1, g.flag('tavern')?.n || 1));
     }
-    console.log(`Evenings in the tavern: ${n} times 500 steps`);
+    const once = [...heard.values()].length;
+    console.log(`Evenings in the tavern: ${evenings}. Different screens seen: ${once}. Story steps in one evening: ${(steps.reduce((a, b) => a + b, 0) / steps.length).toFixed(1)}`);
 }
+const heard = new Map();
 
 const SAID = /You tell her that|when you ask her what is in it|You ask it (quietly|nicely)/;      // telling somebody something, without saying the words
 const saysYou = new Set();
@@ -234,7 +283,7 @@ const report = (label, direct, n) => {
 };
 report('Straight to the goal', true, 1500);
 report('Exploring freely', false, 1500);
-if (process.argv.includes('tavern')) nights(1200);
+if (process.argv.includes('tavern')) nights(1500);
 
 const unreached = Object.keys(STORY).filter((k) => !reached.has(k));
 console.log(`\nScenes: ${Object.keys(STORY).length}, never reached: ${unreached.length ? unreached.join(', ') : 'none'}`);

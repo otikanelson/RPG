@@ -1,31 +1,15 @@
 /**
- * Erasmus, who reads by the window. Dry, prickly, kind without showing it. He is always here, also when the room is empty.
+ * Erasmus, who reads in the gallery. Dry, prickly, kind without showing it. He is always here, also when everybody else is out.
  * The things that he tells you about the weather, the sword and the journal are in part1/tavern.js.
  */
 const QUESTIONS = (g) => !g.flag('askedWeather') || !g.has('journal') || (g.flag('ninth') && !g.flag('askedSword'));
 
 export const ERASMUS = {
     name: 'Erasmus', about: 'The man with the books', them: 'him', they: 'He',
+    faces: {}, stands: 'erasmus-book',        // he has five pictures of his own: show: 'ErasmusSmile' (systems/VisualAssets.js)
     drinkText: 'Buy him a candle',
     questions: (g) => (QUESTIONS(g) ? [{ text: 'I have a question', next: 'ErasmusAsk' }] : []),
-    moods: [
-        {
-            hint: 'Reading tonight',
-            sight: `Erasmus is at the table by the window, with a candle and a full glass, and more books than the table was made for.`,
-            open: `Erasmus holds up one finger until he has got to the end of the page. Then he puts a strip of paper in the book, and shuts it. "Yes?" he says.`
-        },
-        {
-            hint: 'Bothered tonight',
-            sight: `Somebody has put a wet hat down on one of Erasmus's books. He has been looking at it for some time, and nobody has come to get it.`,
-            open: { show: 'ErasmusAgitated', content: `"Whose hat is that?" says Erasmus. "No. Don't tell me. If I know, then I will have to dislike him."` }
-        },
-        {
-            hint: 'Lonely tonight',
-            sight: `Erasmus has taken the books off the second chair, and he has pushed it out a little. He is still on the page that he was reading when you came in.`,
-            open: { show: 'ErasmusSmile', content: `"Oh, is it you?" says Erasmus. "I was just about to start a new chapter. It can wait. It has waited for two hundred years."` }
-        }
-    ],
-    face: { lines: [{ show: 'ErasmusSkeptical', content: `"You have come over here on purpose," says Erasmus. "People usually come over here to get away from the singing."` }] },
+    face: { show: 'ErasmusSkeptical', content: `"You have come up here on purpose," says Erasmus. "People usually come up here to get away from the singing."` },
 
     steps: [
         {   // 1. The draft
@@ -58,6 +42,7 @@ export const ERASMUS = {
             }
         },
         {   // 4. The book that he has never finished
+            at: ['alone'], serious: true,
             start: `There is one book that he never opens. It is always on the table, a little apart from the others, and tonight it is under his hand.`,
             ask: 'What is that one?',
             tell: [
@@ -65,12 +50,12 @@ export const ERASMUS = {
                 `"She got as far as page three hundred and twelve," he says. "There are nineteen pages left. I could read them at any time. It would take me a quarter of an hour." He takes his hand off it. "And then it would be finished," says Erasmus.`
             ],
             more: {
-                ask: 'I have one like that. Forty pages left',
-                tell: { show: 'ErasmusSmile', content: `"And who did it?" says Erasmus.\n\n<<"The doctor.">>\n\n"It is usually the doctor," says Erasmus. You have never seen him look so happy. He pours his full glass into yours. "Don't hurry," he says.` }
+                ask: "Don't you want to know who did it?",
+                tell: { show: 'ErasmusWarning', content: `"I would know, then," says Erasmus. "And she wouldn't."` }
             }
         },
         {   // 5. Who is it that you don't like?
-            start: { show: 'ErasmusSkeptical', content: `"You read that kind of book too, so I will ask you what I would ask anybody who does," says Erasmus. He shuts his own. "Everybody in this town has got something in his pocket. Who is it that you don't like?"` },
+            start: { show: 'ErasmusSkeptical', content: `"Let me ask you something," says Erasmus. He shuts his book, and he is only in the middle of a chapter. "Everybody in this town has got something in his pocket. Who is it that you don't like?"` },
             options: [
                 {
                     text: 'The Keeper',
@@ -117,7 +102,7 @@ export const ERASMUS = {
     busy: `Erasmus holds up one finger. He does not put it down again.`,
     again: [
         `Erasmus pushes the chair out for you with his foot. He does not look up.`,
-        `"Page forty," says Erasmus. "It is not the gardener."`,
+        `"Chapter nine," says Erasmus. "They are washing the rind."`,
         `Erasmus puts a strip of paper in front of you on the table. It is for your own book. He has cut it very straight.`
     ],
     beat: `Erasmus lines up the edges of his books.`,
@@ -129,9 +114,6 @@ export const ERASMUS = {
     noticed: `"You have crossed me out, or you have underlined me," says Erasmus. "I can never tell from this side." The other chair has got books on it again.`,
     wrong: { show: 'ErasmusSmile', content: `"Don't apologize," says Erasmus. He takes the books off the chair. "It was very good work. You only had the wrong man. I do it all the time."` },
     away: {
-        Nan: (g) => (g.flag('spoonBack')
-            ? `"She has gone to count the spoons," says Erasmus. "She came out of there singing. I had to read the same line twice."`
-            : `"She has gone to count the spoons," says Erasmus. "She is always one short."`),
         Emmerich: `"It is his move," says Erasmus. He looks at the board between the books. "It has been his move since Tuesday."`,
         Tam: `"He has borrowed a book," says Erasmus. "He carried it out in both hands, like a bird."`
     }

@@ -1,27 +1,12 @@
 /** Pell, an hour caller. Careful, proud, worries. How a person is written: see index.js in this folder. */
 export const PELL = {
     name: 'Pell', about: 'An hour caller', them: 'him', they: 'He',
-    moods: [
-        {
-            hint: 'Fussy tonight',
-            sight: `Pell is wiping the table in front of him with his sleeve. When he has finished, he wipes it again in the other direction.`,
-            open: `"Mind the edge," says Pell. "I have just done the edge."`
-        },
-        {
-            hint: 'Worried tonight',
-            sight: `Pell keeps looking at the window, and then at his hands, and then at the window.`,
-            open: `"Is it getting darker, or is it only dark?" says Pell. He moves his candle a little closer to him. "Never mind. You would have said."`
-        },
-        {
-            hint: 'Quietly funny tonight',
-            sight: `Pell is saying something to his mug, with a very straight face. The man beside him has beer coming out of his nose.`,
-            open: `"I have been told that I am no fun," says Pell. "I have written down who said it, and I have put the time."`
-        }
-    ],
-    face: `"You are in my..." says Pell, and then he sees who is sitting in it. The color goes out of him, one piece at a time. "Oh," he says. "No. It is only the face. They did tell me. They told me, and I said that I would be perfectly normal about it." He is being perfectly normal about it. He has moved his mug four times.`,
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'shocked', soft: 'worried' }, stands: 'pell-paper',
+    face: `Pell looks at you, and then he looks at his paper, and he crosses out a name that was already on it. He does it very neatly, with a ruler. "And how is yours spelled?" he says. He writes it down, and he does not look up while he does it.`,
 
     steps: [
         {   // 1. Somebody is in his seat
+            at: ['cards', 'table'],
             start: `"That is my seat, though," says Pell. "I am not going to make anything of it. I have only sat in it since I was twenty-four."`,
             ask: 'What is wrong with the other one?',
             tell: `He looks at the stool beside you as if it had said something. "It faces the door," he says. "If you face the door, then you see everybody who comes in. And then you see everybody who doesn't." He puts his mug exactly in the middle of the place that he has wiped. "I like to face the wall. A wall has never let me down."`,
@@ -31,6 +16,7 @@ export const PELL = {
             }
         },
         {   // 2. His feet, and new shoes (Dunstan will want to know which foot is the bigger one). If Dunstan was quicker, he has them already
+            at: ['cards', 'table'],
             start: (g) => (g.flag('pellShoes')
                 ? `Pell has got new shoes on. He has taken one of them off again, and he is looking into it, to see how it was done.`
                 : `Pell has taken one of his shoes off, under the table, where he thinks that nobody will see it. He is looking into it the way that you would look down a well.`),
@@ -48,6 +34,7 @@ export const PELL = {
             }
         },
         {   // 3. Calling the hours
+            at: ['cards', 'table'],
             start: `"I suppose that you have been wondering what I do," says Pell. You had not been. "People do wonder. They hear it every night of their lives, and they never once ask who it is."`,
             ask: 'So what do you do?',
             tell: `"I call the hours. You walk about at night, and you shout what time it is," says Pell. "You need a bell, and strong shoes, and it helps if you don't mind being hated. And you need a clock." He looks at the wall for a while. "It stopped a month ago. So now I guess. Dunstan guesses as well. He is always wrong."`,
@@ -62,15 +49,17 @@ export const PELL = {
             }
         },
         {   // 4. What he does for Dunstan
+            at: ['bells'], serious: true,
             start: `"I walk on the outside," says Pell. He says it suddenly, as if you had been arguing about it. "When the two of us go home. I always walk on the side where the carts are."`,
             ask: 'Why?',
-            tell: `"Because he doesn't look," says Pell. "He is singing, or he is waving to somebody, and he steps straight out. And a cart makes a great deal of noise, you know. A cart and two horses. You would think that anybody..." He stops. He lines up his mug with the edge of the table. "So I walk on the outside," he says. "It is no trouble."`,
+            tell: `"Because he doesn't look," says Pell. "He is singing, or he is waving to somebody, and he steps straight out. And a cart makes a great deal of noise, you know. A cart and two horses." He walks for a while without saying anything. "So I walk on the outside," he says. "It is no trouble."`,
             more: {
                 ask: 'Does he know that you do it?',
                 tell: `"He thinks that I like the view," says Pell.`
             }
         },
         {   // 5. A favor
+            at: ['cards', 'table'],
             start: (g) => `"Can I ask you something? You are allowed to say no," says Pell. He has gone a little pink. "${g.flag('bazaarSeen') ? 'You go in and out of that place' : 'You are going to go into that place'}. You might hear what the time really is. Somebody will, in the end."`,
             options: [
                 {
@@ -132,8 +121,7 @@ export const PELL = {
     noticed: `You have been looking at Pell in a certain way, and he has noticed. He has put his bell in his pocket, as if you might take it. "I don't know what it is that I have done," he says. "I have gone through all of it. I wish that somebody would just tell me."`,
     wrong: `"Oh," says Pell. He breathes out, and he puts the bell back on the table, where it was. "I would have confessed to something, in another minute."`,
     away: {
-        Dunstan: `"He is late," says Pell. "He is always late. It is a quarter to... It is later than it should be." He has put his hat on the stool next to him, so that nobody else can have it.`,
-        Nan: `"She has gone to lie down," says Pell. "It must be serious. She has left the spoons out."`,
+        Dunstan: `"He is late," says Pell. "He is always late. It is later than it should be." He has put his hat on the stool next to him, so that nobody else can have it.`,
         Tam: `"He will be mending something," says Pell. "Or he is standing in front of it and thinking about it. It comes to the same thing."`
     }
 };

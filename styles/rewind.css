@@ -3,7 +3,7 @@
    ============================================ */
 .nav-rewind[hidden] { display: none; }
 
-#popup6.popup { width: min(620px, 94vw); max-width: none; }
+#popup6.popup { width: min(760px, 94vw); max-width: none; }
 #rewindList { max-height: 46vh; overflow-y: auto; padding-right: 6px; color: #333; }
 
 .rewind-row {
@@ -28,7 +28,8 @@
 
 #rewindTests { margin-bottom: 12px; padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.06); color: #2a2233; font-size: 14px; }
 #rewindTests[hidden] { display: none; }
-#rewindTests:not([hidden]) ~ #rewindList { max-height: 36vh; }
+#rewindTests:not([hidden]) ~ #rewindList { max-height: 17vh; }
+#rewindTests { max-height: 56vh; overflow-y: auto; }
 #rewindTests h3 { margin-bottom: 6px; font-size: 16px; }
 .rewind-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 .rewind-line label { display: flex; align-items: center; gap: 5px; }

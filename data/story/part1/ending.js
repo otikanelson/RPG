@@ -222,7 +222,8 @@ export const ENDING_SCENES = {
           'When you look back from the corner, somebody has told him about the soup. "Is it?" he is saying. "Oh dear. And you [[ate]] it?"',
       },
     ],
-    next: "EndSequence",
+    // One last drink first (data/story/tavern/last-drink.js), unless you have never been there.
+    next: (g) => (g.flag("tavernSeen") ? "LastDrink" : "EndSequence"),
   },
 
   EndSequence: {

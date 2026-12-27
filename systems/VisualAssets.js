@@ -11,10 +11,13 @@
  *   Locations    places
  *   Scenes       close-ups a single line can switch to
  *   Items        weapons and potions
+ *   Tavern       everything in the Drowned Lantern, by its own list: data/story/tavern/pictures.js
  *   UI           icons
  * Five files stay loose in Assets/Images because the HTML pages and BattleLogic.js
  * link to them directly: dice-roll.mp4, goldImg.png, quest.png, sound.png and the tab icon.
  */
+import { NAMES as TAVERN_PICTURES, tavernPicture } from '../data/story/tavern/pictures.js';
+
 const ROOT = new URL('../', import.meta.url);
 
 /** Turn 'Assets/Images/UI/gem.png' into a full URL that works from any page. */
@@ -24,6 +27,9 @@ export function asset(path) {
 
 /** A picture, by its folder and name: img('Monsters/RiftTroll.webp') */
 const img = (name) => asset(`Assets/Images/${name}`);
+
+/** A picture of the tavern, or a placeholder until it is ready: data/story/tavern/pictures.js */
+const tavern = (name) => tavernPicture(name, (ready) => img(`Tavern/${ready}.webp`));
 
 /** The four pictures of a monster: poses('TideReaper') */
 const poses = (name) => ({
@@ -83,13 +89,18 @@ export const VISUAL_ASSETS = {
         'Sylas:happy': img('Characters/Faces/FaceSylasSmirk.webp'),
         'Sylas:cross': img('Characters/Faces/FaceSylasAnnoyed.webp'),
         Hesta: img('Characters/Faces/FaceHesta.webp'),
-        'Nan': img('Characters/Tavern/FaceCook.webp'),
-        'Pell': img('Characters/Tavern/FaceHoodedDrinker.webp'),
-        'Dunstan': img('Characters/Tavern/FaceMerryMan.webp'),
-        'Corbet': img('Characters/Tavern/FaceGateMan.webp'),
-        'Sir Emmerich': img('Characters/Tavern/FaceOldKnight.webp'),
-        'Tam Voll': img('Characters/Tavern/FaceBurnedMan.webp'),
-        'Garrick': img('Characters/Tavern/FaceMugMan.webp'),
+        'Nan': tavern('nan-straight'),
+        'Pell': tavern('pell-straight'),
+        'Dunstan': tavern('dunstan-straight'),
+        'Corbet': tavern('corbet-straight'),
+        'Sir Emmerich': tavern('emmerich-straight'),
+        'Tam Voll': tavern('tam-straight'),
+        'Garrick': tavern('garrick-straight'),
+        Osk: tavern('osk-straight'),
+        Maud: tavern('maud-straight'),
+        Wren: tavern('wren-straight'),
+        Isolde: tavern('isolde-straight'),
+        Corin: tavern('corin-hurt'),
         Sylas: img('Characters/Faces/FaceSylas.webp'),
         Tobin: img('Characters/Faces/FaceTobin.webp'),
         'The armoured man': img('Characters/Faces/FaceArmouredMan.webp')
@@ -110,20 +121,20 @@ export const VISUAL_ASSETS = {
         ELIZA_GRIEF: img('Characters/ElizaGrief.webp'),
         HESTA: img('Characters/Hesta.webp'),
         HESTA_CLOSE: img('Characters/HestaClose.webp'),
-        TAVERN_OUTSIDE: img('Locations/TavernOutside.webp'),
-        TAVERN_BAR: img('Locations/TavernBar.webp'),
-        TAVERN_COUNTER: img('Locations/TavernCounter.webp'),
-        TAVERN_FIRE: img('Locations/TavernFire.webp'),
-        TAVERN_CROWD: img('Locations/TavernCrowd.webp'),
-        // the people in the tavern: data/story/tavern/people/ (Hesta: her face from the square, in front of the tavern fire)
-        TAVERN_HESTA: img('Characters/Tavern/HestaTavern.webp'),
-        TAVERN_NAN: img('Characters/Tavern/Cook.webp'),
-        TAVERN_PELL: img('Characters/Tavern/HoodedDrinker.webp'),
-        TAVERN_DUNSTAN: img('Characters/Tavern/MerryMan.webp'),
-        TAVERN_CORBET: img('Characters/Tavern/GateMan.webp'),
-        TAVERN_EMMERICH: img('Characters/Tavern/OldKnight.webp'),
-        TAVERN_TAM: img('Characters/Tavern/BurnedMan.webp'),
-        TAVERN_GARRICK: img('Characters/Tavern/MugMan.webp'),
+        TAVERN_OUTSIDE: tavern('outside'),
+        TAVERN_BAR: tavern('big-room'),
+        TAVERN_COUNTER: tavern('bar'),
+        TAVERN_FIRE: tavern('fire'),
+        TAVERN_CROWD: tavern('big-room'),
+        // The tavern has its own list (see the end of this file). These names are only here for older scenes.
+        TAVERN_HESTA: tavern('hesta-kind'),
+        TAVERN_NAN: tavern('nan-straight'),
+        TAVERN_PELL: tavern('pell-straight'),
+        TAVERN_DUNSTAN: tavern('dunstan-straight'),
+        TAVERN_CORBET: tavern('corbet-straight'),
+        TAVERN_EMMERICH: tavern('emmerich-straight'),
+        TAVERN_TAM: tavern('tam-straight'),
+        TAVERN_GARRICK: tavern('garrick-straight'),
         ARMOURED_MAN: img('Characters/ArmouredMan.webp'),
         EMPTY_CHAIR: img('Scenes/EmptyChair.webp'),
         HERBS: img('Scenes/Herbs.webp'),
@@ -213,7 +224,7 @@ export const VISUAL_ASSETS = {
         ASHEN_ROAD: img('Locations/AshenRoad.webp'),
         EAST_GATE: img('Locations/EastGate.webp'),
         MERCHANT_SHOP: img('Locations/RagnorCellar.webp'),
-        TAVERN: img('Locations/TavernBar.webp'),
+        TAVERN: tavern('outside'),
         ALLEY_STEPS: img('Locations/AlleySteps.webp'),
         ALLEY_YARD: img('Locations/AlleyYard.webp'),
         ALLEY_RAIN: img('Locations/AlleyRain.webp'),
@@ -233,3 +244,6 @@ export const VISUAL_ASSETS = {
         GEM: img('UI/gem.png')
     }
 };
+
+// Every picture of the tavern can be used by its file name: { art: 'big-room', cast: ['hesta-bucket'] }
+for (const name of TAVERN_PICTURES) Object.defineProperty(VISUAL_ASSETS.SCENES, name, { enumerable: true, get: () => tavern(name) });

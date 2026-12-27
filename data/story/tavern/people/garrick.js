@@ -1,27 +1,12 @@
 /** Garrick, the cooper. Loud, vain about his beard, generous. */
 export const GARRICK = {
     name: 'Garrick', about: 'The cooper', them: 'him', they: 'He',
-    moods: [
-        {
-            hint: 'Boasting tonight',
-            sight: `Garrick is leaning back against the bar with a mug in the air. There are three iron rings in his enormous beard, and they are all exactly level.`,
-            open: `"THERE you are," says Garrick. "I was telling them that you would come and sit with me. People do. It is like the tide."`
-        },
-        {
-            hint: 'Sulking tonight',
-            sight: `Garrick is sitting with his back to the room. It is a very big back, and it is telling everybody that he is not upset.`,
-            open: `"I am not talking tonight," says Garrick. He waits. He waits a bit longer. "Somebody," he says, "called one of my barrels a BUCKET."`
-        },
-        {
-            hint: 'Kind tonight',
-            sight: `Garrick is holding a baby. He holds it the way that other men hold a winning hand, so that everybody can see. It has got hold of his beard, and he has not said a word about it.`,
-            open: `"Shh," says Garrick. From him it sounds like a landslide. "She has only just gone off. Her mother is asleep on the stairs."`
-        }
-    ],
-    face: `"You owe me a rematch," says Garrick, and he puts his elbow on the bar. Then he takes it off again. "No," he says. "You don't. He did." He looks at your arm for a moment. "It is a good arm," says Garrick, more quietly. "I always told him that he didn't know what to do with it. You may as well have a try."`,
+    faces: { normal: 'straight', laugh: 'laughing', cross: 'outraged', soft: 'moved' }, stands: 'garrick-barrel',
+    face: `"He owed me a rematch," says Garrick. He is looking at your arm, the way that you look at a good tool. "You will have to do it. It is a good arm. He never knew what to do with it."`,
 
     steps: [
         {   // 1. Arm wrestling
+            at: ['arm', 'barrels'],
             start: `Garrick moves the mugs out of the way. He does it slowly, one at a time, so that people have got time to come over.`,
             ask: 'Go on, then',
             tell: `You put your hand in his. You are looking at the ceiling before you have understood that it has started. There is a ring of faces up there, looking down at you, and most of them are being kind about it. "You lasted longer than the baker," says Garrick, and he helps you up.`,
@@ -37,7 +22,7 @@ export const GARRICK = {
             start: `"Barrels," says Garrick. "Everybody laughs. And then I ask them what they keep things in."`,
             ask: 'What do you keep in yours?',
             tell: [
-                `"Beer. Fish. Nails. My aunt," says Garrick. "Only for one afternoon. There was a weather." He knocks on the one that you are sitting on. "That is mine. That one over there is mine too. And the Bishop was buried in one of mine."`,
+                `"Beer. Fish. Nails. My aunt," says Garrick. "Only for one afternoon. There was a weather." He knocks on the one that you are leaning on. "That is mine. That one over there is mine too. And the Bishop was buried in one of mine."`,
                 { note: 'barrel', content: `He turns his mug around in his hands. "Well," says Garrick. "They buried the barrel. They never did find the Bishop."` }
             ],
             more: {
@@ -51,6 +36,7 @@ export const GARRICK = {
             }
         },
         {   // 4. The barrel that he can't bring himself to sell
+            serious: true,
             start: `There is a small barrel behind the others, with a cloth over it. Somebody puts his mug down on it. Garrick picks the mug up, and gives it back to him, and wipes the place with his own sleeve. He does not shout. It is very strange to see.`,
             ask: 'What is that one?',
             tell: `"That one is not for sale," says Garrick. He lifts the cloth. It is only half a barrel, cut the long way, on two curved pieces of wood. He touches it with one finger. "It rocks," he says. "Barrels are not supposed to rock. It is the best thing that I ever made, and I have never put a ring on for it."`,
