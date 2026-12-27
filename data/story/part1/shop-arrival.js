@@ -66,7 +66,7 @@ export const SHOP_ARRIVAL_SCENES = {
           '"One blanket," says a man in the doorway. He is writing it down. "One cup. One cup of water." Then he looks up. "[[Ragnor]]. It\'s my floor that you were bleeding on."',
       },
       {
-        show: "ElizaTired",
+        show: "ElizaGrief",
         content:
           '"He will not charge you," says Eliza. "He only likes to count things. It helps."',
       },
@@ -237,13 +237,13 @@ export const SHOP_ARRIVAL_SCENES = {
           '"Then a Weather - [[T\'kr]] came through" says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There was one in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms needs sweeping"',
       },
       {
-        show: "ElizaTired",
+        show: "ElizaGrief",
         voice: "Ragnor",
         content:
           '"It left a hole in the sky," he says. "The Keeper says that it takes three shards to shut it. One of them is in our own bazaar. I\'d get it myself, if I had the knees."',
       },
       {
-        show: "ElizaGrief",
+        show: "ElizaTired",
         content:
           '"Most people got out. Not all of them." She folds a cloth in half, and then in half again, until it will not go any smaller. "The Keeper is writing everybody down. He has been very kind about it. He came here himself."',
       },

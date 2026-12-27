@@ -2,14 +2,15 @@
  * BattleActions.js - the fight itself, with no screen attached.
  *
  * One round:
- *   1. begin()   someone takes the lead. If it is the monster, it shows its move first.
+ *   1. begin()   someone takes the lead. The text always shows what the monster is doing: attacking,
+ *                guarding, working magic, or standing open. Nothing is decided behind the player's back.
  *   2. act()     the player answers (or opens). Both moves resolve together.
  *   3. The lead passes to the other side.
  *
  * Each call returns { lines, effects, over } so the interface can show it and tests can count it.
  */
 import { ACTIONS, STANCES, RIFT_STRIKES, DIFFICULTIES, MAX_FOCUS, BattleCalculations } from './BattleCalculations.js';
-import { allyLine, monsterLine, playerLine, tauntLine, flavorLine } from './BattleDialogue.js';
+import { allyLine, monsterLine, playerLine, openLine, flavorLine } from './BattleDialogue.js';
 import { getItem } from '../data/ItemRegistry.js';
 
 const DEFENSE_TABLE = { Block: 'playerDefends', Parry: 'playerDefends', Dodge: 'playerDodges', Counter: 'playerCounters' };
@@ -82,10 +83,13 @@ export class Fight {
         if (this.lead === 'monster') {
             this.intent = this.chooseMove();
             out.lines.push(monsterLine(this.data, this.player.weapon.weaponType, this.intent.kind, this.intent.move));
+        } else if ((this.intent = this.readiness())) {
+            // Your lead, but it has seen you coming. It shows how, before you choose.
+            out.lines.push(monsterLine(this.data, this.player.weapon.weaponType, this.intent.kind, this.intent.move));
         } else {
             const low = this.player.stats.health < this.player.stats.maxHealth * 0.3 ? 'playerLowHealth'
                 : this.monster.health < this.monster.maxHealth * 0.3 ? 'lowHealth' : null;
-            out.lines.push((low && this.calc.chance(0.6) && flavorLine(this.data, low)) || tauntLine(this.data));
+            out.lines.push((low && this.calc.chance(0.6) && flavorLine(this.data, low)) || openLine(this.data));
         }
         return out;
     }
@@ -93,18 +97,14 @@ export class Fight {
     // ---------- step 2 ----------
     act(actionName) {
         const out = { lines: [], effects: [], over: null };
-        const leading = this.lead === 'player';
-        this.reaction = null;
 
         if (actionName === 'Rift Strike') {
             this.riftStrike(out);
         } else {
             const action = ACTIONS[actionName];
-            const move = leading ? this.reactTo(action) : this.intent;
-            if (leading) this.reaction = move;
-            if (leading && move) this.describeReaction(out, move);
-
-            if (!move) this.strike(out, actionName);                                  // caught in the open
+            const move = this.intent;
+            if (!move && action.kind === 'defend') out.lines.push('You keep your guard up. Nothing comes. It was wide open, and you let it go.');
+            else if (!move) this.strike(out, actionName);                             // caught in the open
             else if (move.kind === 'attack') this.versusAttack(out, actionName, move);
             else if (move.kind === 'defend') this.versusGuard(out, actionName, move);
             else this.versusMagic(out, actionName, move);
@@ -126,13 +126,12 @@ export class Fight {
 
     /** You did something else with your turn. If the monster was already moving, nothing stops it. */
     spendTurn(out) {
-        this.reaction = null;
         const move = this.intent;
         if (move?.kind === 'attack') {
             this.hurtPlayer(out, this.calc.monsterDamage(this.monster, this.player, this.stance), 'It does not wait for you to finish.');
         } else if (move?.kind === 'magic') this.castSpell(out, move.move, 1);
         else if (move) out.lines.push('It stays behind its guard and watches you.');
-        else out.lines.push('You have given away the lead.');
+        else out.lines.push('You have given away your chance.');
         if (move) this.learn(move);
         return this.endTurn(out);
     }
@@ -199,18 +198,13 @@ export class Fight {
 
     choose(list) { return list[Math.floor(this.calc.rng() * list.length)]; }
 
-    /** The player has opened. How does the monster react? null = it is caught in the open. */
-    reactTo(action) {
-        if (action.kind === 'defend') return this.calc.chance(0.8) ? this.chooseFrom('attack') : this.chooseMove();
+    /** The player has the lead. What is the monster doing? null = it stands open. */
+    readiness() {
         if (this.monster.exposed) return null;
         const roll = this.calc.rng();
         if (roll < this.monster.guard) return this.chooseFrom('defend');
-        if (roll < this.monster.guard + 0.34) return this.chooseFrom('attack');
+        if (this.round > 1 && roll < this.monster.guard + 0.34) return this.chooseFrom('attack');
         return null;
-    }
-
-    describeReaction(out, move) {
-        out.lines.push(monsterLine(this.data, this.player.weapon.weaponType, move.kind, move.move));
     }
 
     // ---------- resolving ----------

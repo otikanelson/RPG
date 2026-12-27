@@ -57,7 +57,7 @@ export const SUPPER_SCENES = {
           '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
       },
       {
-        show: "ElizaTired",
+        show: "ElizaWorried",
         content: '"Do you remember your mother\'s voice?"',
       },
     ],
@@ -212,12 +212,7 @@ export const SUPPER_SCENES = {
       {
         show: "ElizaTired",
         content:
-          '"He had done about half of them when the sky tore," says Eliza. "I was at the window. I saw him look up at it. He looked for quite a long time. And then he picked up his ladder, and he went on to the next lamp."',
-      },
-      {
-        show: "ElizaWorried",
-        content:
-          '"Father shouted to him to come in. He said that the dark was no excuse." She turns her spoon over, and then back. "We found the ladder."',
+          '"I don\'t know, He may have been out when the sky tore," says Eliza. "I was at the window. But didn\'t see him then. Knowing Wick He would have looked up at it, for a time. And then picked up his ladder, and gone on to the next lamp. I really haven\'t seen him for a while."',
       },
       {
         art: "RAGNOR_STEPS",
@@ -249,7 +244,7 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { heardRagnor: true } },
     texts: [
-      '"Once," says Ragnor. "In my grandfather\'s time. A smaller one. It only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
+      '"Once, If you mean the tear" says Ragnor. "A smaller one. In my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
       '"Her husband had been out at the well when it went over. And she\'d told him that she would keep his supper warm. So she stayed, and she kept it warm. A week. A month."',
       "\"Then one night there's a knock at the door, and it's him. Same coat. Same boots. He sits down, and he eats, and he says that it's very good.\"",
     ],
@@ -267,7 +262,7 @@ export const SUPPER_SCENES = {
       {
         show: "MerchantRagnor",
         content:
-          '"She was. That\'s the thing. My grandfather went by there every evening, and he said that you never saw a happier house."',
+          '"She was. That\'s the thing. My grandfather went by there most evenings, and he said that you never saw a happier house."',
       },
       '"It was only the supper," he says. "It was turnips. Her husband couldn\'t stand turnips, the whole street knew it. And this one ate them every night for a month, and said that they were very good."',
     ],

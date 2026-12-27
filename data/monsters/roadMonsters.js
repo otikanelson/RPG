@@ -22,26 +22,61 @@ export const HOLLOW_ONES_DATA = monster({
         'You have been hearing footsteps behind you for some time. When you stop, they take a few more steps before they stop as well. There are a lot of them.'
     ],
     introText: 'They have no faces, and they do not seem to miss them. The one in front lifts its head, the way you would lift your head to smell something cooking, and all the others lift theirs.',
+    // Every line shows three things: what the body does, where it goes, and one plain thing to think about.
+    // It never names the answer. Two lines for each move, so that a long fight does not repeat itself.
     attacks: { any: {
-        grasp: 'One long arm comes out from between the others, fingers first, straight at your throat.',
-        topple: 'The one in front goes up on its toes, and leans, and lets its whole weight come down on you like a wall.',
-        embrace: 'They all open their arms at once. The circle closes from both sides.'
+        grasp: [
+            'One long arm comes out from between the others, fingers first, straight at your throat. The rest of them do not move at all. It is only the one hand.',
+            'The one in front points at you. The finger keeps on coming, and there is a thin, straight arm behind it, and it has chosen the soft place under your jaw.'
+        ],
+        topple: [
+            'The one in front goes up on its toes and leans out over you, and all the others push from behind. It is not fast. But there is a great deal of it, and all of it is coming down.',
+            'They climb up on each other\'s shoulders until the top one is far above your head. Then the whole pile tips towards you, like a wall. You can feel it in the ground already.'
+        ],
+        embrace: [
+            'They all open their arms at once. The circle closes from both sides.',
+            'They spread out across the road, hand in hand, and walk at you. There is no gap in the line, on the left or on the right. There is still some road behind you.'
+        ]
     } },
     defends: { any: {
-        huddle: 'They press together until there are no gaps, and the skin goes tight and hard all over, like a drum.',
-        sway: 'They begin to sway, each one a little out of time with the next. It is very hard to choose one to look at.',
-        elbows: 'It crosses its arms in front of itself, long bones out, so that everything slides off at an angle.'
+        huddle: [
+            'They press together until there are no gaps, and the skin goes tight and hard over all of them, like a drum. A light cut is not going to bother them.',
+            'They turn their backs and close up. Your weapon touches the nearest one, and it knocks, like a door. It sounds like a thick door.'
+        ],
+        sway: [
+            'They begin to sway, each one a little out of time with the next. Wherever you aim, there is nobody by the time that you get there. They do come back. They don\'t stay long.',
+            'They keep changing places, in and out, in front of and behind each other. Anything slow would only hit the spot where one of them used to be.'
+        ],
+        elbows: [
+            'It crosses its long arms in front of itself, on a slant. Anything that comes from the side will slide off the bone. In the middle, where the wrists meet, there is a small gap.',
+            'They lift their elbows and lean them together, like the poles of a tent. The sides are steep and smooth. Between two of them there is a space, about as wide as a hand.'
+        ]
     } },
     magics: {
-        selfBuff: 'Something lights up inside the belly of the one in front, and moves around. The cuts close over it.',
-        attackBuff: 'The light in its belly gets brighter. The others lean towards it, like people around a stove.',
-        playerDebuff: 'They breathe in together. You feel it in your own chest, as if some of it had been yours.'
+        selfBuff: [
+            'The one in front bends over and holds its belly with both hands. Something lights up in there, and the nearest cut begins to close. It has not looked at you since it started.',
+            'They lay their hands on the one that you have hurt the most. A light goes from belly to belly, towards it. It is slow work, and it needs all of their hands.'
+        ],
+        attackBuff: [
+            'Nobody is coming at you. They have all put their hands on the one in the middle, and with every breath the light in its belly gets brighter. Whatever it is for, it is not finished yet.',
+            'They have stopped to feed the light inside the one in front. It is getting taller. The others hold it up, and nobody is holding anything between you and it.'
+        ],
+        playerDebuff: [
+            'They all breathe in together, and the breath comes out of your chest. Your arms are getting heavy. They are still breathing in.',
+            'The one in front opens its hands towards you, as if you were a fire. It is getting warmer. You are getting colder. It has to stand quite still to do it.'
+        ]
     },
+    // Your turn, and it is doing nothing to stop you.
+    opens: [
+        'Their arms are hanging down. One of them has turned its head to follow a sound that you did not hear, and all the others are looking at that one.',
+        'They shuffle a little closer, out of step, and two of them get in each other\'s way. Not one of them has its hands up.',
+        'The one in front puts a hand flat on its own stomach, and looks down at it. For a moment, nobody is watching you.'
+    ],
     flavorText: {
-        lowHealth: ['There are fewer of them than there were. You did not see any of them go.'],
-        playerLowHealth: ['They have stopped coming towards you. They have started to wait.']
+        lowHealth: ['There are fewer of them than there were. The ones that are left keep looking around for the others, and nobody is standing in front of anybody.'],
+        playerLowHealth: ['You are bleeding, and they can smell it. They have stopped, with their arms hanging down, to wait for you to fall over by yourself.']
     },
-    taunts: ['One of them turns its head to follow a sound that you did not hear.', 'They shuffle a little closer. None of them seems to be in charge of it.', 'The one in front puts a hand flat on its own stomach, carefully, and leaves it there.'],
+    taunts: ['They shuffle a little closer. None of them seems to be in charge of it.'],
     defeatDialogue: ['The one in front sits down in the road. Then the others do, one after another, as if somebody had said that they might.'],
     victoryDialogue: ['They stand around you and look down, as far as anything without eyes can look. One of them bends to see if you would fit.'],
     leaves: ['When you look back from the next corner there is nobody in the road at all. There are only a great many footprints, all of them bare, and all of them facing you.']

@@ -71,16 +71,7 @@
 .in-battle .battle-status { display: flex; }
 .in-battle .story-foot { display: none; }
 
-#battleIntent {
-    padding: 3px 12px;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.7);
-}
 
-#battleIntent[data-kind="attack"] { color: #ffb199; }
-#battleIntent[data-kind="defend"] { color: hsl(calc(212 + 3 * var(--theme-spread) + var(--theme-shift)) calc(61% * var(--theme-sat)) 79.0%); }
-#battleIntent[data-kind="magic"] { color: hsl(calc(212 + 56 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 86.1%); }
-#battleIntent:empty { display: none; }
 
 .battle-focus-label { display: flex; align-items: center; gap: 8px; }
 #battleFocus { display: flex; gap: 6px; }
@@ -169,3 +160,30 @@
 
 
 .player-health .float-text { top: -34px; }
+
+/* The die that decides who starts. It rolls in the corner of the text and fades away. */
+.diceRoll { position: absolute; bottom: 20px; right: 20px; z-index: 10; pointer-events: none; }
+#dice {
+    display: block;
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    filter: drop-shadow(0 0 18px hsl(calc(212 + 56 * var(--theme-spread) + var(--theme-shift)) calc(88% * var(--theme-sat)) 55% / 0.8));
+}
+#dice.visible { opacity: 1; }
+@media (max-width: 900px) { .diceRoll { bottom: 8px; right: 8px; } #dice { width: 84px; height: 84px; } }
+
+/* Whose turn it is, above the moves */
+.battle-turn { flex-shrink: 0; margin-right: 12px; padding: 4px 12px; border-radius: 4px; color: #fff; font-weight: normal; }
+.battle-turn.mine { background: #1f6b32; }
+.battle-turn.theirs { background: #8a1f1f; }
+
+/* The first fight: what you are learning, under the story, and the button that you need */
+.fight-lesson { margin-top: 16px; padding: 10px 14px; border-left: 3px solid #f6c204; background: rgba(246, 194, 4, 0.09); color: #f3e8c4; font-size: 0.94em; line-height: 1.45; white-space: normal; }
+.fight-lesson p { margin: 0 0 6px; }
+.fight-lesson p:last-child { margin: 0; }
+.fight-lesson b { color: #f6c204; font-weight: normal; }
+.dialogueBtns .shines { border-color: #f6c204; animation: shines 1.4s ease-in-out infinite; }
+@keyframes shines { 0%, 100% { box-shadow: 0 0 4px #f6c204; } 50% { box-shadow: 0 0 18px #f6c204; } }

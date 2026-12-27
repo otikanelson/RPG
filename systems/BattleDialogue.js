@@ -45,13 +45,21 @@ const GENERAL = {
 };
 
 const pick = (list) => (list?.length ? list[Math.floor(Math.random() * list.length)] : '');
+/** Like pick, but never the same line twice in a row. A move can have one line, or a list of them. */
+const lastSaid = new Map();
+const fresh = (line) => {
+    if (!Array.isArray(line)) return line;
+    const said = pick(line.length > 1 ? line.filter((l) => l !== lastSaid.get(line)) : line);
+    lastSaid.set(line, said);
+    return said;
+};
 const cap = (word) => word[0].toUpperCase() + word.slice(1);
 
 /** Text for the monster declaring a move. kind: 'attack' | 'defend' | 'magic' */
 export function monsterLine(monster, weaponType, kind, move) {
-    if (kind === 'magic') return monster.magics[move];
+    if (kind === 'magic') return fresh(monster.magics[move]);
     const table = kind === 'attack' ? monster.attacks : monster.defends;
-    return (table[weaponType] || table.any)?.[move] || table.any?.[move] || `The ${monster.name} readies itself.`;
+    return fresh((table[weaponType] || table.any)?.[move] || table.any?.[move]) || `The ${monster.name} readies itself.`;
 }
 
 /** Text for the player beating a move. table: playerAttacks | playerDefends | playerDodges | playerCounters */
@@ -78,7 +86,8 @@ export const allyLine = (name, moment) => {
     return moment === 'strike' ? pick(lines.strikes) : lines[moment];
 };
 
-export const tauntLine = (monster) => pick(monster.taunts);
+/** What it looks like when it is doing nothing to stop you. Older monsters only have taunts. */
+export const openLine = (monster) => fresh(monster.opens || monster.taunts);
 export const flavorLine = (monster, mood) => pick(monster.flavorText?.[mood]);
 export const defeatLine = (monster) => pick(monster.defeatDialogue);
 export const victoryLine = (monster) => pick(monster.victoryDialogue);
