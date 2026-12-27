@@ -22,6 +22,7 @@ export const BLOOD_BEAST_DATA = {
     attackTypes: { hammer: 'heavy', spear: 'precise', thresh: 'sweeping', smother: 'heavy' },
     defendTypes: { clot: 'hardened', coil: 'angled', liquefy: 'shifting' },
 
+    music: 'boss',
     introText: "It is carrying a hill of skulls on its back, and on every skull there is a candle, and all of them are lit. The blood runs down between them like wax, and over its head, and off its chin. It has been bent over for so long that it has to turn sideways to look at you.",
 
     attacks: { any: {

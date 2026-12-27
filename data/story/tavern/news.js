@@ -64,7 +64,7 @@ export const NEWS = [
         id: 'bazaar', when: (g) => g.flag('bazaarSeen'), says: {
             Isolde: `"You have been in there," says Isolde. She is trimming a wick, and she doesn't look up from it. "Are they cold?"\n\n<<"No. They're warm. All of them.">>\n\n"Good," says Isolde. She trims it again. It is much too short now.`,
             Pell: `"You have been inside," says Pell. He looks at you as if you might have brought some of it with you. "The clock. What did it say? On its face?"\n\n<<"It was in the middle of striking.">>\n\n"In the middle of WHICH?" says Pell.`,
-            Corbet: `"There are nineteen names on that slate that are stuck in the bazaar," says Corbet. "The rule is, it is never wiped while a person is away. So they [[have]] to come back, you see. They owe for beer." He looks at you, sideways. "You have been in there. Did you see a man with a red nose?" He thinks better of it. "No. They have all got one," he says.`
+            Corbet: `"There are more than twenty names on that slate that are stuck in the bazaar," says Corbet. "The rule is, it is never wiped while a person is away. So they [[have]] to come back, you see. They owe for beer." He looks at you, sideways. "You have been in there. Did you see a man with a red nose?" He thinks better of it. "No. They have all got one," he says.`
         }
     },
     {

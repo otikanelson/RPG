@@ -86,94 +86,6 @@ export const SHADOW_BEAST_DATA = {
         ]
     },
 
-    // Player attacking dialogues (successful attacks against monster)
-    playerAttacks: {
-        sword: {
-            vsDissipate: "You anticipate the beast's transformation, adjusting your sword's path to strike as it begins to reform.",
-            vsAbsorb: "Your blade glows with determined energy, cutting through the shadow's attempt to absorb your attack.",
-            vsCounter: "You twist your sword with practiced skill, breaking free of the shadow's grasp before it can take hold.",
-            vsReflect: "Reading the creature's defense, you feint and strike from an unexpected angle, bypassing its reflective surface."
-        },
-        axe: {
-            vsDissipate: "The sheer force of your axe disrupts the beast's transformation, catching it between solid and insubstantial forms.",
-            vsAbsorb: "Your mighty swing carries too much power for the shadow to absorb, tearing through its defenses.",
-            vsCounter: "You plant your feet firmly, using your axe's momentum to resist the shadow's attempt to unbalance you.",
-            vsReflect: "Your axe crashes through the crystallized shadow with brute force, shattering its defensive structure."
-        },
-        dagger: {
-            vsDissipate: "With supernatural speed, your dagger finds the exact moment when the beast begins to solidify.",
-            vsAbsorb: "Your dagger moves with such precision that it finds the shadow's core, striking where absorption is impossible.",
-            vsCounter: "You twist away from the grasping darkness, using your dagger to sever the shadow tendrils.",
-            vsReflect: "You throw your dagger with perfect timing, striking before the shadow can form its reflective defense."
-        }
-    },
-    
-    // Player defending dialogues (successful defenses against monster attacks)
-    playerDefends: {
-        sword: {
-            vsLunge: "You angle your sword perfectly, splitting the shadow's lunge attack and dissipating its force.",
-            vsSlash: "Your blade dances in precise arcs, intercepting each shadow blade before it can reach you.",
-            vsEngulf: "You create a barrier of continuous motion with your sword, keeping the encroaching darkness at bay.",
-            vsPhase: "With warrior's intuition, you pivot at the last second, your sword meeting the beast as it reforms."
-        },
-        axe: {
-            vsLunge: "You bring your axe down with perfect timing, cleaving through the shadow spear before it reaches you.",
-            vsSlash: "The broad sweep of your axe creates a zone of safety, cutting through the shadow tendrils.",
-            vsEngulf: "You spin with your axe extended, the weapon's reach and weight creating a perimeter the shadows cannot cross.",
-            vsPhase: "As the beast materializes, you're already turning, your axe completing its arc directly into the reforming shadow."
-        },
-        dagger: {
-            vsLunge: "You sidestep with extraordinary precision, your dagger scoring the shadow lance as it passes.",
-            vsSlash: "Your dagger becomes a blur, deflecting each shadow blade with minimal movement and maximum efficiency.",
-            vsEngulf: "You dance through the encroaching darkness, your dagger disrupting the shadow's pattern at key points.",
-            vsPhase: "You sense the beast's reformation before it happens, your dagger already waiting at the point of materialization."
-        }
-    },
-    
-    // Player counter dialogues (successful counters)
-    playerCounters: {
-        sword: {
-            vsLunge: "You sidestep the shadow lance and riposte with your sword, catching the beast mid-extension when it's most vulnerable.",
-            vsSlash: "You parry the shadow blades and follow through with a devastating counter-slash that tears through the creature's form.",
-            vsEngulf: "As the darkness closes in, you leap forward with your sword extended, striking the beast's core before it can complete its engulfing attack.",
-            vsPhase: "The moment the shadow reforms, you're already spinning, your sword creating a whirlwind that catches the surprised beast."
-        },
-        axe: {
-            vsLunge: "You let the shadow lance pass by your shoulder, then bring your axe around in a brutal counter that cleaves through the extended darkness.",
-            vsSlash: "You duck under the shadow blades and swing upward with tremendous force, disrupting the creature's attack pattern entirely.",
-            vsEngulf: "You charge into the expanding darkness, your axe spinning in a defensive pattern that transforms into a devastating offensive strike.",
-            vsPhase: "Anticipating the beast's rematerialization, you're already mid-swing, your axe meeting shadow-flesh the instant it reforms."
-        },
-        dagger: {
-            vsLunge: "You twist away from the shadow lance with acrobatic grace, your dagger finding the beast's core in the same fluid motion.",
-            vsSlash: "You weave through the shadow blades like a dancer, each movement bringing your dagger closer until you strike with lethal precision.",
-            vsEngulf: "You dive through a gap in the encroaching darkness, your dagger piercing the beast's center before it can close the trap.",
-            vsPhase: "You throw your dagger at the exact point of the beast's rematerialization, the blade embedding itself before the creature can react."
-        }
-    },
-    
-    // Player dodge dialogues (successful evasions)
-    playerDodges: {
-        sword: {
-            vsLunge: "You pivot on your heel, your sword creating a protective arc as the shadow lance passes harmlessly by.",
-            vsSlash: "You duck and weave with your sword held defensively, the shadow blades missing you by mere inches.",
-            vsEngulf: "You backflip away from the expanding darkness, your sword cutting a path through any tendrils that reach for you.",
-            vsPhase: "You sense the attack before it comes, rolling away as the beast materializes where you stood a moment ago."
-        },
-        axe: {
-            vsLunge: "You swing your axe in a wide arc, using its momentum to propel yourself out of the shadow lance's path.",
-            vsSlash: "You drop into a crouch, your axe raised above you to deflect any shadows that come too close as the attack passes overhead.",
-            vsEngulf: "You leap backward with surprising agility for someone wielding an axe, staying just ahead of the encroaching darkness.",
-            vsPhase: "You spin away from the rematerializing beast, your axe extended to keep it at a distance."
-        },
-        dagger: {
-            vsLunge: "You slip to the side with fluid grace, your dagger deflecting the shadow lance at the last possible moment.",
-            vsSlash: "You become a blur of motion, your small stature and speed allowing you to weave through the shadow blades untouched.",
-            vsEngulf: "You sprint along the edge of the expanding darkness, your dagger cutting any tendrils that reach for you as you escape.",
-            vsPhase: "You sense the spatial distortion and roll away, coming up in a defensive stance as the beast reforms."
-        }
-    },
-    
     // Your turn, and it is doing nothing to stop you.
     opens: [
         'It leans on its knuckles and turns its head from side to side, as if it had lost you. Its chest is wide open.',
@@ -188,29 +100,15 @@ export const SHADOW_BEAST_DATA = {
             'You are bleeding. It has stopped, with its arms hanging down, to look at how long your shadow has got.'
         ]
     },
-
-    // Taunts and battle cries
-    taunts: [
-        "The shadow beast releases a chilling shriek that seems to pull at your very soul.",
-        "Darkness coalesces around the creature as it prepares its next move, eyes locked on you.",
-        "The beast's form ripples with anticipation, hungry for your defeat.",
-        "A whisper of malevolent laughter emanates from the creature's shadowy mass.",
-        "The shadow beast's eyes narrow, red light intensifying as it studies your fighting style."
-    ],
-    
-    // Victory dialogue (when player defeats the shadow beast)
     defeatDialogue: [
-        "The shadow beast lets out a final, pitiful wail as its form begins to dissolve.",
-        "Darkness scatters like smoke in the wind as the creature's essence dissipates.",
-        "The red eyes dim and fade, the beast's malevolent presence finally vanquished.",
-        "With a sound like a sigh of wind through dead trees, the shadow beast collapses into nothingness."
+        'It goes out from the hands up. The eyes are last, and they look surprised.',
+        'It lets go of its shape, a bit at a time. Then there is only some dark on the road, and then there is only the road.',
+        'It folds up, quite slowly, like a coat that has slipped off its hook.'
     ],
-    
-    // Defeat dialogue (when shadow beast defeats player)
     victoryDialogue: [
-        "The shadow beast towers over you as darkness closes in around your vision.",
-        "The creature's red eyes are the last thing you see as shadows engulf you completely.",
-        "A triumphant shriek echoes through the alley as the beast claims its victory."
+        'It bends down over you, and it puts its shadow on top of yours. They fit.',
+        'The last thing that you see is two red eyes. They are not angry. They are only very close.',
+        'It stands over you, with its arms hanging down. It seems to be waiting for you to get up and come along.'
     ]
 };
 

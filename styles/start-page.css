@@ -167,10 +167,6 @@ ul li a:focus {
     visibility: visible;
 }
 
-body.sidebar-active {
-    overflow: hidden;
-}
-
 .nav-sidebar {
     position: fixed;
     top: 0;

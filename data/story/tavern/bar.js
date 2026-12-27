@@ -117,6 +117,18 @@ const MORNINGS = [
     `When you come down there is one chair in the middle of the floor. It has got a blanket over its back. Somebody must have been worried that it was cold.`
 ];
 
+/** What your arms did in the night. You only go up a level when you sleep. */
+const LEARNED = [
+    `You wake up with your hand closed around something that isn't there. It is holding it the right way.`,
+    `You have been fighting in your sleep. You know that because the blanket has lost.`,
+    `In the night your arms have gone through all of it again by themselves, and they have thrown away what they didn't need.`
+];
+/** What a night gives you, for the buttons. */
+const gives = (g, health, scars) => {
+    const all = [health, g.falls.scars && scars, g.waiting && (g.waiting === 1 ? 'you go up a level' : `you go up ${g.waiting} levels`)].filter(Boolean);
+    return all.length > 1 ? `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}` : all[0];
+};
+
 /** A night in the tavern: what it costs, and what it does. */
 function sleep(g, where) {
     const free = tonight(g).level === 'nobody';
@@ -124,10 +136,11 @@ function sleep(g, where) {
     const bed = where === 'bed';
     const cost = bed && !free ? pay(g, PRICES.bed) : {};
     const mended = bed ? g.mend() : g.mend(1);
+    const levels = g.levelUp();
     change(g, { slept: where, drunk });
     const { maxHealth, health } = g.stats;
     const top = drunk ? Math.round(maxHealth * 0.9) : maxHealth;
-    return both(cost, { heal: Math.max(0, Math.min(top - health, bed ? maxHealth : Math.ceil(maxHealth / 2))), flags: { slept: true, mended } });
+    return both(cost, { heal: Math.max(0, Math.min(top - health, bed ? maxHealth : Math.ceil(maxHealth / 2))), flags: { slept: true, mended, levels } });
 }
 
 export const BAR = {
@@ -183,8 +196,8 @@ export const BAR = {
             ? { art: 'bedroom', content: `There is a room under the roof with the covers turned back, and there is a bench by the fire. Nobody is here to tell you which one is yours.` }
             : { art: 'stairs', content: turnOf([`You look at the stairs, and you look at the bench. All of a sudden you are so tired that you could lie down on the bar.`, `"Up, or bench?" says Osk. He has seen it in your knees.`, `Your eyes have started to close by themselves, first one, and then the other one.`], times(g, 'tired')) }],
         choices: [
-            { text: 'Your bed, under the roof', hint: (g) => (tonight(g).level === 'nobody' ? 'All of your health' : priceOf(g, PRICES.bed, g.falls.scars ? 'All of your health, and your scars close' : 'All of your health')), disabled: (g) => tonight(g).level !== 'nobody' && !canPay(g, PRICES.bed), do: (g) => sleep(g, 'bed'), next: 'TavernRest' },
-            { text: 'The bench by the fire', hint: (g) => (g.falls.scars ? 'Free. Half of your health, and one scar closes' : 'Free. Half of your health'), do: (g) => sleep(g, 'bench'), next: 'TavernRest' },
+            { text: 'Your bed, under the roof', hint: (g) => { const what = gives(g, 'All of your health', 'your scars close'); return tonight(g).level === 'nobody' ? what : priceOf(g, PRICES.bed, what); }, disabled: (g) => tonight(g).level !== 'nobody' && !canPay(g, PRICES.bed), do: (g) => sleep(g, 'bed'), next: 'TavernRest' },
+            { text: 'The bench by the fire', hint: (g) => `Free. ${gives(g, 'Half of your health', 'one scar closes')}`, do: (g) => sleep(g, 'bench'), next: 'TavernRest' },
             { text: 'Not yet', next: home }
         ]
     },
@@ -201,6 +214,7 @@ export const BAR = {
             return [
                 { art: bed ? 'bedroom' : 'boots-fire', place, ...(typeof dream === 'string' ? { content: dream } : dream) },
                 ...(g.flag('mended') ? [{ art: bed ? 'bedroom' : 'boots-fire', place, content: bed ? `You move your shoulders, one at a time, and nothing pulls. The scars have closed while you slept.` : `Something has stopped pulling in your side. One of the scars has closed while you slept.` }] : []),
+                ...(g.flag('levels') ? [{ art: bed ? 'bedroom' : 'boots-fire', place, sound: 'victory', content: `${turnOf(LEARNED, times(g, 'learned'))}\n\n[[You are level ${g.stats.level} now.]] You hit harder, and your maximum health is ${g.stats.maxHealth}.` }] : []),
                 ...(drunk ? [{ art: bed ? 'bedroom' : 'boots-fire', place, content: `Then you sit up. That was a mistake. Somebody has put a second head on you in the night, and it is a size too small. ((Never again.)) You could do with something to eat.` }] : [])
             ];
         },
@@ -208,7 +222,7 @@ export const BAR = {
     },
     TavernWake: {
         music: false, ambience: ['fire', 'creak'], art: 'boots-fire', place: { name: 'The morning' },
-        do: (g) => { change(g, { level: 'morning', room: 'big', from: tonight(g).level, plan: null, drinks: 0 }); g.setFlags({ mended: 0 }); },
+        do: (g) => { change(g, { level: 'morning', room: 'big', from: tonight(g).level, plan: null, drinks: 0 }); g.setFlags({ mended: 0, levels: 0 }); },
         texts: (g) => {
             const special = [
                 g.flag('emmerichOrder') === 'guard' && !g.flag('sawMarks') && { flag: 'sawMarks', art: 'mud-marks', content: `Sir Emmerich is standing at the front door, exactly where you left him. There are marks in the mud outside. They are quite large. They get as far as the step, and then they turn around, and they go away again. "Nothing to report," says Sir Emmerich.` },

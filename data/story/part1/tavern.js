@@ -34,7 +34,7 @@ export const TAVERN_IN_PART_1 = {
       {
         show: "ErasmusSmile",
         sound: "glass",
-        do: { items: [["elixir_of_force", 1]] },
+        do: { items: [["erasmus_glass", 1]] },
         content:
           'He pours his glass into a small bottle, without spilling any, and puts the cork in. "Take it. I never touch it. I only like to have something to hold while I read," he says. "It goes down like a house falling over, but you will hit things much [[harder]]. And eat the soup. I have been looking at it all day, and it deserves somebody."',
       },

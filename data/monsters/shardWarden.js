@@ -59,6 +59,7 @@ export const SHARD_WARDEN_DATA = {
     attackTypes: { crush: 'heavy', pierce: 'precise', shatter: 'sweeping', resonance: 'heavy' },
     defendTypes: { crystallize: 'hardened', deflect: 'angled', shatter: 'angled', absorb: 'shifting' },
 
+    music: 'boss',
     introText: 'It has a bell where its head should be. The bell is cracked down one side, and there is a light inside it. It has a great many arms, and all of them are thin, and all of them are pointing at you.',
 
     attacks: { any: {

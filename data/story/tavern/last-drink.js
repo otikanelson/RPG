@@ -251,5 +251,3 @@ export const LAST_DRINK = {
         next: 'EndSequence'
     }
 };
-export const goodbyeStart = (g) => (g.flag('tavernSeen') ? 'LastDrink' : 'EndSequence');
-

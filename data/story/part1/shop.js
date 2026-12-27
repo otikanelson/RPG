@@ -42,6 +42,18 @@ export const SHOP_SCENES = {
             },
         ]
       : []),
+      // She makes the strong ones again, now that he is home (missing in data/ItemRegistry.js).
+      ...(g.flag("tobin") === "saved" && !g.flag("burner") ?
+        [
+          {
+            do: { flags: { burner: true } },
+            show: "Eliza",
+            sound: "glass",
+            content:
+              'Eliza has lit the small burner in the back room. There is dust on it. "This one isn\'t for headaches," she says, and she puts a narrow bottle up on the shelf, in the place that was empty. "[[Don\'t]] drink it for fun."',
+          },
+        ]
+      : []),
       // Dying a lot shows. They each notice it once.
       g.tally.defeats >= 4 && !g.flag("elizaNoticed") ?
         {
@@ -141,7 +153,7 @@ export const SHOP_SCENES = {
           },
           'He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
           '"Same with their guards. Hard ones want a heavy hand. Slanted ones want a deep thrust. If it goes to smoke on you, be [[quick]]. And change your footing. I\'ve buried three men who only knew the one stance, and I liked two of them."',
-          '"And the thing in the great hall, they call it the Warden," he says. "It\'s the only one that stands between you and that shard. Hit it hard, and get out, and shut that sky for us."',
+          '"And there will be something sitting on that shard," he says. "There always is. Hit it hard, and get out, and shut that sky for us."',
         ],
     next: "ShopHub",
   },
@@ -199,7 +211,7 @@ export const SHOP_SCENES = {
           {
             show: "ElizaWorried",
             content:
-              '"But he was all right?" she says.\n\n<<"Nothing can happen to him while the clock is stopped.">>\n\nIt is perfectly true, and you leave very quickly.',
+              '"But he was all right?" she says.\n\n<<"Nothing can happen to him while the clock is stopped.">>\n\nIt is nearly true, and you leave very quickly.',
           },
         ]
       : [

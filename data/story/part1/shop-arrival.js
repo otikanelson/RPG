@@ -186,7 +186,7 @@ export const SHOP_ARRIVAL_SCENES = {
         do: { suspect: { Ragnor: 2 } },
       },
       {
-        text: "He sold a dead man a bad knife. I'd turn the label around, too",
+        text: "He sold somebody a bad knife, and he knew it. I'd turn the label around, too",
         thought: true,
         next: "SalesExplanation",
       },
@@ -257,7 +257,7 @@ export const SHOP_ARRIVAL_SCENES = {
       {
         show: "MerchantRagnor",
         content:
-          '"Then a Weather - [[T\'kr]] came through" says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There was one in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms needs sweeping"',
+          '"Then a Weather came through. [[T\'Kr]]," says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There was one in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms need sweeping."',
       },
       {
         show: "ElizaGrief",
@@ -321,13 +321,23 @@ export const SHOP_ARRIVAL_SCENES = {
         art: "HERBS",
         note: "clock",
         content:
-          '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust, she takes a sit tilts her head down, and she goes on grinding.',
+          '"You can walk in. You can touch their faces. They are warm." She has been grinding something in a bowl while she talks. There is nothing left in it but dust. She sits down, and she tilts her head down, and she goes on grinding.',
+      },
+      {
+        show: "MerchantRagnor",
+        content:
+          '"They carried some of them out, the first week," says Ragnor. "It didn\'t help. They stood in people\'s kitchens, with one foot in the air, and looked at them. So they carried them back again."',
       },
       {
         show: "ElizaTired",
         note: "tobin",
         content:
           '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."',
+      },
+      {
+        show: "ElizaTired",
+        content:
+          '"I have looked for him," says Eliza. "In every street except for one. The houses in that one are still coming down. My father held on to me with both arms."',
       },
       {
         show: "ElizaTired",

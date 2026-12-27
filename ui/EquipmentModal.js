@@ -69,7 +69,7 @@ class EquipmentModal {
             gameAudio.play('block');
             this.message(worn ? `${item.name} taken off.` : `${item.name} equipped.`);
         } else if (item.type === 'consumable') {
-            if (item.effect.type !== 'heal') this.message('The elixir only works during a battle.');
+            if (item.effect.type !== 'heal') this.message('That only works during a battle.');
             else {
                 const healed = gameLogic.drink(id);
                 if (healed) gameAudio.play('heal');

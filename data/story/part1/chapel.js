@@ -304,7 +304,7 @@ export const CHAPEL_SCENES = {
     },
     texts: [
       "It is quiet in the crypt. The smoke from all the candles has gathered under the ceiling, and it is turning there, slowly. The stain on the floor is only a stain. You take the key down from its nail, and it is so cold that it burns.",
-      "On the altar there is a register. Weddings, births, deaths, three hundred years of them in a hundred different hands. The last page lists the people who came down here on the final morning. Somebody wrote it quickly, and got to forty-one.",
+      "On the altar there is a register. Weddings, births, deaths, three hundred years of them in a hundred different hands. The last page lists the people who came down here on the morning that the ground shook. Somebody wrote it quickly, and got to thirty-eight.",
       {
         note: "list",
         content:
@@ -313,7 +313,7 @@ export const CHAPEL_SCENES = {
     ],
     choices: [
       {
-        text: "Read the forty-one names aloud",
+        text: "Read the thirty-eight names aloud",
         next: "ChapelNames",
         do: { light: 1, flags: { avatars: true } },
       },

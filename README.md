@@ -30,7 +30,8 @@ A horror role-playing game in the browser. No build step: open it with any small
 | which monster can find you on the road | `data/encounters.js` |
 | weapons, armor, potions and prices | `data/ItemRegistry.js` |
 | places on the map | `data/MapData.js` |
-| sounds and music | `data/sounds.js` (background sounds: `systems/Ambience.js`) |
+| sounds and music | `data/sounds.js` (background sounds: `systems/Ambience.js`), and see below |
+| **the credits** | `data/credits.js` (how they look: `ui/Credits.js`, `styles/credits.css`) |
 | which picture belongs to which name | `systems/VisualAssets.js` |
 | every number in a battle | `systems/BattleCalculations.js` |
 | what happens in a battle round | `systems/BattleActions.js` |
@@ -57,6 +58,14 @@ Every picture that has not arrived yet is a dark drawing with its file name on i
 1. Save it as `Assets/Images/Tavern/<name>.webp`, for example `hesta-bucket.webp`. People need a transparent background.
 2. Open `data/story/tavern/pictures.js`, and add the name to the list `READY` at the top.
 
+## Putting in a sound
+
+The browser makes most of the sounds itself. A real recording takes the place of one of them when it has the same name:
+
+1. Save it as `Assets/Audio/<name>.mp3`, for example `rain.mp3`.
+2. Open `data/sounds.js`, and add a line: `rain: 'Assets/Audio/rain.mp3'`. Short sounds go in `SFX_FILES`, sounds that go on in the
+   background go in `AMBIENCE_FILES`, and music goes in `MUSIC`. There are already empty places for four more pieces of music.
+
 ## A place that you can walk through
 
 The tavern is made of rooms, with people in them, doors between them, and a candle for the time. `systems/House.js` does all of
@@ -72,9 +81,12 @@ The round arrow in the top bar is the **rewind**: a list of the conversations th
 there, with everything as it was. The key B goes back one conversation. In the test it can also jump to any evening, any person
 and step, anything that somebody is doing, any talk between two people, the visitors, the four side quests, Imdall, and the last drink. In the real game you can turn the rewind on in Settings.
 
+Open `battle-test.html` to fight any monster alone.
+
 ## Checks (they need Node.js)
 
 - `node tools/check-story.mjs` finds links that go nowhere and scenes nobody can reach, and estimates the playing time.
+  It also lists what is still missing in the credits.
 - `node tools/check-story.mjs tavern` does the same with the new tavern, and spends many evenings in it.
 - `node tools/simulate-battles.mjs hard` plays every battle many times. Also `veryHard` and `brutal`.
 - `node tools/export-script.mjs` writes the whole story into one file, for proofreading.

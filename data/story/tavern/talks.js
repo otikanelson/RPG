@@ -17,7 +17,7 @@ const FIRST_TALKS = [
     {
         id: 'PellDunstan', who: ['Pell', 'Dunstan'], about: 'the step',
         lines: [
-            ['Pell', `"You never sweep your own step. On Sweeping Day, I mean," says Pell. "You do your neighbor's, and somebody does yours. That is the whole point of it. I did Dunstan's for nineteen years." He raises his voice, although Dunstan is only at the next table. "NINETEEN."`],
+            ['Pell', `"You never sweep your own step. On Sweeping Day, I mean," says Pell. "You do your neighbor's, and somebody does yours. That is the whole point of it. I did Dunstan's for fourteen years." He raises his voice, although Dunstan is only at the next table. "FOURTEEN."`],
             ['Dunstan', `"It was a very CLEAN step!" shouts Dunstan. "I told everybody!"`],
             ['Pell', `"And then one year I got up early," says Pell. "And there was a boy on mine, with a broom. I said, who sent you? And he said, the big man gives me a penny."`],
             ['Dunstan', `Dunstan has come over. He has brought his chair with him, and there is still somebody's coat on it. "He was a GOOD boy," he says. "He did the corners. I can't do corners. I did yours once, the first year, and you came out and did it all again after me."`],
@@ -35,7 +35,7 @@ const FIRST_TALKS = [
             {
                 text: 'He wanted it to be good. That is why he paid', likes: ['Pell', 'Dunstan'],
                 lines: [
-                    ['Pell', `"Nineteen pennies," says Pell. He is counting them on his fingers. "And he never said a word. I believed that he had forgotten." He gets up, and he puts Dunstan's collar straight, quite roughly. "You are an idiot," he says.`],
+                    ['Pell', `"Fourteen pennies," says Pell. He is counting them on his fingers. "And he never said a word. I believed that he had forgotten." He gets up, and he puts Dunstan's collar straight, quite roughly. "You are an idiot," he says.`],
                     ['Dunstan', `"I KNOW!" says Dunstan, and he hugs him.`]
                 ]
             }

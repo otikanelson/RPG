@@ -5,6 +5,7 @@
  * type:   weapon | armor | consumable | quest
  * cost:   price in the shop (leave out if it can't be bought)
  * withheld: who refuses to sell it once they are annoyed enough, and what you are told
+ * missing: (g) => why there are none in the shop at the moment, or null when there are
  */
 import { VISUAL_ASSETS as A } from '../systems/VisualAssets.js';
 
@@ -62,7 +63,16 @@ export const ITEM_REGISTRY = {
     },
     elixir_of_force: {
         name: 'Elixir of Force', type: 'consumable', cost: 20, effect: { type: 'force', value: 4 }, icon: '🔥',
+        // Eliza only makes it while her brother is at home. If he dies, there is none in the whole of Part 1.
+        missing: (g) => (g.flag('tobin') === 'saved' && !g.flag('tobinDead') ? null
+            : g.notes.list.includes('tobin') && !g.flag('tobinDead') ? 'There are none left. Eliza has not made any since her brother went out for bread.'
+                : 'There is only an empty place on the shelf.'),
         description: 'Battle only. +4 damage on every hit until the fight ends.'
+    },
+
+    erasmus_glass: {
+        name: "Erasmus's Glass", type: 'consumable', effect: { type: 'force', value: 4 }, icon: '🥃',
+        description: 'Battle only. +4 damage on every hit until the fight ends. He only liked to hold it.'
     },
 
     // === QUEST ITEMS ===

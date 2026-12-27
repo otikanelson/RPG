@@ -82,5 +82,5 @@ export const RIFT_TROLL_DATA = {
         "The troll cracks each knuckle in turn. It takes a while. There are a lot of them."
     ],
     defeatDialogue: ["The troll sits down hard, looks into its precious hole one last time, and tips over backwards. The ground jumps."],
-    victoryDialogue: ["The troll drags you to the hole by one ankle. There is, you notice, already someone in it."]
+    victoryDialogue: ["The troll drags you to the hole by one ankle. There is an empty place at the end of a row. It puts you down in it, and then it puts you straight."]
 };

@@ -36,7 +36,7 @@ export const AT_THE_DOOR = [
                     { text: '(Give him one of yours)', cheer: 5, tell: `He puts it on. He looks down at himself. One of them is brown, and one of them is black, and one of them is yours. "That's better," he says, and he goes out into the rain. "You'll get it back," says Wren. "You'll get SOMETHING back."` },
                     { text: 'How do you keep them apart?', tell: `"I don't," says Wren. "They all get home in the end. It's only the people who get mixed up."` }
                 ],
-                again: `Wren is hanging up a wooden leg. "Forty-one," she says to somebody.`
+                again: `Wren is hanging up a wooden leg. "Sixty-three," she says to somebody.`
             }
         ]
     },

@@ -170,7 +170,7 @@ export class Fight {
         } else {
             this.player.removeConsumable(id);
             this.force += item.effect.value;
-            out.lines.push(`The elixir burns all the way down. [[+${item.effect.value} damage]] for the rest of this fight.`);
+            out.lines.push(`It burns all the way down. [[+${item.effect.value} damage]] for the rest of this fight.`);
             out.effects.push({ sound: 'magic' });
         }
         return this.spendTurn(out);

@@ -64,7 +64,7 @@ export const MAP_LOCATIONS = {
     },
     OLD_CHAPEL: {
         name: 'Chapel of Hours', icon: '🔔', x: 66, y: 17, connections: [], art: L.OLD_CHAPEL, focus: '22%',
-        about: 'Green light in the windows and a bell that stopped halfway through a stroke.',
+        about: 'Green light in the windows, and four stone saints who look after the hours.',
         scene: (g) => (g.has('crypt_key') ? 'ChapelRevisit' : g.flag('hoursSolved') ? 'ChapelCrypt' : g.flag('chapelSeen') ? 'ChapelDoor' : 'ChapelArrival')
     },
     BUTCHERS_ROW: {
@@ -74,7 +74,7 @@ export const MAP_LOCATIONS = {
     },
     HIDDEN_PASSAGES: {
         name: 'Hidden Passages', icon: '🕯️', x: 80, y: 70, connections: ['SHARD_CHAMBER'], art: L.HIDDEN_PASSAGES, focus: '60%',
-        about: 'The old drains under the market. It is the only place in the bazaar where anything still moves.',
+        about: 'The old drains under the market. The water in them has never stopped.',
         scene: (g) => (g.flag('slimeSlain') ? 'PassagesRevisit' : 'AcceptSylasHelp')
     },
     SHARD_CHAMBER: {

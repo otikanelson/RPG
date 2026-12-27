@@ -8,7 +8,13 @@
 export const MUSIC = {
     explore: 'Assets/Audio/exploration-theme.mp3',
     battle: 'Assets/Audio/battle-theme.mp3'
+    // title:   'Assets/Audio/title-theme.mp3',       the start page
+    // tavern:  'Assets/Audio/tavern-theme.mp3',      the Drowned Lantern, except on the first visit, when nobody is there
+    // boss:    'Assets/Audio/boss-theme.mp3',        the Blood Beast and the Shard Warden
+    // credits: 'Assets/Audio/credits-theme.mp3'      the credits
 };
+/** What is played while one of those has no file yet. Not in this list: nothing at all. */
+export const MUSIC_INSTEAD = { boss: 'battle', credits: 'explore' };
 export const SFX_FILES = {
     click: 'Assets/Audio/button-click.mp3',
     dice: 'Assets/Audio/dice-roll.mp3'

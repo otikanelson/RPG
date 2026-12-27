@@ -12,8 +12,9 @@
  *
  * known: for games saved before the journal existed. If it is true, the player must have heard this already.
  */
-import { NEW_TAVERN } from '../core/Switches.js';
-import { TAVERN_NOTES, LINKS as TAVERN_LINKS } from './story/tavern/notes.js';
+import { TAVERN_NOTES } from './story/tavern/notes.js';
+
+export { LINKS } from './story/tavern/notes.js';        // which two notes belong together
 
 export const SECTIONS = { job: 'What I have to do', world: 'This place', people: 'People', me: 'Me' };
 
@@ -47,11 +48,8 @@ export const NOTES = {
     body: { in: 'me', text: 'This is not my body. Imdall says that it was lent to me. I asked him who had it before, and he told me about the teeth.' },
     dead: { in: 'me', text: 'Hesta did not mean to say it. The man whose body this is was dead. She helped to carry him.' },
     thread: { in: 'me', known: (g) => g.flag('hoursSolved'), text: 'In the chapel I saw a thread. It goes from the green light in my chest up through the roof. I could not see where it ends.' },
-    ...(NEW_TAVERN ? TAVERN_NOTES : {})
+    ...TAVERN_NOTES
 };
-
-/** Two notes that belong together. When there are none, the journal can only be read. */
-export const LINKS = NEW_TAVERN ? TAVERN_LINKS : [];
 
 /** What the player thinks of somebody, from 0 to 4. The player picks the thought in a conversation (suspect: { Name: 2 }). */
 export const TRUST = ['Nothing odd.', 'A little odd.', 'Odd.', "I don't trust them.", 'I am sure.'];

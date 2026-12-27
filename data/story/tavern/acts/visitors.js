@@ -118,7 +118,7 @@ export const VISITORS_AT_HOME = [
                             { cast: ['eliza-secret'], ambience: ['fire', 'heartbeat'], note: 'warning', content: `"And then you came in, in his coat, and you asked where you were. And I gave you a potion, and a map, and I told you the way." She puts both hands around the mug. "I didn't say it," says Eliza. "I have never told anybody that I didn't."` }
                         ]
                     },
-                    { text: "Why didn't you?", after: 0, cheer: 0, tell: `"Because I don't know if it's true," says Eliza. "He didn't say why. And the Keeper was the first one who came to us, after Tobin. He sat with me for a whole night." She looks at the door. "I expect that he was only ill," she says. "People say all sorts of things when they are ill. Don't they?"` },
+                    { text: "Why didn't you?", after: 0, cheer: 0, tell: `"Because I don't know if it's true," says Eliza. "He didn't say why. And the Keeper was the first one who came to us, after Tobin. He sat with me for a whole afternoon." She looks at the door. "I expect that he was only ill," she says. "People say all sorts of things when they are ill. Don't they?"` },
                     { text: "It wouldn't have changed anything", after: 0, cheer: 0, tell: `She looks at you for a long time. "That is what I say, too," says Eliza. "I say it every night."` },
                     { text: '(Put your hand on hers)', after: 0, cheer: 0, do: { light: 1 }, tell: `She looks at it. It is his hand. It has got the scar on it. She doesn't take hers away. "It's warm," says Eliza after a while. She says it as if she had been wondering.` }
                 ],

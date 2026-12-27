@@ -240,7 +240,7 @@ export const SHARD_CHAMBER_SCENES = {
     do: { flags: { askedBakery: true }, xp: 10 },
     texts: (g) => [
       '<<"You go to the bakery. You knew that it was coming down.">>\n\n"It is on my way," says Sylas. He does not say on the way to what. He is looking at his hands.',
-      '"It was [[six hands]], the first week," he says. He holds one hand on top of the other in the air, to show you. "Between the wood and his hat. Then it was five. It doesn\'t move while you look at it. I have tried looking at it." He puts them away in his pockets. "I don\'t know what he is called. I have been calling him Loaf."',
+      '"It was [[six hands]], the first week," he says. He holds one hand on top of the other in the air, to show you. "Between the wood and his head. Then it was five. It doesn\'t move while you look at it. I have tried looking at it." He puts them away in his pockets. "I don\'t know what he is called. I have been calling him Loaf."',
       g.flag("tobin") === "saved" ?
         '<<"You could have told me.">>\n\n"And you would have made me carry him an hour earlier," says Sylas. "With my [[knee]]."'
       : '<<"You could have told me.">>\n\n"I did," says Sylas. "I said that something was already falling. I said it quite loudly, for me."',
@@ -435,7 +435,7 @@ export const SHARD_CHAMBER_SCENES = {
       {
         sound: "bell",
         content:
-          "The Warden goes down on one knee, and then on both. The arms come down one by one, like people sitting down after a long day. It is still trying to stay in front of the shard. It leans on it, so that you will have to move it out of the way.",
+          "The Warden goes down on one knee, and then on both. The arms come down one by one, like people sitting down after a long day. It is still trying to stay in front of the shard. It leans on the chain, so that you will have to move it out of the way.",
       },
       (g) =>
         `The light in the bell is very small now. It is looking at the mark in your palm.\n\n"${g.flag("wardenWord")}" it says, and it goes out.`,
@@ -527,7 +527,7 @@ export const SHARD_CHAMBER_SCENES = {
         art: "BAZAAR_CROWD",
         ambience: ["wind"],
         content:
-          "The noise comes in like the sea. Dogs, and wheels, and Petra laughing, and four hundred people breathing in at once.",
+          "The noise comes in like the sea. Dogs, and wheels, and a woman laughing, and four hundred people breathing in at once.",
       },
       g.flag("tobinDead") ?
         {

@@ -83,7 +83,7 @@ class ShopModal {
                 const refused = gameLogic.withheld(i.id);
                 const price = gameLogic.price(i.id);
                 const grudge = !owned && !refused && price > i.cost ? ` <em class="shop-grudge">It was ${i.cost} gold. ${gameLogic.seller(i.id)} has put the price up for you.</em>` : '';
-                const label = owned ? 'Owned' : refused ? '🔒 Refused' : `Buy for ${price}g`;
+                const label = owned ? 'Owned' : i.missing?.(gameLogic) ? 'None left' : refused ? '🔒 Refused' : `Buy for ${price}g`;
                 const have = i.type === 'consumable' && gameLogic.count(i.id) ? ` (you have ${gameLogic.count(i.id)})` : '';
                 return `<div class="shop-item-card${refused ? ' refused' : ''}">${itemArt(i, 'shop-item-img')}
                     <div class="shop-item-details"><div class="shop-item-title">${i.name}${have}</div>

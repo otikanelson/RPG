@@ -1,6 +1,6 @@
 /** The end of Part 1. */
-import { NEW_TAVERN } from "../../../core/Switches.js";
 import { onTheWayHome } from "./shared.js";
+import { tonight } from "../../../systems/House.js";
 import { twoShoes } from "./missions/small-shoe.js";
 
 /** Nobody sings the old one any more, once it has come out what happened to him (missions/bishop.js). */
@@ -49,7 +49,7 @@ export const ENDING_SCENES = {
           {
             show: "place",
             content:
-              "You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. It is only one night. There will be the email, and the washing, and a letter from the bank. ((Two more. Then the washing.)) You have never looked forward to it so much.",
+              `You stop at the corner for a minute, before they can see you. Nobody will have noticed yet that you are gone. ${tonight(g).n > 1 ? "It is only a few nights" : "It is only one night"}. There will be the email, and the washing, and a letter from the bank. ((Two more. Then the washing.)) You have never looked forward to it so much.`,
           },
           'You can hear them from the lane. "...[[weeks]], Tobin! You were gone for weeks! I thought that you were..." "I got the bread, though." "I will [[kill]] you." "Has anybody seen my hat?" A young man in a red scarf is being hugged hard enough to change his shape.',
           ...(g.flag("purse") ?
@@ -85,7 +85,7 @@ export const ENDING_SCENES = {
       return { heal: "full", gold: 30, items: [["major_health", 2]] };
     },
     texts: [
-      'You stay for supper. There is soup, and the famous bread, which is a month old and has to be sawn. Tobin recites something that he has composed for the occasion. He rhymes "shard" with "cart". Nobody has the heart to stop him, and for about an hour you forget to be afraid.',
+      'You stay for supper. There is soup, and the famous bread, which is a month old, and still warm. Nobody says anything about that. Tobin recites something that he has composed for the occasion. He rhymes "shard" with "cart". Nobody has the heart to stop him, and for about an hour you forget to be afraid.',
       "Afterwards you dry the plates, because you can't sit still while somebody else does it. You were brought up that way. You put them in the wrong cupboard. At home they go on the left, over the kettle. Eliza moves them without a word, and then she lights the lamp in the window, and you have to look at something else for a while.",
     ],
     next: "ImdallReturns",
@@ -199,7 +199,7 @@ export const ENDING_SCENES = {
         text: 'Nine people. And he "meant to"',
         thought: true,
         next: "ImdallListGiven",
-        do: { flags: { nineNames: "doubt" }, ...(NEW_TAVERN ? { suspect: { "V'ial Imdall": 1 } } : {}) },
+        do: { flags: { nineNames: "doubt" }, suspect: { "V'ial Imdall": 1 } },
       },
     ],
   },
@@ -280,7 +280,7 @@ export const ENDING_SCENES = {
       return [
         [
           "[[END OF PART 1: THE SHATTERED BAZAAR]]",
-          `Time played: ${minutes} minutes.   Level reached: ${g.stats.level}.`,
+          `Time played: ${minutes} minutes.   Level reached: ${g.stats.level}${g.waiting ? `, and ${g.waiting} more as soon as you sleep` : ""}.`,
           `Battles: ${g.tally.fights}.   Perfect answers: ${g.tally.perfect}.   Defeats: ${g.tally.defeats}.`,
           [
             g.flag("tobinDead") ?
@@ -304,6 +304,9 @@ export const ENDING_SCENES = {
           .join("\n\n"),
       ];
     },
-    choices: [{ text: "Return to the main menu", action: "menu" }],
+    choices: [
+      { text: "Watch the credits", action: "credits" },
+      { text: "Return to the main menu", action: "menu" },
+    ],
   },
 };

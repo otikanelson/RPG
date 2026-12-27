@@ -131,7 +131,7 @@ export const GROUPS = [
             ['Osk', `Osk turns around to the slate, and he puts his finger under the first of the small gray drawings. "Hobb," he says. "Two small ones, and a pie."`],
             [null, `"He'll pay," says the whole room.`],
             ['Osk', `"The one with the ladder," says Osk. "One dark. And a window."\n\n"He'll pay," says the whole room.`],
-            [null, `It goes on like that, all the way along. Osk doesn't hurry, and he doesn't leave anybody out. There are nineteen of them. After each one he waits until they have said it.`],
+            [null, `It goes on like that, all the way along. Osk doesn't hurry, and he doesn't leave anybody out. There are more than twenty of them. After each one he waits until they have said it.`],
             ['Osk', `At the end he stands there for a moment with the cloth in his hand. "Good," says Osk. He rings the bell again, and everybody sits down, and for a while they all talk a bit too loudly.`, 'soft']
         ],
         choices: [

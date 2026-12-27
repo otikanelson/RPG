@@ -6,14 +6,6 @@
 
 /* Laptop (1366px - 1919px) */
 @media (max-width: 1919px) {
-    .splash-title {
-        font-size: 56px;
-    }
-    
-    .splash-message {
-        font-size: 22px;
-    }
-    
     .splash-instruction {
         font-size: 16px;
     }
@@ -34,14 +26,6 @@
 
 /* Tablet (768px - 1365px) */
 @media (max-width: 1365px) {
-    .splash-title {
-        font-size: 48px;
-    }
-    
-    .splash-message {
-        font-size: 20px;
-    }
-    
     .splash-instruction {
         font-size: 14px;
         padding: 12px 20px;
@@ -65,15 +49,6 @@
 
 /* Mobile (320px - 767px) */
 @media (max-width: 767px) {
-    .splash-title {
-        font-size: 36px;
-        letter-spacing: 2px;
-    }
-    
-    .splash-message {
-        font-size: 18px;
-    }
-    
     .splash-instruction {
         font-size: 13px;
         padding: 10px 15px;
@@ -124,7 +99,6 @@
 /* ========== EQUIPMENT MODAL RESPONSIVE ========== */
 
 @media (max-width: 768px) {
-
     .equipment-modal-content {
         width: 95%;
         padding: var(--spacing-md);
@@ -148,15 +122,6 @@
 
 /* Small Mobile (320px - 480px) */
 @media (max-width: 480px) {
-    .splash-title {
-        font-size: 28px;
-        letter-spacing: 1px;
-    }
-    
-    .splash-message {
-        font-size: 16px;
-    }
-    
     .splash-instruction {
         font-size: 12px;
         padding: 8px 12px;

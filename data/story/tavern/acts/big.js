@@ -85,7 +85,7 @@ export const IN_THE_BIG_ROOM = [
                 ],
                 choices: [
                     { text: 'What are you playing?', tell: [`"Goose," says Hesta.\n\n"It is not Goose," says Pell. "Goose has rules." He is keeping the score, in very neat columns. He is losing by two hundred and six.`, { art: 'my-cards', content: `You get five cards. Two of them are from another pack. One of them is not a card. It is a list of buckets.` }] },
-                    { text: 'Play the list of buckets', after: 0, cheer: 5, tell: [`You put it down on the table. Hesta looks at it for a long time. "That is a strong card," she says.\n\n"It is NOT a card!" says Pell.`, `"It has got nineteen on it," says Hesta. "What have you got?"\n\nPell looks at what he has got. He has got a four.`] },
+                    { text: 'Play the list of buckets', after: 0, cheer: 5, tell: [`You put it down on the table. Hesta looks at it for a long time. "That is a strong card," she says.\n\n"It is NOT a card!" says Pell.`, `"It has got twenty-one on it," says Hesta. "What have you got?"\n\nPell looks at what he has got. He has got a four.`] },
                     { text: "(Look at Hesta's sleeve)", after: 0, cheer: 4, tell: `There is a corner of something sticking out of it. She sees that you have seen it. She puts one finger on her lips, and with the other hand, under the table, she gives you a queen.` },
                     { text: 'Pell, what are the rules?', after: 0, tell: `"You pick one up, and you put one down," says Pell. "And then she wins."` }
                 ],
@@ -210,7 +210,7 @@ export const IN_THE_BIG_ROOM = [
             {
                 look: `Osk is wiping a mug, and he is looking at the room, and his lips are moving. He is counting. He gets to the end. Then he looks at you, and he adds one.`,
                 choices: [
-                    { text: '(Count with him)', tell: `You get to forty-one. "Forty-three," says Osk. He points. There is one under the table, and there is one on the way out.` },
+                    { text: '(Count with him)', tell: `You get to fifty-two. "Fifty-four," says Osk. He points. There is one under the table, and there is one on the way out.` },
                     {
                         text: 'What is the oldest thing in here?',
                         tell: [
@@ -242,7 +242,7 @@ export const IN_THE_BIG_ROOM = [
                 choices: [
                     { text: 'I want to pay what I owe', when: (g) => owed(g) > 0 && g.stats.gold > 0, go: 'TavernPay' },
                     { text: 'What is that one?', tell: `"A hen," says Osk.\n\n<<"Is it?">>\n\nHe looks at it from the side. "It was going to be Garrick," he says.` },
-                    { text: 'Some of them never get any marks', cheer: -1, tell: `There are nineteen of them, in a row, all along the top. The chalk has gone gray. "They are in the market," says Osk. "You don't wipe a man out because he's late."` }
+                    { text: 'Some of them never get any marks', cheer: -1, tell: `There are more than twenty of them, in a row, all along the top. The chalk has gone gray. "They are in the market," says Osk. "You don't wipe a man out because he's late."` }
                 ],
                 again: `The chalk has stopped. Everybody breathes out.`
             },

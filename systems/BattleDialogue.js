@@ -24,24 +24,24 @@ export const MONSTERS = Object.fromEntries([
 
 const GENERAL = {
     playerAttacks: {
-        sword: ["You find the seam and put the point through it.", "Your blade goes exactly where the guard is not."],
-        axe: ["You put your whole back into it, and the guard simply stops being there.", "The axe bites, sticks, and comes out the hard way."],
-        dagger: ["You are inside its reach before the guard has finished closing.", "One short, mean cut in the one place it forgot to cover."]
+        sword: ["You find the seam and put the point through it.", "Your blade goes exactly where the guard is not.", "It moves one way, and your sword is already on the other side."],
+        axe: ["You put your whole back into it, and the guard simply stops being there.", "The axe bites, sticks, and comes out the hard way.", "You swing it from a long way back, and nothing in between is in time to matter."],
+        dagger: ["You are inside its reach before the guard has finished closing.", "One short, mean cut in the one place it forgot to cover.", "It is looking at your other hand. That was the idea."]
     },
     playerDefends: {
-        sword: ["You catch it high on the blade and turn it past your shoulder.", "Steel meets it early. The force goes into the ground instead of into you."],
-        axe: ["You take it on the haft with both hands and slide back half a step. Only half.", "The flat of the axe rings like a bell. You are still standing behind it."],
-        dagger: ["You knock it off line with the knife and let it go by.", "A small blade, a small touch, and the blow lands where you were."]
+        sword: ["You catch it high on the blade and turn it past your shoulder.", "Steel meets it early. The force goes into the ground instead of into you.", "It slides down the blade, and off the end of it, and you are still here."],
+        axe: ["You take it on the haft with both hands and slide back half a step. Only half.", "The flat of the axe rings like a bell. You are still standing behind it.", "It hits the axe, and the axe hits your shoulder, and that is where it ends."],
+        dagger: ["You knock it off line with the knife and let it go by.", "A small blade, a small touch, and the blow lands where you were.", "You do not stop it. You only show it where else it could go."]
     },
     playerDodges: {
-        sword: ["You are already moving. It hits the place you used to be."],
-        axe: ["You throw yourself flat, axe and all, and it passes over you."],
-        dagger: ["You slip under it so close that you feel the air close behind you."]
+        sword: ["You are already moving. It hits the place you used to be.", "You step to the side, sword and all, and it goes past like a cart."],
+        axe: ["You throw yourself flat, axe and all, and it passes over you.", "The weight of the axe pulls you out of the way. You let it."],
+        dagger: ["You slip under it so close that you feel the air close behind you.", "You lean back, and it goes past the end of your nose."]
     },
     playerCounters: {
-        sword: ["You let it come, turn your wrist, and send it back with interest."],
-        axe: ["You step into it instead of away. It was not expecting the axe to arrive first."],
-        dagger: ["You ride the blow in and leave the knife where the arm used to be safe."]
+        sword: ["You let it come, turn your wrist, and send it back with interest.", "It has put everything into that. There is nothing left in front of it, and you go in."],
+        axe: ["You step into it instead of away. It was not expecting the axe to arrive first.", "It comes in low. The axe comes down. One of them was going to be first."],
+        dagger: ["You ride the blow in and leave the knife where the arm used to be safe.", "It reaches for you, and you let it, and the knife is waiting there."]
     }
 };
 

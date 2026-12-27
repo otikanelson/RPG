@@ -121,7 +121,7 @@ export const TOBIN_SCENES = {
         show: "Sylas",
         ambience: ["wind", "drone"],
         content:
-          'In the alley Sylas stops, and you nearly drop your end. He is trying on Tobin\'s hat. "He is not using it," he says.',
+          'In the alley Sylas stops, and you nearly drop your end. He has got a piece of the bread in his mouth. "He is not using it," he says.',
       },
     ],
     next: "TobinHome",

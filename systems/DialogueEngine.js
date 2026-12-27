@@ -118,6 +118,7 @@ class DialogueEngine {
             await textManager.type(words);
             if (!live()) return null;
             if (step.note && gameLogic.addNote(step.note) && gameLogic.has('journal')) { notify('Written in your journal'); tutorial.show('note'); }
+            if (this.fullBar) { this.fullBar = false; tutorial.show('level'); }
             if (this.newThing) { this.newThing = false; tutorial.show('bag'); }       // not before you have read where it comes from
             const last = i === texts.length - 1;
             if ((!last || (!choices.length && !scene.doors)) && !picked) {
@@ -176,7 +177,7 @@ class DialogueEngine {
         for (const id of take || []) g.removeQuest(id);      // { take: ['arcane_shard'] }: without a message, because the story says who has it now
         if (xp) {
             notify(`+${xp} experience`);
-            if (g.addExperience(xp)) { notify(`Level ${g.stats.level}! Health restored`); gameAudio.play('victory'); }
+            if (g.addExperience(xp)) { notify('You go up a level when you sleep', 'gold'); this.fullBar = true; }
         }
         if (discover) mapManager.discover(discover);
         if (objective) mapManager.setObjective(value(objective));

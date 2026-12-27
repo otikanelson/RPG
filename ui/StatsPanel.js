@@ -19,8 +19,12 @@ class StatsPanel {
         $('healthBarFill').style.width = `${percent}%`;
         $('healthBarFill').classList.toggle('is-low', percent <= 30);
         $('healthValue').textContent = `${health}/${maxHealth}`;
-        $('levelBarFill').style.width = `${(xp / XP_PER_LEVEL) * 100}%`;
-        $('levelValue').textContent = level;
+        // A full bar stays full until you sleep. +2 = two levels are waiting for you.
+        const { waiting } = gameLogic;
+        $('levelBarFill').style.width = `${Math.min(1, xp / XP_PER_LEVEL) * 100}%`;
+        $('levelBarFill').classList.toggle('is-full', waiting > 0);
+        $('levelValue').innerHTML = waiting ? `${level} <b class="level-waiting">+${waiting}</b>` : level;
+        $('levelValue').title = waiting ? 'You go up a level when you sleep' : '';
         $('goldValue').textContent = gold;
 
         const weapon = gameLogic.weapon;

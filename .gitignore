@@ -1,10 +1,3 @@
-# Large video files - use external hosting or CDN
-Assets/Audio/AudioBattle music.mp4
-Assets/Audio/AudioBattle music_2.mp4
-Assets/Audio/AudioBattle music_3.mp4
-Assets/Audio/AudioDice Number 4.mp4
-Assets/Audio/Audiomylivewallpapers-com-Night-Dragon-4K.mp4
-
 # Node modules
 node_modules/
 
@@ -18,3 +11,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Written by the tools, only for reading
+Part 1 Script.md
+Tavern Conversations.md

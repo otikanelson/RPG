@@ -18,6 +18,8 @@ const byLevel = (quiet, some, full) => (g) => ({ quiet, some, full }[tonight(g).
 const alley = (g) => (g.flag('beastSlain') ? 'AlleyRevisit' : 'MonsterBattle');
 const EVENING = ['early', 'supper', 'late'];
 const ANY = ['nobody', 'early', 'supper', 'late', 'last'];
+/** When a level is waiting for you. */
+const levelHint = (g) => (g.waiting ? 'You go up a level when you sleep' : undefined);
 const third = (g) => Math.ceil(g.stats.maxHealth / 3);
 
 /** The old man at the sink. What he does with the plates is written once in the game, and nobody says anything about it. */
@@ -84,7 +86,7 @@ export const ROOMS = {
             nobody: [{ ambience: ['fire', 'creak'], content: `It is warm inside. There is a big fire, and a pot over it, and a great many wet footprints that go out of the door. None of them come back in. All of the chairs are pushed back, as if the whole room had got up in the middle of supper. Somewhere above you, somebody turns a page.` }],
             goodbye: [{ ambience: ['fire', 'crowd'], content: `They have pushed all of the tables together. Everybody is here.` }]
         },
-        small: { goodbye: [`"What DAY is it?" somebody is saying. Four people tell him, and he starts to laugh.`, `A woman is going from one table to the next one, and she touches everybody on the shoulder, and she goes on.`, `"You got OLD," says a small girl to her brother. It has been a month. She is quite cross about it.`, `A man has brought back the bread that he went out for. He is giving it to everybody. It is as hard as a brick, and they are all eating it.`], any: OVERHEARD, last: [`A log falls over in the fire. It is the only thing in the room that is still up.`, `The house creaks, from the top to the bottom, like somebody who is getting into bed.`, `The rain has nearly stopped. You had not noticed how loud it was.`] },
+        small: { goodbye: [`"What DAY is it?" somebody is saying. Four people tell him, and he starts to laugh.`, `A woman is going from one table to the next one, and she touches everybody on the shoulder, and she goes on.`, `"You got OLD," says a small girl to her brother. It has been a month. She is quite cross about it.`, `A man has brought back the bread that he went out for. He is giving it to everybody. It is still warm, and they are all eating it.`], any: OVERHEARD, last: [`A log falls over in the fire. It is the only thing in the room that is still up.`, `The house creaks, from the top to the bottom, like somebody who is getting into bed.`, `The rain has nearly stopped. You had not noticed how loud it was.`] },
         things: [
             { text: 'Eat something', next: 'TavernEat', in: EVENING },
             { text: 'Buy a drink', next: 'TavernDrinks', in: EVENING },
@@ -103,7 +105,7 @@ export const ROOMS = {
                 { cast: ['cat'], content: `There is a child under the table who has been counting your pockets. You give her the bread. She eats the bread, and she gives the cheese to the cat, and the cat gives you a look.` },
                 { cast: ['baker-asleep'], content: `You put it into the baker's hand. He doesn't open his eyes. He feels it, and he smells it, and he taps on the crust. "Not one of mine," says the baker. "But it's got a good heart."` }
             ] },
-            { text: 'Go to sleep', next: 'TavernSleep', in: [...EVENING, 'last'] },
+            { text: 'Go to sleep', hint: levelHint, next: 'TavernSleep', in: [...EVENING, 'last'] },
             { text: 'Go out into the rain', next: 'TavernLeave', in: ['last'] },
             // The last evening of Part 1: last-drink.js
             { text: 'Go up to the bar', hint: 'Osk is waiting for you. Then you will go', next: 'LastToast', in: ['goodbye'] },
@@ -280,7 +282,7 @@ export const ROOMS = {
         },
         small: { any: [`The candle leans to one side. It is the only thing in the room that is standing up straight.`, `Something rolls across the floor above you. Then you remember that there is nothing above you.`] },
         things: [
-            { text: 'Go to sleep', next: 'TavernSleep', in: ANY },
+            { text: 'Go to sleep', hint: levelHint, next: 'TavernSleep', in: ANY },
             {
                 text: 'Look out of the window', in: ANY, art: 'window-view',
                 tell: [

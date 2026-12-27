@@ -59,10 +59,10 @@ class BattleManager {
         this.poses = data.poses;
         const calc = new BattleCalculations();
 
-        gameAudio.playMusic('battle');
+        gameAudio.playMusic(data.music || 'battle');
         characterManager.showMonster(data);
         document.body.classList.add('in-battle');
-        await textManager.type(data.introText);
+        await textManager.type(options.intro || data.introText);
         if (!live()) return null;
         await textManager.continue(options.tutorial ? undefined : 'Prepare for battle');
         if (!live()) return null;
@@ -209,7 +209,7 @@ class BattleManager {
         const healed = gameLogic.heal(Math.round(gameLogic.stats.maxHealth * 0.35));
         await textManager.continue(healed ? `Get your breath back (+${healed} health)` : 'Get your breath back');
         if (!live()) return null;
-        gameAudio.playMusic('battle');
+        gameAudio.playMusic(data.music || 'battle');
         const max = Math.round(data.stats.health * 0.5);
         const result = await this.act('life', { health: options.ally ? Math.round(max * 0.85) : max, max });
         if (!result || !live()) return null;
@@ -353,9 +353,9 @@ class BattleManager {
         gameAudio.play('victory');
         const gold = Math.round(data.stats.gold * (options.goldBonus || 1));
         gameLogic.modifyGold(gold);
-        const levels = gameLogic.addExperience(data.stats.xp);
+        const full = gameLogic.addExperience(data.stats.xp);
         const lines = [defeatLine(data), `[[Victory!]] You gain [[${gold} gold]] and [[${data.stats.xp} experience]].`];
-        if (levels) lines.push(`You reached [[level ${gameLogic.stats.level}]]. You hit harder, your maximum health is now ${gameLogic.stats.maxHealth}, and your wounds have closed.`);
+        if (full) lines.push(`You have learned enough for [[level ${gameLogic.stats.level + gameLogic.waiting}]]. It comes when you sleep.`);
         await textManager.type(lines.join('\n\n'));
         if (live()) await textManager.continue();
     }

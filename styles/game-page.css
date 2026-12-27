@@ -266,6 +266,12 @@
 #healthBarFill { background: linear-gradient(to right, #0a9b0a, #0ec20e); box-shadow: 0 0 10px rgba(14, 194, 14, 0.6); }
 #healthBarFill.is-low { background: linear-gradient(to right, #b71c1c, #ff5252); box-shadow: 0 0 10px rgba(255, 82, 82, 0.8); }
 #levelBarFill { background: linear-gradient(to right, hsl(calc(212 - 2 * var(--theme-spread) + var(--theme-shift)) calc(56% * var(--theme-sat)) 47.5%), hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 74.5%)); }
+/* A level is waiting. It comes when you sleep. */
+#levelBarFill.is-full { background: linear-gradient(to right, #c98a1e, #ffe08a); box-shadow: 0 0 10px rgba(255, 207, 110, 0.7); animation: levelWaits 2.4s ease-in-out infinite; }
+#levelValue { white-space: nowrap; }
+.level-waiting { margin-left: 3px; color: #ffd36e; font-size: 0.85em; }
+@keyframes levelWaits { 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { #levelBarFill.is-full { animation: none; } }
 #healthValue { min-width: 72px; color: #4ade4a; white-space: nowrap; }
 #levelValue { color: hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 74.5%); }
 #goldValue { color: var(--warning-yellow); }

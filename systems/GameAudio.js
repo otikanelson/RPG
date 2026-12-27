@@ -4,7 +4,7 @@
  */
 import { asset } from './VisualAssets.js';
 import { makeAmbience } from './Ambience.js';
-import { MUSIC, SFX_FILES, SFX_SYNTH } from '../data/sounds.js';
+import { MUSIC, MUSIC_INSTEAD, SFX_FILES, SFX_SYNTH } from '../data/sounds.js';
 
 class GameAudio {
     constructor() {
@@ -35,8 +35,9 @@ class GameAudio {
         try { localStorage.setItem('sota_volume', JSON.stringify(this.volume)); } catch { /* not saved */ }
     }
 
-    /** name: 'explore' | 'battle' | null for no music */
+    /** name: one of MUSIC in data/sounds.js, or null for no music */
     playMusic(name) {
+        if (!MUSIC[name]) name = MUSIC_INSTEAD[name] || null;
         this.wanted = name;
         if (!name) { Object.values(this.tracks).forEach((t) => t.pause()); return; }
         if (!this.unlocked || !MUSIC[name]) return;
@@ -48,7 +49,7 @@ class GameAudio {
         const track = this.tracks[name];
         track.volume = this.volume.music;
         if (track.paused) {
-            if (name === 'battle') track.currentTime = 0;
+            if (name === 'battle' || name === 'boss') track.currentTime = 0;
             track.play().catch(() => {});
         }
     }

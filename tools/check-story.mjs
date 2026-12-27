@@ -24,6 +24,7 @@ const { onTheRoad, atLevel, meet } = await import('../systems/Encounters.js');
 const { VISUAL_ASSETS } = await import('../systems/VisualAssets.js');
 const { NOTES, LINKS } = await import('../data/journal.js');
 const { home } = await import('../data/story/tavern/evening.js');
+const { CREDITS } = await import('../data/credits.js');
 /** Everything that can be picked: the buttons, and in a room also the people and the doors. */
 const open = (list) => (value(list) || []).filter((c) => !c.when || c.when(g)).map((c) => ({ ...c, disabled: value(c.disabled) }));
 /** The small games in the tavern, played by somebody who is neither good nor bad at them. */
@@ -59,9 +60,17 @@ function gearUp() {
 /** Before trying a great monster again: one trip to the shop. */
 const shopTrip = () => { for (const id of ['short_sword', 'leather_vest', 'major_health', 'iron_helm', 'steel_axe', 'minor_health', 'minor_health']) g.buy(id); };
 
+/** You go up a level when you sleep. Most people do that before something big, when the bar is full: to the tavern and back. */
+let nap = 0;
+function sleepFirst(monster) {
+    if (!g.waiting || monster === g.encounter.monster || !g.flag('tavernSeen') || Math.random() < 0.3) return 0;
+    g.mend(); g.levelUp(); g.heal(999); nap += 1;
+    return PACE.map * 2 + PACE.choice * 5 + (120 / PACE.wordsPerMinute) * 60;
+}
+
 function fight({ monster, options }) {
     gearUp();
-    let time = PACE.battleSetup + (words(MONSTERS[monster].introText) / PACE.wordsPerMinute) * 60;
+    let time = sleepFirst(monster) + PACE.battleSetup + (words(MONSTERS[monster].introText) / PACE.wordsPerMinute) * 60;
     let before = g.exportState();
     (levels[monster] ||= []).push(g.stats.level);
     for (let attempt = 1; ; attempt++) {
@@ -90,7 +99,7 @@ function fight({ monster, options }) {
         if (g.flag('beastSlain')) { g.inventory.consumables = consumables; g.die(); before = g.exportState(); }
         // After losing twice, a sensible person sleeps the scars off. If it was not something from the road,
         // they also go and get stronger before they try again.
-        if (attempt % 2 === 0) { g.mend(); before = g.exportState(); }
+        if (attempt % 2 === 0) { g.mend(); g.levelUp(); before = g.exportState(); }
         g.heal(999);
         if (attempt % 2 === 0 && monster !== g.encounter.monster && g.flag('beastSlain')) {
             for (let i = 0; i < 2; i++) {
@@ -100,7 +109,7 @@ function fight({ monster, options }) {
                 training.fights += 1; training.time += trained.time + PACE.map * 2;
                 g.heal(999);
             }
-            g.mend(); g.heal(999); shopTrip(); gearUp();
+            g.mend(); g.levelUp(); g.heal(999); shopTrip(); gearUp();
             before = g.exportState();
         }
         if (attempt > 200) throw new Error(`${monster} looks unbeatable`);
@@ -176,6 +185,7 @@ function playthrough(direct) {
             key = battle.win;
         } else if (GAMES[c.action]) { playGame(c); run.story += 60; key = value(c.next); }
         else if (c.action === 'menu') return run;
+        else if (c.action === 'credits') continue;       // the credits, and then the same screen again
         else if (c.action === 'shop') {
             run.story += PACE.shop;
             let bought = false;
@@ -267,6 +277,7 @@ function nights(n) {
             if (!c) throw new Error(`Stuck: ${key}`);
             engine.apply(c.do);
             playGame(c);
+            if (c.action === 'menu' || c.action === 'credits') break;
             key = c.battle ? value(c.battle).win : value(c.next);
             if (key === 'TavernEnter' || key === 'TavernStay') evenings += 1;
             // Now and then somebody finishes Part 1 from here.
@@ -307,9 +318,12 @@ const unwritten = Object.keys(NOTES).filter((id) => !noted.has(id));
 console.log(`Journal notes: ${Object.keys(NOTES).length}, never written: ${unwritten.length ? unwritten.join(', ') : 'none'}`);
 if (saysYou.size) console.log(`"You say" or "you think" in the narrator's words:\n   ${[...saysYou].join('\n   ')}`);
 console.log('No dead links, no dead ends.');
+const needed = CREDITS.flatMap(({ lamp, rows }) => rows.filter((r) => r.need).map((r) => `${lamp}: ${r.need}`));
+if (needed.length) console.log(`Still needed for the credits (data/credits.js):\n   ${needed.join('\n   ')}`);
 for (const boss of ['Blood Beast', 'Shard Warden']) {
     const list = levels[boss].sort((a, b) => a - b);
     const beaten = won[boss].sort((a, b) => a - b);
     console.log(`${boss}: usually met at level ${list[list.length >> 1]}, beaten at level ${beaten[beaten.length >> 1]} (${beaten[Math.floor(beaten.length * 0.1)]} to ${beaten[Math.floor(beaten.length * 0.9)]})`);
 }
+console.log(`Going back to the tavern to sleep before a big fight: ${(nap / 3000).toFixed(1)} times in each game`);
 console.log(`Extra training on the roads: ${(training.fights / 3000).toFixed(1)} fights, ${(training.time / 3000 / 60).toFixed(0)} min for each game`);

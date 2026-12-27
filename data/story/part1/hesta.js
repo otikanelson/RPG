@@ -180,13 +180,13 @@ export const HESTA_SCENES = {
       {
         voice: "Hesta",
         content:
-          '"He is [[weather]]," Hesta says, as if you\'d asked her what rain was. "There was fire, and times the very ground trembles. Doesn\'t rot well in beggerit, bless the stars for that. Once it passes, you pick yourself up, see who is left standing, and take to a broom. I know souls who\'ve seen enough of it to lose their hatred."',
+          '"He is [[weather]]," Hesta says, as if you\'d asked her what rain was. "There was fire, and times the very ground trembles. Doesn\'t rot well in Beggerit, bless the stars for that. Once it passes, you pick yourself up, see who is left standing, and take to a broom. I know souls who\'ve seen enough of it to lose their hatred."',
       },
       {
         voice: "Hesta",
         note: "weather",
         content:
-          '<<"And do they always leave a hole?">>\n\n"No," says Hesta. "Not always" She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger at her for a minute like the sentence didn\'t end. "It is easier to swear at a thing when it has got a name."',
+          '<<"And do they always leave a hole?">>\n\n"No," says Hesta. "Not always." She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger on her for a minute, as if the sentence had not ended. "It is easier to swear at a thing when it has got a name."',
       },
     ],
     next: "HestaAsk",

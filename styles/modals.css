@@ -80,16 +80,11 @@
     cursor: pointer;
 }
 
-#size-6, .popup-icon {
+.popup-icon {
     width: 24px;
     height: 24px;
     cursor: pointer;
     transition: transform var(--transition-fast), filter var(--transition-fast);
-}
-
-#size-6:hover {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 5px hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(72% * var(--theme-sat)) 58.8% / 0.8));
 }
 
 .closeBtn, .savebtn {

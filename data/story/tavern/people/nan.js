@@ -19,7 +19,7 @@ export const NAN = {
             more: { ask: 'What will you do to him?', tell: `"Nothing," says Nan. "I am going to give everybody else pudding."` }
         },
         {   // 3. Three bad weathers, three generations of soup. She says twelve years. Sir Emmerich says eleven
-            start: `"My mother cooked through the last bad weather, and her mother cooked through the one before," says Nan. "The roof goes, and people stand about in the road, and what they say is, what is there to eat?"`,
+            start: `"My mother cooked through all of the bad weathers, and her mother cooked through the ones before that," says Nan. "The roof goes, and people stand about in the road, and what they say is, what is there to eat?"`,
             ask: 'You just carried on cooking?',
             tell: { note: 'twelve', content: `"I had a pie in, the night that the old Duke went," says Nan. "Twelve years. You don't forget a pie like that. The whole oven walked across the kitchen, and I walked after it. I said, you are not going anywhere with my pie."` },
             more: { ask: 'And then?', tell: `"And then I took it out when it was done," says Nan. "He was dead already. It wanted another ten minutes."` }

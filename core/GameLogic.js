@@ -126,6 +126,8 @@ export class GameLogic {
 
     /** Why this item is being kept from you, or null when it is for sale. */
     withheld(id) {
+        const missing = getItem(id)?.missing?.(this);
+        if (missing) return missing;
         const rule = getItem(id)?.withheld;
         return rule && !this.has(id) && this.annoyed[rule.by] >= rule.from ? rule.reason(this) : null;
     }
@@ -293,17 +295,23 @@ export class GameLogic {
         this.changed();
     }
 
-    /** Extra XP carries over. Returns how many levels were gained. */
+    /** You only go up a level when you sleep. Until then the bar is full, and nothing is lost. This many levels are waiting. */
+    get waiting() { return Math.floor(this.stats.xp / XP_PER_LEVEL); }
+
+    /** Returns true when there is now one more level waiting for you to sleep. */
     addExperience(amount) {
-        let gained = 0;
+        const before = this.waiting;
         this.stats.xp += amount;
-        while (this.stats.xp >= XP_PER_LEVEL) {
-            this.stats.xp -= XP_PER_LEVEL;
-            this.stats.level += 1;
-            this.stats.maxHealth += 10;
-            this.stats.health = this.stats.maxHealth;
-            gained += 1;
-        }
+        this.changed();
+        return this.waiting > before;
+    }
+
+    /** A night's sleep, in a bed or on a bench. Returns how many levels you went up. */
+    levelUp() {
+        const gained = this.waiting;
+        this.stats.xp -= gained * XP_PER_LEVEL;
+        this.stats.level += gained;
+        this.stats.maxHealth += gained * 10;
         this.changed();
         return gained;
     }

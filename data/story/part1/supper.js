@@ -230,7 +230,7 @@ export const SUPPER_SCENES = {
       {
         show: "ElizaTired",
         content:
-          '"I don\'t know," she says. "He might have done about half of them when the sky tore," says Eliza. "I was at the window. But didn\'t see him then. He would have looked up for a time. And then picked up his ladder, and gone on to the next lamp."',
+          '"I don\'t know," says Eliza. "He might have done about half of them when the sky tore. I was at the window, but I didn\'t see him then. He would have looked up for a time. And then he would have picked up his pole, and gone on to the next lamp."',
       },
       {
         art: "RAGNOR_STEPS",
@@ -262,7 +262,7 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { heardRagnor: true } },
     texts: [
-      '"Once, if you mean the tear" says Ragnor. "A smaller one, In my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
+      '"Once, if you mean the tear," says Ragnor. "A smaller one, in my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
       '"Her husband had been out at the well when it went over. And she\'d told him that she would keep his supper warm. So she stayed, and she kept it warm. A week. A month."',
       "\"Then one night there's a knock at the door, and it's him. Same coat. Same boots. He sits down, and he eats, and he says that it's very good.\"",
     ],

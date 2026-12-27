@@ -13,6 +13,7 @@ import dialogueEngine from '../systems/DialogueEngine.js';
 import battleManager from '../systems/BattleLogic.js';
 import mapManager from '../systems/MapManager.js';
 import gameAudio from '../systems/GameAudio.js';
+import credits from '../ui/Credits.js';
 import textManager from '../ui/TextDesignManager.js';
 import shopModal from '../ui/ShopModal.js';
 import dartsGame from '../ui/DartsGame.js';
@@ -29,6 +30,12 @@ const GAMES = { darts: dartsGame, longface: longFaceGame };
 
 /** How many scenes the rewind list goes back. */
 const REMEMBER = 120;
+/** The music of a scene. The tavern has its own, as soon as there is some (data/sounds.js), but not while nobody is home. */
+const musicFor = (scene) => {
+    const evening = gameLogic.flag('tavern');
+    if ((scene.at || gameLogic.map.current) === 'DROWNED_LANTERN' && evening && evening.level !== 'nobody') return 'tavern';
+    return scene.music === false ? null : 'explore';
+};
 
 export const GAME_STATES = { MENU: 'MENU', STORY: 'STORY', BATTLE: 'BATTLE' };
 
@@ -109,7 +116,7 @@ class GameController {
         if (this.past.length > REMEMBER) this.past.shift();
         gameStorage.keepPast(this.past);
         this.saveGame('auto');
-        gameAudio.playMusic(STORY[key].music === false ? null : 'explore');
+        gameAudio.playMusic(musicFor(STORY[key]));
 
         const result = await dialogueEngine.play(key);
         if (!result || flow !== this.flow) return null;
@@ -127,6 +134,7 @@ class GameController {
             gameLogic.setFlags({ score });
         }
         if (result.action === 'map') { mapManager.open(); tutorial.show('map'); }
+        if (result.action === 'credits' && await credits.open({ game: gameLogic }) === 'menu') result.action = 'menu';
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
         return flow === this.flow ? result.next || key : null;
     }
@@ -139,7 +147,7 @@ class GameController {
             this.state = GAME_STATES.BATTLE;
             const outcome = await battleManager.start(monster, { ...options, losses });
             if (!outcome || flow !== this.flow) return null;
-            if (outcome === 'win') return win;
+            if (outcome === 'win') { if (gameLogic.waiting) tutorial.show('level'); return win; }
 
             // What you learned stays, and what you drank is gone. The very first fights are free,
             // because there is no tavern yet where the scars could be slept off.
@@ -157,7 +165,7 @@ class GameController {
             const choice = await textManager.choose([
                 { text: 'Fight again', hint: `${canRetreat ? '' : 'Items restored. '}Start with ${Math.min(3, losses + 1)} Focus${gameLogic.flag('difficulty') === 'brutal' || MONSTERS[monster].stats.stubborn ? '' : ', and it hits softer'}` },
                 ...(flee ? [{ text: 'Run for it', hint: 'Leave it behind', flee }] : []),
-                ...(canRetreat && !flee ? [{ text: 'Fall back to the Drowned Lantern', hint: gameLogic.falls.scars ? 'Sleep there to get your health back' : 'Rest and prepare', retreat: true }] : [])
+                ...(canRetreat && !flee ? [{ text: 'Fall back to the Drowned Lantern', hint: gameLogic.waiting ? 'Sleep there, and go up a level' : gameLogic.falls.scars ? 'Sleep there to get your health back' : 'Rest and prepare', retreat: true }] : [])
             ]);
             if (flow !== this.flow) return null;
             if (choice.flee) { gameLogic.heal(Math.max(0, Math.round(gameLogic.stats.maxHealth * 0.4) - gameLogic.stats.health)); return flee; }

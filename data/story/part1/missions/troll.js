@@ -72,7 +72,7 @@ export const TROLL_SCENES = {
             ...(g.flag('trollTar') ? [{ cast: ['garrick-barrel'], content: `Garrick has rolled the barrel across the square by himself. "Do you know what that COST?" he shouts at the troll. It goes in all at once, black and slow, and it smells of ships. The troll lifts up one foot. Half of the hole comes with it.` }] : []),
             ...(g.flag('trollChain') ? [{ cast: ['corbet-serious'], content: `Corbet has got one end of the chain, and six people from the tavern have got the other one. They walk around the hole, once, the way that you tie up a parcel. "Halt," says Corbet. The troll looks at the chain, and it looks at him. It halts. He'll be telling people about it for years.` }] : [])
         ],
-        choices: [{ text: 'Now!', battle: fightIt }]
+        choices: [{ text: 'Now!', battle: (g) => { const fight = fightIt(g); return { ...fight, options: { ...fight.options, intro: 'The troll stops looking at all the others. It looks at you, and the grin comes back. It has worked out whose idea this was.' } }; } }]
     },
     TrollTar: {
         at: 'DROWNED_LANTERN', music: false, ambience: ['voices', 'fire'], art: 'big-room', place: { name: 'Garrick' },
@@ -170,7 +170,7 @@ export const TROLL_SCENES = {
         choices: [
             { text: '(Point at the door, and then at the town)', next: 'TrollGives' },
             { text: 'Leave it to its digging', next: 'TrollStays' },
-            { text: 'Strike it while its back is turned', hint: 'It has half of its health', battle: { monster: 'Rift Troll', win: 'TrollDefeated', options: { startHealth: 0.5, exposed: true, opening: 'It is on its knees, and it is looking at a shoe. [[You strike first]]' } } }
+            { text: 'Strike it while its back is turned', hint: 'It has half of its health', battle: { monster: 'Rift Troll', win: 'TrollDefeated', options: { startHealth: 0.5, exposed: true, intro: 'You come up behind it. It hears you. It moves over, to make room for you.', opening: 'It is on its knees, and it is looking at a shoe. [[You strike first]]' } } }
         ]
     },
     TrollGives: {

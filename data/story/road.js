@@ -23,6 +23,13 @@ export const lineFor = (g, list) => list[(g.tally.fights + g.roads.met) % list.l
 
 const fight = (options = {}) => (g) => ({ monster: g.encounter.monster, win: foe(g).after || 'RoadAfter', flee: 'RoadFled', options });
 
+/** What you can see of a place from the road. */
+const IN_SIGHT = {
+    ASHEN_ROAD: 'the ashen road', TOWN_SQUARE: 'the smoke over the square', MERCHANTS_SHOP: "the merchant's sign", DROWNED_LANTERN: 'the windows of the Drowned Lantern',
+    DARK_ALLEY: 'the top of the alley', BAZAAR_STREETS: 'the roofs of the bazaar', OLD_CHAPEL: 'the green windows of the chapel', BUTCHERS_ROW: "the smoke over Butcher's Row",
+    HIDDEN_PASSAGES: 'the way down to the drains', SHARD_CHAMBER: 'the roof of the great hall', EAST_GATE: 'the east gate'
+};
+
 export const ROAD_SCENES = {
     RoadEncounter: {
         ...ON_THE_ROAD,
@@ -42,7 +49,7 @@ export const ROAD_SCENES = {
     },
     RoadFled: {
         ...ON_THE_ROAD, ambience: ['wind'],
-        texts: (g) => [`You go over a wall, and through somebody's garden, and you do not look back until you have to stop for breath. Nothing has followed you. You can see ${toTheHall(g) ? 'the roof of the great hall' : MAP_LOCATIONS[g.encounter.to].name} from here.`],
+        texts: (g) => [`You go over a wall, and through somebody's garden, and you do not look back until you have to stop for breath. Nothing has followed you. You can see ${toTheHall(g) ? 'the roof of the great hall' : IN_SIGHT[g.encounter.to] || MAP_LOCATIONS[g.encounter.to].name} from here.`],
         next: arrive
     },
     RoadAfter: {

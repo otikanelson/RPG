@@ -100,7 +100,7 @@ export const SYLAS_SCENES = {
       {
         voice: "Sylas",
         content:
-          'He looks up at the hall. "And there is something sitting on your shard. It came the same night. It has got a bell for a head, and it is in a terrible mood."',
+          'He looks up at the hall. "And there is something sitting on your shard. It came the same night. It has got a bell for a head, and it is in a terrible mood. It says that it is the [[Warden]]. It says so a lot."',
       },
     ],
     choices: [

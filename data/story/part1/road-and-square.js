@@ -27,11 +27,11 @@ export const ROAD_AND_SQUARE_SCENES = {
     at: "ASHEN_ROAD",
     do: {
       flags: { roadCache: true },
-      items: [["elixir_of_force", 1]],
+      items: [["major_health", 1]],
       gold: 10,
     },
     texts: [
-      'Inside there is an elixir, ten gold, and a note: "Meet me at the ford. If I\'m not there by dark, go without me." The bundle was never opened. You hope that means they went together.',
+      'Inside there is a bottle, ten gold, and a note: "Meet me at the ford. If I\'m not there by dark, go without me." The bundle was never opened. You hope that means they went together.',
     ],
     next: "RoadRevisit",
   },

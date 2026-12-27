@@ -6,7 +6,7 @@
  * a local server or Vercel.
  *
  * Folders inside Assets/Images:
- *   Characters   people (Characters/Faces: small faces for the corner box, Characters/Tavern: the people in the tavern)
+ *   Characters   people (Characters/Faces: small faces for the corner box)
  *   Monsters     what you fight
  *   Locations    places
  *   Scenes       close-ups a single line can switch to
@@ -65,7 +65,7 @@ export const VISUAL_ASSETS = {
         ElizaSmirk: ['Eliza', img('Characters/ElizaSmirk.webp')],
         ElizaWorried: ['Eliza', img('Characters/ElizaWorried.webp')],
         ElizaTired: ['Eliza', img('Characters/ElizaTired.webp')],      // her head on the table: the usual one until Tobin is home
-        ElizaGrief: ['Eliza', img('Characters/ElizaGrief.webp')],      // her head on the table: the usual one until Tobin is home
+        ElizaGrief: ['Eliza', img('Characters/ElizaGrief.webp')],
         ElizaAnnoyed: ['Eliza', img('Characters/ElizaAnnoyed.webp')],
         SylasSmirk: ['Sylas', img('Characters/SylasSmirk.webp')],
         SylasAnnoyed: ['Sylas', img('Characters/SylasAnnoyed.webp')],
@@ -113,7 +113,6 @@ export const VISUAL_ASSETS = {
         SHOP_COUNTER: img('Locations/ShopCounter.webp'),
         SHOP_SHELVES: img('Locations/ShopShelves.webp'),
         SHOP_DESK: img('Locations/ShopDesk.webp'),
-        NIGHT_BUS: img('Scenes/NightBus.webp'),
         RAGNOR_STEPS: img('Locations/RagnorSteps.webp'),
         RAGNOR_CELLAR: img('Locations/RagnorCellar.webp'),
         RAGNOR_BACKROOM: img('Locations/RagnorBackroom.webp'),
@@ -121,20 +120,6 @@ export const VISUAL_ASSETS = {
         ELIZA_GRIEF: img('Characters/ElizaGrief.webp'),
         HESTA: img('Characters/Hesta.webp'),
         HESTA_CLOSE: img('Characters/HestaClose.webp'),
-        TAVERN_OUTSIDE: tavern('outside'),
-        TAVERN_BAR: tavern('big-room'),
-        TAVERN_COUNTER: tavern('bar'),
-        TAVERN_FIRE: tavern('fire'),
-        TAVERN_CROWD: tavern('big-room'),
-        // The tavern has its own list (see the end of this file). These names are only here for older scenes.
-        TAVERN_HESTA: tavern('hesta-kind'),
-        TAVERN_NAN: tavern('nan-straight'),
-        TAVERN_PELL: tavern('pell-straight'),
-        TAVERN_DUNSTAN: tavern('dunstan-straight'),
-        TAVERN_CORBET: tavern('corbet-straight'),
-        TAVERN_EMMERICH: tavern('emmerich-straight'),
-        TAVERN_TAM: tavern('tam-straight'),
-        TAVERN_GARRICK: tavern('garrick-straight'),
         ARMOURED_MAN: img('Characters/ArmouredMan.webp'),
         EMPTY_CHAIR: img('Scenes/EmptyChair.webp'),
         HERBS: img('Scenes/Herbs.webp'),
@@ -180,9 +165,7 @@ export const VISUAL_ASSETS = {
      * because you can already see them. When you add a portrait to SCENES, add it here too.
      */
     PORTRAITS: {
-        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', TAVERN_HESTA: 'Hesta', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
-        TAVERN_NAN: 'Nan', TAVERN_PELL: 'Pell', TAVERN_DUNSTAN: 'Dunstan', TAVERN_CORBET: 'Corbet',
-        TAVERN_EMMERICH: 'Sir Emmerich', TAVERN_TAM: 'Tam Voll', TAVERN_GARRICK: 'Garrick',
+        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
         ARMOURED_MAN: 'The armoured man', TOBIN_LOOKING: 'Tobin', TOBIN_FALLEN: 'Tobin', SYLAS_HIDDEN: 'Sylas',
         IMDALL_REACH: "V'ial Imdall", IMDALL_PIPE: "V'ial Imdall", LAMP_MAN: '?'
     },
@@ -195,8 +178,8 @@ export const VISUAL_ASSETS = {
         BAZAAR_CHILD: '88%', BAZAAR_TOWER: '18%', FROZEN_MAN: '35%', FROZEN_WOMAN: '35%', TOBIN_LOOKING: '40%', TOBIN_FALLEN: '30%',
         SYLAS_HIDDEN: '55%', WAKING: '72%', LAMP_MAN: '30%', LAMP_MATCH: '25%', SATCHEL: '55%', LETTER: '50%',
         BOOK_CLOSED: '80%', BOOK_OPEN: '42%', BOOK_GLOWING: '42%', DESK_GLOWING: '55%',
-        SHOP_COUNTER: '58%', SHOP_DESK: '82%', NIGHT_BUS: '55%',
-        ELIZA_GRIEF: '70%', ELIZA_STANDING: '22%', TAVERN_BAR: '70%', TAVERN_FIRE: '60%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
+        SHOP_COUNTER: '58%', SHOP_DESK: '82%',
+        ELIZA_GRIEF: '70%', ELIZA_STANDING: '22%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
     },
     MONSTERS: {
         CELLAR_RAT: poses('CellarRat'),

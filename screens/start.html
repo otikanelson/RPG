@@ -54,12 +54,12 @@
             </button>
             <h2>About</h2>
             <div class="about-content">
-                <p><strong>Shadow of the Arcane</strong> is a text-based RPG built with vanilla JavaScript — a dark
-                    fantasy adventure where your choices shape the story.</p>
-                <p>Explore a world of arcane mystery, turn-based combat, immersive sound, and branching narrative paths
-                    as you guide Eliza through the shadows.</p>
-                <p>This project started as a way to learn JavaScript while building something I could actually play —
+                <p><strong>Shadow of the Arcane</strong> is a dark fantasy story that you read, and that you play.</p>
+                <p>You wake up in a burning town, in somebody else's coat. The sky is torn open, the market has stopped
+                    in the middle of a second, and everybody is sweeping.</p>
+                <p>This project started as a way to learn JavaScript while building something I could actually play,
                     and it grew into a full interactive experience.</p>
+                <button type="button" id="openCredits" class="github-link">Credits</button>
                 <a href="https://github.com/otikanelson" target="_blank" rel="noopener noreferrer" class="github-link">
                     View more projects on GitHub →
                 </a>
@@ -81,9 +81,14 @@
     
     <script type="module">
         import storage from '../core/GameStorage.js';
+        import gameAudio from '../systems/GameAudio.js';
         import { CURRENT_PART } from '../data/parts.js';
+        import credits from '../ui/Credits.js';
 
         document.getElementById('startPicture').src = CURRENT_PART.startPicture;
+
+        document.getElementById('openCredits').addEventListener('click', () => credits.open().then(() => gameAudio.playMusic('title')));
+        gameAudio.playMusic('title');      // when there is one (data/sounds.js)
 
         document.getElementById('startButton').addEventListener('click', () => {
             window.location.href = 'game.html?new=1';

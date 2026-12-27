@@ -22,6 +22,7 @@
 @import url('styles/action-fight.css');
 @import url('styles/notices.css');
 @import url('styles/tavern.css');
+@import url('styles/credits.css');
 @import url('styles/small-screens.css');  /* stays last: it corrects the files above on phones */
 
 /* 

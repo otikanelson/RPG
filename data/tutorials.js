@@ -15,5 +15,6 @@ export const TUTORIALS = {
     map: { title: 'The map', lines: ['Press a place, and then Travel.', 'The roads are not safe. Something may find you on the way.'] },
     talk: { title: 'Talking to people', lines: ['You can ask, say nothing, tease them, or buy them a drink.', 'Not everybody likes the same thing.'] },
     fight: { title: 'A fight', lines: ['Look at how it is going to attack.', 'Then choose the answer that stops it.'] },
+    level: { title: 'You have learned enough', lines: ['The bar next to your level is full.', 'Sleep at the Drowned Lantern, and you go up a level.'] },
     death: { title: 'Dying', lines: ['After the first time it costs gold, and some of your health.', 'Sleeping at the Drowned Lantern gives the health back.'] }
 };

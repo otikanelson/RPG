@@ -21,16 +21,6 @@
     align-items: center;
 }
 
-/* Battle preparation mode styling */
-.equipment-modal.battle-prep-mode {
-    background: rgba(20, 10, 0, 0.95);
-}
-
-.equipment-modal.battle-prep-mode .equipment-modal-content {
-    border-color: rgba(139, 69, 19, 0.8);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 
-                0 0 40px rgba(212, 165, 116, 0.3);
-}
 
 .equipment-modal-content {
     background: linear-gradient(135deg, #4a3728 0%, #3d2f1f 50%, #2a1f13 100%);
@@ -72,11 +62,6 @@
     color: #d4a574;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
     margin: 0;
-}
-
-.battle-prep-mode .equipment-modal-header h2 {
-    color: #ffd700;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9), 0 0 15px rgba(255, 215, 0, 0.5);
 }
 
 .equipment-modal-close {
@@ -123,10 +108,6 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-}
-
-.equipment-section {
-    margin-bottom: var(--spacing-lg);
 }
 
 .equipment-section-container {
@@ -257,10 +238,6 @@
     min-height: auto;
 }
 
-#equippedArmorZone .equipment-armor-slot {
-    min-height: 90px;
-}
-
 .equipment-item {
     background: linear-gradient(135deg, rgba(62, 46, 32, 0.7) 0%, rgba(42, 31, 19, 0.7) 100%);
     border: 2px solid rgba(92, 64, 51, 0.5);
@@ -339,28 +316,6 @@
     line-height: 1.2;
 }
 
-.equipment-item-damage {
-    color: #ff6b6b;
-    font-weight: bold;
-}
-
-.equipment-item-defense {
-    color: #8b6f47;
-    font-weight: bold;
-}
-
-.equipment-item-type {
-    color: rgba(245, 222, 179, 0.6);
-    text-transform: capitalize;
-    font-size: 8px;
-    margin-top: 2px;
-}
-
-.equipment-item-cost {
-    color: #ffd700;
-    font-weight: bold;
-}
-
 .equipment-empty {
     text-align: center;
     padding: var(--spacing-lg);
@@ -388,167 +343,4 @@
     text-transform: uppercase;
     font-size: 9px;
     text-align: center;
-}
-
-.equipment-armor-slot {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 0;
-    border-radius: 6px;
-    background: transparent;
-}
-
-.equipment-armor-slot .equipment-item {
-    min-height: 85px;
-}
-
-.equipment-unequip-btn {
-    background: linear-gradient(135deg, rgba(139, 69, 19, 0.6) 0%, rgba(101, 50, 12, 0.6) 100%);
-    border: 2px solid rgba(139, 111, 71, 0.5);
-    color: #f5deb3;
-    padding: 6px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 10px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    transition: all var(--transition-fast);
-    width: 100%;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-.equipment-unequip-btn:hover {
-    background: linear-gradient(135deg, rgba(139, 69, 19, 0.8) 0%, rgba(101, 50, 12, 0.8) 100%);
-    border-color: rgba(139, 111, 71, 0.8);
-    box-shadow: 0 0 10px rgba(139, 111, 71, 0.4);
-    transform: translateY(-1px);
-}
-
-.equipment-unequip-btn:active {
-    transform: scale(0.98);
-}
-
-/* Battle Ready Footer */
-.battle-ready-footer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    padding: var(--spacing-md);
-    margin-top: var(--spacing-lg);
-    border-top: 2px solid rgba(139, 111, 71, 0.5);
-    background: rgba(139, 69, 19, 0.15);
-    border-radius: 8px;
-}
-
-.battle-prep-message {
-    text-align: center;
-    color: rgba(245, 222, 179, 0.9);
-    font-size: 13px;
-}
-
-.battle-prep-message strong {
-    color: #ffd700;
-}
-
-.battle-ready-btn {
-    background: linear-gradient(135deg, #b8860b 0%, #8b6914 100%);
-    border: 2px solid rgba(184, 134, 11, 0.8);
-    color: white;
-    padding: 12px 24px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    transition: all var(--transition-fast);
-    align-self: center;
-    min-width: 200px;
-    animation: battlePulse 2s ease-in-out infinite;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
-}
-
-@keyframes battlePulse {
-    0%, 100% {
-        box-shadow: 0 0 10px rgba(184, 134, 11, 0.4);
-        transform: scale(1);
-    }
-    50% {
-        box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
-        transform: scale(1.02);
-    }
-}
-
-.battle-ready-btn:hover {
-    background: linear-gradient(135deg, #daa520 0%, #b8860b 100%);
-    border-color: rgba(218, 165, 32, 1);
-    transform: scale(1.05);
-    animation: none;
-}
-
-.battle-ready-btn:active {
-    transform: scale(0.98);
-}
-
-/* Enhanced Equipment Box Styling */
-.equippedBox {
-    position: relative;
-    overflow: visible !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-    border: 2px solid rgba(92, 64, 51, 0.6) !important;
-    background: linear-gradient(135deg, rgba(62, 46, 32, 0.9) 0%, rgba(42, 31, 19, 0.9) 100%) !important;
-    border-radius: 8px;
-    padding: 12px;
-    min-height: 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-}
-
-.clickable-equipment {
-    position: relative;
-    overflow: visible !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-    border: 2px solid rgba(92, 64, 51, 0.6) !important;
-    background: linear-gradient(135deg, rgba(62, 46, 32, 0.9) 0%, rgba(42, 31, 19, 0.9) 100%) !important;
-}
-
-.equippedBox:hover, .clickable-equipment:hover {
-    transform: scale(1.05) !important;
-    box-shadow: 0 4px 12px rgba(212, 165, 116, 0.4) !important;
-    border-color: rgba(139, 111, 71, 0.9) !important;
-}
-
-.equippedBox:active, .clickable-equipment:active {
-    transform: scale(0.98) !important;
-}
-
-.equipped-placeholder {
-    font-size: 12px !important;
-    color: rgba(245, 222, 179, 0.8) !important;
-    text-align: center !important;
-    pointer-events: none;
-}
-
-.equipped-weapon-img {
-    max-width: 40px;
-    max-height: 30px;
-    object-fit: contain;
-    pointer-events: none;
-    filter: drop-shadow(2px 2px 3px rgba(0, 0, 0, 0.7));
-}
-
-.equipped-weapon-name {
-    font-size: 10px;
-    color: #f5deb3;
-    text-align: center;
-    margin-top: 4px;
-    pointer-events: none;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
 }

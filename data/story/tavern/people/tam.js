@@ -21,7 +21,7 @@ export const TAM = {
         {   // 3. The bell that burned him
             start: `"It was the bell," says Tam. He has seen you not looking. "People don't like to ask, so I say it first. It saves time."`,
             ask: 'What happened?',
-            tell: `"I was nineteen. We were pouring the big one, for the clock. The mold cracked, and I stood in the wrong place," says Tam. "You don't hear it, the metal. You only think, that's a nice light." He blows the dust off the handle. "It was a good bell, though. We poured the rest of it the same night. You can hear it from the hills. You could, I mean."`,
+            tell: `"I was twenty. We were pouring the big one, for the clock. The mold cracked, and I stood in the wrong place," says Tam. "You don't hear it, the metal. You only think, that's a nice light." He blows the dust off the handle. "It was a good bell, though. We poured the rest of it the same night. You can hear it from the hills. You could, I mean."`,
             more: { ask: 'You stayed to finish it?', tell: `"It was hot," says Tam. He seems surprised to be asked. "You can't leave it when it's hot."` }
         },
         {   // 4. Why he doesn't go near the clock any more

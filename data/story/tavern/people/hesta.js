@@ -16,7 +16,7 @@ export const HESTA = {
             at: ['cards', 'bucket'],
             start: `There is another bucket under the table. It has a dent in it, and a patch, and a patch on the patch. She has got her cloak in it, folded.`,
             ask: 'Do you take that everywhere?',
-            tell: `"People walk off with them," says Hesta. "You put a bucket down for one minute, and somebody is keeping a hen in it. I had thirty, before this. I have got nineteen. Two of those are hats."`,
+            tell: `"People walk off with them," says Hesta. "You put a bucket down for one minute, and somebody is keeping a hen in it. I had thirty, before this. I have got twenty-one. Two of those are hats."`,
             more: { ask: 'What makes a good bucket?', tell: `"Somebody on the other end of it," says Hesta.` }
         },
         {   // 3. How she came to be in charge
