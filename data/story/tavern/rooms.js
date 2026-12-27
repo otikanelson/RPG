@@ -47,6 +47,7 @@ export const ROOMS = {
                 tell: [
                     { ambience: ['rain', 'wind'], content: `The rain is coming down in ropes. At the corner there is a lamp, and somebody is standing under it. When you look again it is only the lamp.` },
                     { ambience: ['rain', 'wind'], content: `Three lanes meet here, and a small river comes down each of them. A hat goes past. It seems to know where it is going.` },
+                    { ambience: ['rain', 'wind'], content: `The lane on the right doesn't go far. It goes past a few houses, and then there is a gate, or there was one. The two towers are lying across the road. Behind them there are only trees, and they are very black.` },
                     { ambience: ['rain', 'wind'], content: `All the other houses are dark. Over the roofs there is a line across the sky, thin and purple, like light under a door. You shut the one in front of you.` }
                 ]
             }

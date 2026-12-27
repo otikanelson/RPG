@@ -103,7 +103,7 @@ export const VISUAL_ASSETS = {
         Corin: tavern('corin-hurt'),
         Sylas: img('Characters/Faces/FaceSylas.webp'),
         Tobin: img('Characters/Faces/FaceTobin.webp'),
-        'The armoured man': img('Characters/Faces/FaceArmouredMan.webp')
+        'The armored man': img('Characters/Faces/FaceArmouredMan.webp')
     },
     /** Pictures a single line can switch to: { art: 'HANDS_ASH', content: '...' } */
     SCENES: {
@@ -166,7 +166,7 @@ export const VISUAL_ASSETS = {
      */
     PORTRAITS: {
         ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
-        ARMOURED_MAN: 'The armoured man', TOBIN_LOOKING: 'Tobin', TOBIN_FALLEN: 'Tobin', SYLAS_HIDDEN: 'Sylas',
+        ARMOURED_MAN: 'The armored man', TOBIN_LOOKING: 'Tobin', TOBIN_FALLEN: 'Tobin', SYLAS_HIDDEN: 'Sylas',
         IMDALL_REACH: "V'ial Imdall", IMDALL_PIPE: "V'ial Imdall", LAMP_MAN: '?'
     },
     /**
@@ -225,7 +225,8 @@ export const VISUAL_ASSETS = {
         BAZAAR: img('Locations/BazaarWide.webp')
     },
     UI: {
-        GEM: img('UI/gem.png')
+        GEM: img('UI/gem.png'),
+        MAP: img('UI/MapBeggerit.webp')
     }
 };
 

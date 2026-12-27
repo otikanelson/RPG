@@ -61,7 +61,7 @@ class SettingsManager {
         on('.nav-save', () => this.openPopup('popup2'));
         on('.nav-load', () => { this.renderSaves(controller); this.openPopup('popup3'); });
         on('.nav-achievements', () => { this.renderAchievements(); this.openPopup('popup4'); });
-        on('.nav-map', () => { mapManager.open(); if (gameLogic.map.discovered.length > 1) tutorial.show('map'); });
+        on('.nav-map', () => { if (mapManager.open()) tutorial.show('map'); });
         on('.nav-fullscreen', () => {
             if (document.fullscreenElement) document.exitFullscreen();
             else document.documentElement.requestFullscreen?.().catch(() => notify('Full screen is not available here', 'error'));

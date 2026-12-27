@@ -91,3 +91,4 @@ Open `battle-test.html` to fight any monster alone.
 - `node tools/simulate-battles.mjs hard` plays every battle many times. Also `veryHard` and `brutal`.
 - `node tools/export-script.mjs` writes the whole story into one file, for proofreading.
 - `node tools/export-tavern.mjs` does the same for the tavern. `node tools/export-tavern.mjs Pell Dunstan` writes only those two.
+- `python3 tools/draw-map.py Assets/Images/UI/MapBeggerit.webp` draws the paper map again. Places, streets and Tobin's notes are lists inside it.

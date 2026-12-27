@@ -134,8 +134,8 @@ export const SUPPER_SCENES = {
         art: "ARMOURED_MAN",
         content:
           g.flag("askedHelmet") ?
-            "The armoured man is given a bowl as well. He turns his chair to the wall before he starts. You hear the spoon knock against metal, once, as if he had forgotten that it would."
-          : "The armoured man is given a bowl as well. He says thank you, and he does not touch it. The next time that you look, it is empty.",
+            "The armored man is given a bowl as well. He turns his chair to the wall before he starts. You hear the spoon knock against metal, once, as if he had forgotten that it would."
+          : "The armored man is given a bowl as well. He says thank you, and he does not touch it. The next time that you look, it is empty.",
       },
       {
         art: "EMPTY_CHAIR",
@@ -444,7 +444,7 @@ export const SUPPER_SCENES = {
       {
         art: "ARMOURED_MAN",
         content:
-          "The armoured man lifts his shoulders, and lets them fall. It sounds like somebody putting down a box of spoons.",
+          "The armored man lifts his shoulders, and lets them fall. It sounds like somebody putting down a box of spoons.",
       },
       {
         show: "ElizaTired",
@@ -510,7 +510,7 @@ export const SUPPER_SCENES = {
     next: "ShopHub",
   },
 
-  // ---------- the armoured man's card game (once) ----------
+  // ---------- the armored man's card game (once) ----------
   CardGame: {
     at: "MERCHANTS_SHOP",
     show: "MerchantRagnor",
@@ -519,7 +519,7 @@ export const SUPPER_SCENES = {
     do: { flags: { playedCards: true } },
     texts: (g) => [
       {
-        voice: "The armoured man",
+        voice: "The armored man",
         content:
           'You sit down on the other side of his table, in front of the second hand of cards. He does not look up. "Those are not yours," he says. And then, after some time, "But you may hold them."',
       },
@@ -527,9 +527,9 @@ export const SUPPER_SCENES = {
       ...(g.flag("askedHelmet") ?
         [
           {
-            voice: "The armoured man",
+            voice: "The armored man",
             content:
-              '"You asked him what is under the helmet," says the armoured man. "Nobody asks. They ask each other. You are the first one who said it where I could hear."',
+              '"You asked him what is under the helmet," says the armored man. "Nobody asks. They ask each other. You are the first one who said it where I could hear."',
           },
         ]
       : []),
@@ -548,7 +548,7 @@ export const SUPPER_SCENES = {
     art: "ARMOURED_MAN",
     texts: [
       {
-        voice: "The armoured man",
+        voice: "The armored man",
         content:
           '"Yes," he says. "That is what he would have done. He always spent everything at once." He turns over a card of his own. It is a three.',
       },
@@ -569,7 +569,7 @@ export const SUPPER_SCENES = {
     art: "ARMOURED_MAN",
     texts: [
       {
-        voice: "The armoured man",
+        voice: "The armored man",
         content:
           'He looks at the card for a long time. "He never did that," he says. "Eleven years, and he never once let me win."',
       },
@@ -585,12 +585,12 @@ export const SUPPER_SCENES = {
     art: "ARMOURED_MAN",
     texts: [
       {
-        voice: "The armoured man",
+        voice: "The armored man",
         content:
           '"We were on the gate," he says. "The two of us. Eleven years. When it went over, he was standing about as far away from me as you are now."',
       },
       {
-        voice: "The armoured man",
+        voice: "The armored man",
         content: '"There was not very much to bury. So I dealt him in."',
       },
     ],
@@ -605,7 +605,7 @@ export const SUPPER_SCENES = {
     art: "ARMOURED_MAN",
     texts: [
       {
-        voice: "The armoured man",
+        voice: "The armored man",
         content:
           '"I have not taken it off since then," he says. He touches the side of the helmet, very lightly, the way you would touch a sleeping animal. "I am not hiding anything. I am only afraid that it would come off [[too easily]]."',
       },

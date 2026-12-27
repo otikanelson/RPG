@@ -9,19 +9,6 @@
     .splash-instruction {
         font-size: 16px;
     }
-    
-    ul li a {
-        font-size: 18px;
-    }
-    
-    #title {
-        font-size: 28px;
-    }
-    
-    #startButton {
-        font-size: 24px;
-        padding: 12px 40px;
-    }
 }
 
 /* Tablet (768px - 1365px) */
@@ -29,21 +16,6 @@
     .splash-instruction {
         font-size: 14px;
         padding: 12px 20px;
-    }
-    
-    ul li a {
-        font-size: 16px;
-        padding: var(--spacing-md) 20px;
-    }
-    
-    #title {
-        font-size: 24px;
-    }
-    
-    #startButton {
-        font-size: 20px;
-        padding: 12px 35px;
-        min-height: 44px;
     }
 }
 
@@ -61,37 +33,12 @@
         font-size: 16px;
     }
     
-    ul li a {
-        font-size: 14px;
-        padding: 12px 15px;
-    }
-    
-    #title {
-        font-size: 18px;
-    }
-    
-    #startButton {
-        font-size: 18px;
-        padding: 12px 30px;
-        min-height: 44px;
-        width: 90%;
-        max-width: 300px;
-    }
-    
-    .NavBar {
-        padding: 10px 0;
-    }
-    
     ul {
         flex-direction: column;
         gap: 10px;
     }
     
     ul li {
-        width: 100%;
-    }
-    
-    ul li a {
         width: 100%;
     }
 }
@@ -131,12 +78,6 @@
         margin-top: 20px;
         padding: 10px 25px;
         font-size: 14px;
-    }
-    
-    #startButton {
-        font-size: 16px;
-        padding: 10px 25px;
-        top: 75%;
     }
 
     .equipment-modal-header h2 {

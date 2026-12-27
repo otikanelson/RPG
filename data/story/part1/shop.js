@@ -116,7 +116,7 @@ export const SHOP_SCENES = {
       },
       { text: "Talk to Eliza", next: "ElizaTalk" },
       {
-        text: "Sit with the armoured man",
+        text: "Sit with the armored man",
         next: "CardGame",
         when: (g) => !g.flag("playedCards"),
       },

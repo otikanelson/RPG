@@ -133,7 +133,7 @@ export const CHAPEL_SCENES = {
     music: false,
     ambience: ["hush"],
     texts: [
-      '"No," says the door sadly, and something cold goes through your chest like a draught through a keyhole. "He did not ask to be seen, or healed, or remembered. He asked whether he was [[wrong]]. Think of what each one holds."',
+      '"No," says the door sadly, and something cold goes through your chest like a draft through a keyhole. "He did not ask to be seen, or healed, or remembered. He asked whether he was [[wrong]]. Think of what each one holds."',
     ],
     next: "ChapelDoor",
   },

@@ -22,7 +22,7 @@ export const CREDITS = [
         rows: [
             { who: 'Otika Nelson', what: 'Finding them, and making them' },
             { who: 'Nano Banana', what: 'Painting them' },
-            { who: 'Claude', what: 'Repainting them in one style' },
+            { who: 'Claude', what: 'Repainting them in one style, and drawing the map of Beggerit' },
             { who: 'Imperial War Museums', what: 'The East Gate, after a drawing of Delville Wood', need: 'the name of the artist. It is on the page of the drawing at iwm.org.uk/collections' },
             { who: '', what: 'Pictures by', need: 'the names of the artists whose pictures you found on Pinterest or anywhere else' },
             { who: '', what: 'The dice', need: 'who made the film of the dice (Assets/Images/dice-roll.mp4)' }
@@ -47,7 +47,9 @@ export const CREDITS = [
         lamp: 'Letters',
         rows: [
             { who: 'Dieter Steffmann', what: 'English Towne' },
-            { who: 'kaiserzharkhan, True Fonts', what: 'Seagram' }
+            { who: 'kaiserzharkhan, True Fonts', what: 'Seagram' },
+            { who: 'Igino Marini', what: 'IM Fell English, on the map' },
+            { who: 'Kimberly Geswein', what: "Indie Flower, for Tobin's handwriting" }
         ]
     },
     {

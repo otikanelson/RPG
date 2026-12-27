@@ -9,16 +9,80 @@
     <link rel="icon" href="../Assets/Images/Витая Бездна.jpg">
 </head>
 <body>
-    <!-- Start Page -->
+    <!-- Start Page. The first screen is the wide picture of the current part (data/parts.js). The rest is below it. -->
     <div id="startPage" class="visible">
-        <!-- Navigation Bar -->
-        <nav class="NavBar">
-            <ul>
-                <li><a href="#" id="openSettings">Settings</a></li>
-                <li><a href="#" id="title">Shadow of the Arcane</a></li>
-                <li><a href="#" id="openAbout">About</a></li>
-            </ul>
-        </nav>
+        <header class="start-hero">
+            <div id="start-background"><img id="startPicture" alt=""></div>
+
+            <nav class="start-bar">
+                <a href="#" class="start-logo" id="startTop"><svg class="start-mark" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2v7M12 15c0-8 16-8 16 0M9 15h22l3 27H6zM5 47h30"/><path class="flame" d="M20 20c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/></svg><span>Shadow of the Arcane</span></a>
+                <div>
+                    <a href="#" id="openSettings">Settings</a>
+                    <a href="#" id="openAbout">About</a>
+                </div>
+            </nav>
+
+            <div class="start-call">
+                <p class="start-name">Shadow of the Arcane</p>
+                <h1>A dark story that you read, and that you play</h1>
+                <button type="button" id="continueButton" class="start-play" hidden>Continue</button>
+                <button type="button" id="startButton" class="start-play">Play</button>
+                <p id="startNote">It works in your browser, and it saves by itself</p>
+            </div>
+
+            <a href="#startMore" class="start-down" aria-label="Read more"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M3 3l12 10L27 3M3 14l12 10 12-10"/></svg></a>
+        </header>
+
+        <main id="startMore">
+            <section class="start-about">
+                <p class="start-lead">You wake up in a burning town, in somebody else's coat. The sky is torn open, the market has stopped in the middle of a second, and everybody is sweeping.</p>
+                <div class="start-four">
+                    <p>People remember how you treat them. Some of them write it down.</p>
+                    <p>The monsters show you what they are going to do. You only have to read them carefully.</p>
+                    <p>There is one tavern, with thirteen regulars, and no two evenings are the same. The soup is two gold.</p>
+                    <p>Nobody in this town knows the whole story. You will have to put it together yourself.</p>
+                </div>
+            </section>
+
+            <div class="start-divider" aria-hidden="true"><i></i><svg class="start-mark" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2v7M12 15c0-8 16-8 16 0M9 15h22l3 27H6zM5 47h30"/><path class="flame" d="M20 20c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/></svg><i></i></div>
+
+            <section>
+                <h2>The five parts</h2>
+                <p class="start-sub">You can play the first one. The others are still being written.</p>
+                <!-- Filled in below, from data/parts.js -->
+                <div id="startParts" class="start-parts"></div>
+            </section>
+
+            <div class="start-divider" aria-hidden="true"><i></i><svg class="start-mark" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2v7M12 15c0-8 16-8 16 0M9 15h22l3 27H6zM5 47h30"/><path class="flame" d="M20 20c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/></svg><i></i></div>
+
+            <section>
+                <h2>What you will need</h2>
+                <p class="start-sub">You find most of it on the way.</p>
+                <div class="start-things">
+                    <figure><img src="../Assets/Images/UI/Menu/map.webp" alt="A part of the paper map" loading="lazy"><svg class="start-arrow" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 8 C66 6 32 14 12 44"/><path d="M27 37 L10 47 L11 27"/></svg><figcaption><strong>A map</strong>Somebody has already written on it. Press a place, and you walk there. Something may find you on the way.</figcaption></figure>
+                    <figure class="turned"><img src="../Assets/Images/UI/Menu/journal.webp" alt="A page of the journal" loading="lazy"><svg class="start-arrow" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 8 C66 6 32 14 12 44"/><path d="M27 37 L10 47 L11 27"/></svg><figcaption><strong>A journal</strong>It keeps what people tell you. When two notes belong together, you can put them together.</figcaption></figure>
+                    <figure><img src="../Assets/Images/UI/Menu/fight.webp" alt="A fight with the Hell Hounds" loading="lazy"><svg class="start-arrow" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 8 C66 6 32 14 12 44"/><path d="M27 37 L10 47 L11 27"/></svg><figcaption><strong>A good eye</strong>Look at how a monster is standing. Then choose your own stance, and what you do with it.</figcaption></figure>
+                    <figure class="turned"><img src="../Assets/Images/UI/Menu/rings.webp" alt="A fight with rings that get smaller" loading="lazy"><svg class="start-arrow" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 8 C66 6 32 14 12 44"/><path d="M27 37 L10 47 L11 27"/></svg><figcaption><strong>Quick fingers</strong>The big ones get up again. After that it goes much faster.</figcaption></figure>
+                </div>
+            </section>
+
+            <section class="start-again">
+                <img src="../Assets/Images/Locations/EastGate.webp" alt="" loading="lazy">
+                <div>
+                    <h2>"Go on, then," says Hesta</h2>
+                    <button type="button" id="startButton2" class="start-play">Play</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="start-foot">
+            <a href="#" class="start-logo" id="startTop2"><svg class="start-mark" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2v7M12 15c0-8 16-8 16 0M9 15h22l3 27H6zM5 47h30"/><path class="flame" d="M20 20c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/></svg><span>Shadow of the Arcane</span></a>
+            <div>
+                <button type="button" id="footCredits">Credits</button>
+                <a href="https://github.com/otikanelson" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+            <p>A story by Otika Nelson. It was made for fun, and it is not for sale.</p>
+        </footer>
 
         <!-- Sidebar Overlay -->
         <div id="sidebarOverlay" class="sidebar-overlay"></div>
@@ -65,42 +129,58 @@
                 </a>
             </div>
         </aside>
-
-        <!-- Background: the picture of the current part (data/parts.js) -->
-        <div id="start-background">
-            <img id="startPicture" alt="">
-        </div>
-
-        <!-- Start Button -->
-        <button id="startButton">Start</button>
-        <button id="continueButton" hidden>Continue</button>
     </div>
 
     <!-- Start Page Scripts -->
     <script type="module" src="../core/GameSettings.js"></script>
-    
+
     <script type="module">
         import storage from '../core/GameStorage.js';
         import gameAudio from '../systems/GameAudio.js';
-        import { CURRENT_PART } from '../data/parts.js';
+        import { PARTS, CURRENT_PART } from '../data/parts.js';
         import credits from '../ui/Credits.js';
 
-        document.getElementById('startPicture').src = CURRENT_PART.startPicture;
+        const $ = (id) => document.getElementById(id);
+        $('startPicture').src = CURRENT_PART.startPicture;
 
-        document.getElementById('openCredits').addEventListener('click', () => credits.open().then(() => gameAudio.playMusic('title')));
+        const showCredits = () => credits.open().then(() => gameAudio.playMusic('title'));
+        $('openCredits').addEventListener('click', showCredits);
+        $('footCredits').addEventListener('click', showCredits);
         gameAudio.playMusic('title');      // when there is one (data/sounds.js)
 
-        document.getElementById('startButton').addEventListener('click', () => {
-            window.location.href = 'game.html?new=1';
-        });
+        const page = $('startPage');
+        const scrollTo = (top) => (e) => { e.preventDefault(); page.scrollTo({ top: top(), behavior: 'smooth' }); };
+        $('startTop').addEventListener('click', scrollTo(() => 0));
+        $('startTop2').addEventListener('click', scrollTo(() => 0));
+        document.querySelector('.start-down').addEventListener('click', scrollTo(() => $('startMore').offsetTop));
 
-        // Only offered when there is something to continue.
-        const button = document.getElementById('continueButton');
-        if (storage.latest()) {
-            button.hidden = false;
-            document.getElementById('startButton').textContent = 'New Game';
-            button.addEventListener('click', () => { window.location.href = 'game.html'; });
+        const newGame = () => { window.location.href = 'game.html?new=1'; };
+        const goOn = () => { window.location.href = 'game.html'; };
+        $('startButton').addEventListener('click', newGame);
+
+        // Continue is only offered when there is something to continue. Then it is the big button, and a new game is the small one.
+        const save = storage.latest();
+        if (save) {
+            $('continueButton').hidden = false;
+            $('continueButton').addEventListener('click', goOn);
+            $('startButton').textContent = 'New game';
+            $('startButton').classList.add('is-quiet');
+            $('startNote').textContent = `${save.place}, level ${save.state.stats.level}`;
+            $('startButton2').textContent = 'Continue';
         }
+        $('startButton2').addEventListener('click', save ? goOn : newGame);
+
+        // One plate for each part. Without a title it has not been written yet.
+        $('startParts').append(...Object.values(PARTS).map((part) => {
+            const plate = document.createElement(part.startPicture ? 'button' : 'div');
+            plate.className = 'start-part';
+            if (part.startPicture) { plate.type = 'button'; plate.addEventListener('click', save ? goOn : newGame); }
+            if (part.plate) plate.style.setProperty('--plate', `url("${part.plate}")`);
+            for (const [tag, text] of [['small', part.name], ['strong', part.title || '?'], ['span', part.startPicture ? 'Play' : 'Not yet']]) {
+                plate.append(Object.assign(document.createElement(tag), { textContent: text }));
+            }
+            return plate;
+        }));
     </script>
 </body>
 </html>

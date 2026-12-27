@@ -104,7 +104,7 @@ export const TROLL_SCENES = {
             `You wait until you are sure it is dead. Then you wait a bit longer. Then you climb down into the hole.`,
             `There is a pot, and a door, and a ladder. There is a birdcage, and a wooden leg, and seven left shoes. Everything has been put down carefully, in rows, with the big things at the back.\n\n((It was tidier than I am.))`,
             `You find that you have started to write labels for them in your head. An umbrella is a week, and gloves are never, and keys are the same day. ((Nobody ever comes back for the shoes.))`,
-            `At the end of the last row there is a sword, wrapped in a grey traveling cloak. The blade is dark red and does not quite reflect the sky. [[Void Reaver]], says a voice that might be the amulet. It sounds as though it is remembering a friend.`,
+            `At the end of the last row there is a sword, wrapped in a gray traveling cloak. The blade is dark red and does not quite reflect the sky. [[Void Reaver]], says a voice that might be the amulet. It sounds as though it is remembering a friend.`,
             ...CLOAK
         ]),
         choices: (g) => (g.flag('troll') === 'struck' ? REST : [
@@ -162,7 +162,7 @@ export const TROLL_SCENES = {
         ...HOLE,
         do: (g) => ({ health: -Math.min(g.stats.health - 1, Math.ceil(g.stats.maxHealth / 3)), ...SWORD, flags: { ...SWORD.flags, troll: 'dug' }, achievement: FOUND }),
         texts: () => [
-            `It is nearly morning, and there is no skin left on the inside of your hands, when your shovel hits something long. It is wrapped in a grey traveling cloak. The troll takes it from you. It unwraps a sword, dark red from one end to the other, and it gives it to you without any interest, the way that you hand somebody a stone.`,
+            `It is nearly morning, and there is no skin left on the inside of your hands, when your shovel hits something long. It is wrapped in a gray traveling cloak. The troll takes it from you. It unwraps a sword, dark red from one end to the other, and it gives it to you without any interest, the way that you hand somebody a stone.`,
             `It keeps the cloak. It holds it against its face for quite a long time. Then it folds it, badly, and it puts it down at the end of the row.`,
             ...CLOAK.slice(1),
             `The troll has gone back to work. It has turned its back on you. There are rows and rows of things around you, and the door is standing at the back, very straight, as if somebody were going to come through it. ((Nobody ever comes back for the shoes.))`

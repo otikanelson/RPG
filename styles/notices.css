@@ -53,7 +53,7 @@
 #continueButton[hidden] { display: none; }
 
 /* ========== HELP CARDS (ui/Tutorial.js) ========== */
-.help-card { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px; background: rgba(4, 2, 10, 0.45); animation: helpIn 0.25s ease; }
+.help-card { position: fixed; inset: 0; z-index: 2600; display: grid; place-items: center; padding: 16px; background: rgba(4, 2, 10, 0.45); animation: helpIn 0.25s ease; }
 .help-card-box { width: min(360px, 100%); padding: 18px 22px 16px; border: 1px solid #ffcf8a; border-radius: 14px; background: linear-gradient(180deg, rgba(38, 22, 16, 0.98), rgba(16, 9, 14, 0.98)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7); color: #f3e6cf; text-align: center; }
 .help-card-box h3 { margin: 0 0 8px; color: #ffcf8a; font-size: 19px; font-weight: 600; }
 .help-card-box p { margin: 0 0 6px; font-size: 16px; line-height: 1.4; }

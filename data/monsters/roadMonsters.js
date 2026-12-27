@@ -110,7 +110,7 @@ export const WAILING_SHADE_DATA = monster({
     defends: { any: {
         fold: [
             'It folds its hands over its chest, and all of it turns to stone, like a figure on a tomb. You can hear it set. You would need to break it.',
-            'It closes its mouth and lies back against the air, as grey and stiff as a coffin lid. A small cut will only leave a scratch on that.'
+            'It closes its mouth and lies back against the air, as gray and stiff as a coffin lid. A small cut will only leave a scratch on that.'
         ],
         thin: [
             'You can see the road through it. It is in three places, and none of them is quite there, and they keep changing which one is the real one.',

@@ -6,7 +6,7 @@ export const SHOP_ARRIVAL_SCENES = {
     at: "ASHEN_ROAD",
     texts: [
       "You walk forward along what you assume to be the street. You have no actual direction, so it is all instinct. Your instincts, it turns out, are from a city with street names.",
-      "There are carts standing in the road with no horses. There is a line of washing across a garden, and every shirt on it has gone grey. The wind comes from in front of you, and it smells of wet smoke, and there is no sound in it at all. No birds. You had not known how much you were used to birds.",
+      "There are carts standing in the road with no horses. There is a line of washing across a garden, and every shirt on it has gone gray. The wind comes from in front of you, and it smells of wet smoke, and there is no sound in it at all. No birds. You had not known how much you were used to birds.",
       "An hour passes. Then possibly another. The houses thin out into fields, and the fields are black as far as you can see. Whatever happened here did not stop at the town wall.",
       {
         content:
@@ -122,9 +122,9 @@ export const SHOP_ARRIVAL_SCENES = {
       '"Lost," he says. He looks at your face for too long. Then he looks at the pouch on your belt. "I sold that. Good pouch. Holds more than it should. I sold it to whoever you were [[before]]."',
       {
         art: "ARMOURED_MAN",
-        voice: "The armoured man",
+        voice: "The armored man",
         content:
-          '"Sit," says another voice. You had taken it for a suit of armour that somebody had propped up by the wall. It is playing cards. "Sit, or stand. But not behind me."',
+          '"Sit," says another voice. You had taken it for a suit of armor that somebody had propped up by the wall. It is playing cards. "Sit, or stand. But not behind me."',
       },
       {
         art: "ARMOURED_MAN",

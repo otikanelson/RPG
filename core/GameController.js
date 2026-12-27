@@ -133,7 +133,6 @@ class GameController {
             if (!score || flow !== this.flow) return null;
             gameLogic.setFlags({ score });
         }
-        if (result.action === 'map') { mapManager.open(); tutorial.show('map'); }
         if (result.action === 'credits' && await credits.open({ game: gameLogic }) === 'menu') result.action = 'menu';
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
         return flow === this.flow ? result.next || key : null;

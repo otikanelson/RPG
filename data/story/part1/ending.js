@@ -280,8 +280,7 @@ export const ENDING_SCENES = {
       return [
         [
           "[[END OF PART 1: THE SHATTERED BAZAAR]]",
-          `Time played: ${minutes} minutes.   Level reached: ${g.stats.level}${g.waiting ? `, and ${g.waiting} more as soon as you sleep` : ""}.`,
-          `Battles: ${g.tally.fights}.   Perfect answers: ${g.tally.perfect}.   Defeats: ${g.tally.defeats}.`,
+          `Time played: ${minutes} minutes.   Level reached: ${g.stats.level}${g.waiting ? `, and ${g.waiting} more as soon as you sleep` : ""}.\nBattles: ${g.tally.fights}.   Perfect answers: ${g.tally.perfect}.   Defeats: ${g.tally.defeats}.`,
           [
             g.flag("tobinDead") ?
               "Tobin did not come home."
@@ -294,10 +293,11 @@ export const ENDING_SCENES = {
             "Imdall is very proud of you.",
           ]
             .filter(Boolean)
-            .join(" "),
-          lean > 1 ? "The Soulbrand is leaning towards the [[light]]."
-          : lean < -1 ? "The Soulbrand is leaning towards the [[shadow]]."
-          : "The Soulbrand has not made up its mind about you.",
+            .join(" ") + "\n" + (
+            lean > 1 ? "The Soulbrand is leaning towards the [[light]]."
+            : lean < -1 ? "The Soulbrand is leaning towards the [[shadow]]."
+            : "The Soulbrand has not made up its mind about you."
+          ),
           "To be continued in Part 2: The Forest of Forgotten Whispers.",
         ]
           .filter(Boolean)

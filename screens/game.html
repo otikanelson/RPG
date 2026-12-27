@@ -198,36 +198,23 @@
 
     <!-- ===== WORLD MAP (systems/MapManager.js) ===== -->
     <div id="mapModal" class="map-modal">
-        <div class="map-modal-content" role="dialog" aria-modal="true" aria-label="World map">
-            <div class="map-modal-header">
-                <h2>🗺️ World Map</h2>
-                <button class="map-modal-close" aria-label="Close map">&times;</button>
-            </div>
-            <div class="map-viewport">
-                <!-- Beggerit seen from above: river, town wall, district blocks, forest -->
-                <svg class="map-terrain" viewBox="0 0 700 380" preserveAspectRatio="none" aria-hidden="true">
-                    <path class="map-river" d="M-10 330 C 90 300 130 352 220 340 S 330 270 400 306 S 540 372 720 336"/>
-                    <path class="map-wall" d="M84 92 L212 36 L420 22 L560 34 L622 96 L632 226 L578 330 L440 362 L210 356 L96 290 Z"/>
-                    <g class="map-blocks">
-                        <path d="M150 118h34v22h-34zM196 126h22v30h-22zM118 214h28v20h-28zM160 226h40v18h-40zM258 66h30v24h-30zM262 104h22v18h-22zM300 130h36v20h-36zM206 268h28v24h-28zM262 262h34v18h-34zM286 232h20v20h-20z"/>
-                        <path d="M368 112h24v34h-24zM404 118h40v18h-40zM470 116h30v26h-30zM372 224h30v20h-30zM410 236h24v28h-24zM484 214h38v18h-38zM508 160h24v30h-24zM354 268h32v18h-32zM500 262h26v22h-26zM400 60h26v18h-26zM504 60h34v20h-34z"/>
-                    </g>
-                    <circle class="map-dome" cx="574" cy="152" r="34"/><circle class="map-dome" cx="574" cy="152" r="22"/>
-                    <path class="map-rift" d="M388 -6 L402 36 L392 66 L418 104 L408 142 L432 172 L424 214 L446 248"/>
-                    <g class="map-trees"><path d="M652 150l9 20h-18zM676 120l9 20h-18zM668 182l9 20h-18zM690 160l8 18h-16zM648 214l9 20h-18zM684 226l9 20h-18zM662 260l9 20h-18zM690 278l8 18h-16zM640 290l8 18h-16zM690 88l8 18h-16z"/></g>
-                </svg>
-                <svg id="mapConnections" class="map-connections"></svg>
-                <div id="mapNodesContainer" class="map-nodes-container"></div>
-            </div>
-            <div class="map-details">
-                <div>
-                    <strong id="mapPlaceName"></strong>
-                    <p id="mapPlaceAbout"></p>
+        <div class="map-table" role="dialog" aria-modal="true" aria-label="Map of Beggerit">
+            <!-- The paper is one picture. systems/MapManager.js puts the names and the places to press on it (data/MapData.js) -->
+            <div class="map-view" tabindex="-1">
+                <div class="map-paper">
+                    <img id="mapPicture" alt="An old paper map of Beggerit, with a river through it and a forest in the east. Somebody has written on it.">
+                    <svg id="mapRoads" class="map-roads" viewBox="0 0 1600 960" aria-hidden="true"></svg>
+                    <div id="mapNodesContainer"></div>
                 </div>
-                <button type="button" id="mapTravelBtn">Travel here</button>
             </div>
-            <div id="location-title-display" class="location-display-tag"></div>
-            <div id="mapObjective" class="map-objective"></div>
+            <div class="map-slip">
+                <button class="map-modal-close" aria-label="Close map">&times;</button>
+                <strong id="mapPlaceName"></strong>
+                <p id="mapPlaceAbout"></p>
+                <em id="mapHere">You are here.</em>
+                <button type="button" id="mapTravelBtn">Travel here</button>
+                <p id="mapObjective" class="map-objective"></p>
+            </div>
         </div>
     </div>
 

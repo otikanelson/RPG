@@ -67,7 +67,7 @@ export const BLOOD_BEAST_DATA = {
             'It is whispering to the skulls, one after another, and each of them starts to glow. There are more of them that it hasn\'t spoken to.'
         ],
         playerDebuff: [
-            'The skulls open their mouths, one row after another, and breathe out. Your strength is going out with the draught. The bottom row hasn\'t begun yet.',
+            'The skulls open their mouths, one row after another, and breathe out. Your strength is going out with the draft. The bottom row hasn\'t begun yet.',
             'It has dipped its finger in the blood, and it is drawing you on the floor. The legs are done, and you can\'t feel yours very well.'
         ]
     },

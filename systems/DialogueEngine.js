@@ -133,7 +133,10 @@ class DialogueEngine {
         document.querySelectorAll('.float-text').forEach((old) => old.remove());
         this.inHub = Boolean(scene.hub);
         if (this.inHub) mapManager.render();      // the map may already be open: unlock its Travel button
-        const choice = picked || await textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint), disabled: value(c.disabled) })), scene.doors ? 'room' : 'story');
+        const ask = () => textManager.choose(choices.map((c) => ({ ...c, text: value(c.text), hint: value(c.hint), disabled: value(c.disabled) })), scene.doors ? 'room' : 'story');
+        let choice = picked || await ask();
+        // The map lies on top of the scene. You can travel at once, and when you close it the same buttons are still there.
+        while (live() && choice.action === 'map') { mapManager.open(); tutorial.show('map'); choice = await ask(); }
         if (!live()) return null;
         this.inHub = false;
         this.onChoice?.(value(choice.text));

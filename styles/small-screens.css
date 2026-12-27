@@ -12,13 +12,10 @@
     .float-text { font-size: 30px; }
     .float-text--big { font-size: 42px; }
     .equipment-modal-body { flex-direction: column; overflow: visible; }
-    .map-node { width: 30px; height: 30px; }
-    .map-node-label { top: 32px; width: 74px; padding: 1px 4px; font-size: 10px; line-height: 1.15; text-align: center; white-space: normal; }
-    .map-node.label-above .map-node-label { bottom: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .stage-art, .stage-art img, .float-text, .map-node.active, .dialogueBtns .tone-rift:not(:disabled) {
+    .stage-art, .stage-art img, .float-text, .map-table, .dialogueBtns .tone-rift:not(:disabled) {
         animation-duration: 0.01s !important;
         animation-iteration-count: 1 !important;
     }
