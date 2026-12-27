@@ -24,8 +24,8 @@ export const NOTES = {
     shards: { in: 'job', known: past, text: 'Three Arcane Shards will close the hole in the sky. The first one is in the bazaar, on the far side of town.' },
     amulet: { in: 'job', known: past, text: 'The green amulet pulls a little when I am close to what I am looking for.' },
     alley: { in: 'job', known: past, text: 'The only way into the bazaar is through the Dark Alley.' },
-    clock: { in: 'job', known: past, text: 'When the sky tore, the market clock began to strike, and it never finished. Everybody in the bazaar is standing still. They are warm. If I take the shard, they start again.' },
-    falling: { in: 'job', text: 'If something was already falling when the clock stopped, it will go on falling when the clock starts.' },
+    clock: { in: 'job', known: past, text: 'A month ago the ground shook, and the market clock began to strike, and it never finished. Everybody in the bazaar is standing still. They are warm. Nobody knows what would wake them up.' },
+    falling: { in: 'job', text: 'Sylas says that for some of the people in the bazaar something was already falling when the clock stopped. When it starts again, it will go on falling.' },
     locks: { in: 'job', text: 'Two things open the Shard Chamber: the Crypt Key, which is in the chapel, and a Beast Talisman. Sylas says that he has one.' },
     vision: { in: 'job', known: (g) => g.has('arcane_shard') || Boolean(g.flag('imdall')), text: 'There are two more shards. When I held the first one, I saw a forest that whispers, and a fortress in the sky.' },
     // ---------- this place ----------
@@ -40,13 +40,13 @@ export const NOTES = {
     tobin: { in: 'people', known: past, text: "Tobin is Eliza's brother. He went to the bazaar for bread. He has a red scarf." },
     sylas: { in: 'people', text: 'Sylas is a thief. He knows a way in under the streets, and he wants half.' },
     swordGirl: { in: 'people', known: (g) => g.flag('askedSword'), text: 'The red sword belonged to a tall girl who sang. She went to see the Keeper, and she never came back for her change.' },
-    ninth: { in: 'people', known: (g) => g.flag('ninth'), text: 'There was a ninth Avatar. Somebody wrote: "Chose light. Reached the chamber. Asked too many questions."' },
+    ninth: { in: 'people', known: (g) => g.flag('ninth'), text: 'There was a ninth Avatar. Somebody wrote: "Chose light. Sings."' },
     list: { in: 'people', known: (g) => g.flag('avatars'), text: 'There is a list of Avatars under the chapel. Nine names, and nine crosses. The tenth line is empty.' },
     // ---------- me ----------
     avatar: { in: 'me', known: past, text: 'They call me an Avatar. It means somebody from outside, who comes when they need help.' },
     body: { in: 'me', text: 'This is not my body. Imdall says that it was lent to me. I asked him who had it before, and he told me about the teeth.' },
     dead: { in: 'me', text: 'Hesta did not mean to say it. The man whose body this is was dead. She helped to carry him.' },
-    thread: { in: 'me', known: (g) => g.flag('hoursSolved'), text: 'In the chapel I saw a thread. It goes from the green light in my chest up through the roof, and something is holding the other end.' },
+    thread: { in: 'me', known: (g) => g.flag('hoursSolved'), text: 'In the chapel I saw a thread. It goes from the green light in my chest up through the roof. I could not see where it ends.' },
     ...(NEW_TAVERN ? TAVERN_NOTES : {})
 };
 
@@ -60,7 +60,7 @@ export const TRUST = ['Nothing odd.', 'A little odd.', 'Odd.', "I don't trust th
 export const NOT_YET = [
     "These two don't talk to each other. Not yet.",
     'No. I have only put them next to each other because they were next to each other.',
-    'In a book, that would have worked.'
+    'It felt as if they should have. They don\'t.'
 ];
 
 /** The first page. Erasmus filled it in himself, to show how it is done. */

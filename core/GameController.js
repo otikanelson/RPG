@@ -18,6 +18,7 @@ import shopModal from '../ui/ShopModal.js';
 import dartsGame from '../ui/DartsGame.js';
 import longFaceGame from '../ui/LongFaceGame.js';
 import { notify, tellMood } from '../ui/Effects.js';
+import tutorial from '../ui/Tutorial.js';
 import { MONSTERS } from '../systems/BattleDialogue.js';
 import { MAP_LOCATIONS } from '../data/MapData.js';
 import { onTheRoad } from '../systems/Encounters.js';
@@ -116,6 +117,7 @@ class GameController {
         if (result.battle) return this.fight(result.battle, flow);
         if (result.action === 'shop') {
             const visit = await shopModal.open('MerchantRagnor');
+            if (visit.bought) tutorial.show('bag');
             tellMood(gameLogic.leftShop(visit.bought, visit.couldBuy));
             gameLogic.setFlags({ justBought: visit.bought });      // Ragnor writes it down
         }
@@ -124,12 +126,14 @@ class GameController {
             if (!score || flow !== this.flow) return null;
             gameLogic.setFlags({ score });
         }
-        if (result.action === 'map') mapManager.open();
+        if (result.action === 'map') { mapManager.open(); tutorial.show('map'); }
         if (result.action === 'menu') { window.location.href = 'start.html'; return null; }
         return flow === this.flow ? result.next || key : null;
     }
 
     async fight({ monster, win, flee, options }, flow) {
+        if (!STORY.CellarRat) await tutorial.show('fight');      // the rat in the new battle explains it better
+        if (flow !== this.flow) return null;
         let before = gameLogic.exportState();
         for (let losses = 0; ; losses++) {
             this.state = GAME_STATES.BATTLE;
@@ -144,6 +148,7 @@ class GameController {
             const canRetreat = gameLogic.map.discovered.includes('DROWNED_LANTERN') && gameLogic.flag('beastSlain');
             if (canRetreat) gameLogic.inventory.consumables = inventory.consumables;
             const cost = canRetreat ? deathCost(gameLogic.die()) : '';
+            if (canRetreat) tutorial.show('death');
             if (!canRetreat) gameLogic.tally.defeats += 1;
             before = gameLogic.exportState();
             this.keepDeath(before);
@@ -175,6 +180,7 @@ class GameController {
 
     travelTo(id) {
         if (!this.canTravel()) { notify('Finish this scene first', 'error'); return; }
+        if (gameLogic.roads.safe > 0) notify('Pell and Dunstan walk ahead of you with a lamp', 'gold');
         this.goTo(onTheRoad(gameLogic, id) ? 'RoadEncounter' : MAP_LOCATIONS[id].scene(gameLogic));
     }
 }

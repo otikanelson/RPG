@@ -1,7 +1,7 @@
 /**
  * crowd.js - everybody else: what you hear when you walk through the room, and what happens when you stand by the fire.
  * The six big moments with the whole room (GROUPS) come once each, on an evening when enough of these people are there.
- *   { id, needs: at least one of each of these, least: how many of the speakers must be here, lines: [who or null, words, more], choices }
+ *   { id, when: only sometimes, needs: at least one of each of these, least: how many of the speakers must be here, lines: [who or null, words, more], choices }
  */
 export const OVERHEARD = [
     `"He isn't dead," a woman is saying. "He is in the bazaar. It is completely different. I still do his washing."`,
@@ -37,7 +37,7 @@ export const FIRESIDE = [
 
 export const GROUPS = [
     {
-        id: 'Bishop', needs: ['Dunstan'], least: 3,
+        id: 'Bishop', needs: ['Dunstan'], least: 3, when: (g) => !g.flag('bishop'),       // after that: part1/missions/bishop.js
         lines: [
             [null, `Somebody says the word "hat". That is all that it takes. People put down their mugs, and a man goes to shut the door, so that the story can't get out.`],
             ['Corbet', `"So he comes to my father's bridge," says Corbet, "and he is in a HURRY. And my father says, that's a penny."`, 'laugh'],

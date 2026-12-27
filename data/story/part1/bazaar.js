@@ -7,6 +7,7 @@ import {
   secondChance,
   inTheCrowd,
 } from "./shared.js";
+import { childNeedsShoe } from "./missions/small-shoe.js";
 
 export const BAZAAR_SCENES = {
   BazaarExploration: {
@@ -46,6 +47,11 @@ export const BAZAAR_SCENES = {
         art: "BAZAAR_TOWER",
         content:
           "Above the roofs there is a clock tower. The hammer has stopped a hand's width from the bell. The birds have stopped as well. Behind them the sky is cracked like a plate, and through the cracks there is a color that you do not have a word for.",
+      },
+      {
+        art: "BAZAAR_TOWER",
+        content:
+          "At home the man upstairs plays the same song on the piano every night, and every night he stops at the same place. You lie there, and you wait for the rest of it. You are looking at the hammer. ((Go on. Finish it.))",
       },
       {
         art: "FROZEN_MAN",
@@ -182,6 +188,11 @@ export const BAZAAR_SCENES = {
         when: (g) => !g.flag("childSeen"),
       },
       {
+        text: "Go back to the girl who was counting",
+        next: "ChildShoe",
+        when: childNeedsShoe,
+      },
+      {
         text: "The woman with the folded hands",
         next: "LetterWoman",
         when: (g) => g.flag("letter") && !g.flag("letterDone"),
@@ -205,7 +216,7 @@ export const BAZAAR_SCENES = {
       {
         art: "BAZAAR_CHILD",
         content:
-          "You walk around her, to see her face. She must turn as you do, although you do not see it. However far around you go, it is the back of her head.",
+          "You walk around her, to see her face. She must turn as you do, although you do not see it. However far around you go, it is the back of her head. She is standing on one leg. The other foot is on top of it, to keep warm. It is bare.",
       },
       {
         art: "BAZAAR_CHILD",

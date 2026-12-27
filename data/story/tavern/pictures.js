@@ -16,7 +16,9 @@ export const READY = new Set([
 /** Places: wide, 16:9, nobody in them. */
 export const PLACES = [
     'outside', 'front-door', 'big-room', 'bar', 'fire', 'kitchen-doorway', 'kitchen', 'sink', 'back-room', 'stairs', 'gallery',
-    'yard', 'river-door', 'bedroom', 'window-view', 'lane', 'under-the-tables'
+    'yard', 'river-door', 'bedroom', 'window-view', 'lane', 'under-the-tables',
+    // the side quests
+    'lane-two-bells', 'troll-hole', 'troll-digging', 'fish-steps', 'grave', 'window-candle'
 ];
 
 /** The four heads on a sheet of faces, in the order in which they are painted. */
@@ -33,7 +35,8 @@ export const FACES = {
     emmerich: ['straight', 'laughing', 'almost', 'remembering'],
     wren: ['straight', 'laughing', 'caught', 'listening'],
     osk: ['straight', 'laughing', 'watching', 'gentle'],
-    corin: ['hurt', 'thankful', 'sleeping', 'clean']
+    corin: ['hurt', 'thankful', 'sleeping', 'clean'],
+    housekeeper: ['straight', 'laughing', 'proud', 'soft']
 };
 
 /** People and animals, cut out, so that they can stand in any room: [how big they are, standing or sitting]. */
@@ -57,6 +60,7 @@ export const FIGURES = {
     'baker-stair': ['broad'], 'baker-coat': ['broad'], 'baker-asleep': ['broad', 'sit'],
     'dish-man': ['thin'], 'kitchen-boy': ['child'], 'cat': ['cat'], 'cat-hat': ['cat'], 'hens': ['hens'],
     'ragnor-prices': ['broad'], 'ragnor-bottle': ['broad', 'table'], 'eliza-door': ['normal', 'table'], 'eliza-laughing': ['normal', 'near'], 'eliza-secret': ['normal', 'near'],
+    'housekeeper': ['thin'],
     'corin-door': ['thin'], 'corin-asleep': ['thin', 'table'], 'corin-soup': ['thin', 'table']
 };
 
@@ -64,7 +68,9 @@ export const FIGURES = {
 export const THINGS = [
     'eel-chase', 'long-face-table', 'last-drink', 'children-asleep',
     'old-king', 'dart', 'my-cards', 'five-queens', 'soup', 'mug', 'food', 'drinks', 'tray', 'coins', 'slate', 'boots-fire', 'dirty-dishes',
-    'half-potato', 'shelf-floor', 'laid-plate', 'good-spoon', 'iron-wheel', 'cradle', 'last-book', 'board', 'new-shoes', 'mud-marks', 'mended-jug'
+    'half-potato', 'shelf-floor', 'laid-plate', 'good-spoon', 'iron-wheel', 'cradle', 'last-book', 'board', 'new-shoes', 'mud-marks', 'mended-jug',
+    // the side quests
+    'window-boot', 'ring-candle', 'small-shoe', 'bare-foot', 'oar', 'oar-marks'
 ];
 
 const FACE_NAMES = Object.entries(FACES).flatMap(([who, faces]) => faces.map((f, i) => [`${who}-${f}`, `${who}-faces, head ${i + 1}`]));

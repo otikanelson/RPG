@@ -90,17 +90,22 @@ export const SYLAS_SCENES = {
     ...BAZAAR,
     show: "Sylas",
     texts: [
-      '"[[Everybody]] knows about the shard. It sat under that hall for three hundred years and made the wells taste nice. I tried to steal it when I was nine. It was not even locked up. It was only very, very boring. Then the sky split, and it did the one thing that it could do. It stopped the clock."',
+      '"[[Everybody]] knows about the shard. Well, I do, and nobody else in here is saying anything. Two nights ago the sky broke, and a bit of it fell out. It went straight through the roof of the great hall. I was robbing a priest at the time. I said excuse me."',
       {
         art: "BAZAAR_TOWER",
         voice: "Sylas",
         content:
-          '"So it is not a curse, before you start. People always want it to be a curse. It is a [[hand held over a cut]]. And the thing that guards it is tied to it. Cut that, and it is only a very cross old bell. I worked that out by myself. You may say that you are impressed. I will wait."',
+          '<<"And that stopped the clock?">>\n\n"No, no. That was a month ago. That was only the [[ground]]. It shook, and the clock began to strike, and it got stuck, and so did everybody else. I don\'t know why. I have asked all of them."',
+      },
+      {
+        voice: "Sylas",
+        content:
+          'He looks up at the hall. "And there is something sitting on your shard. It came the same night. It has got a bell for a head, and it is in a terrible mood."',
       },
     ],
     choices: [
       {
-        text: "Then what happens to them if I take it?",
+        text: "And what would wake them up?",
         next: "WardenInformation",
       },
       { text: "Say nothing", next: "SylasOffer" },
@@ -114,7 +119,7 @@ export const SYLAS_SCENES = {
       {
         note: "falling",
         content:
-          '"It all starts again, and four hundred people find out that their pockets are empty. I mean to be some way away by then." He looks at the crowd, and he goes on looking. "For some of them, something was already falling."',
+          '"I have no idea," says Sylas. "I am in no hurry. One day it all starts again, and four hundred people find out that their pockets are empty. I mean to be some way away by then." He looks at the crowd, and he goes on looking. "For some of them, something was already falling."',
       },
       {
         art: "BAZAAR_CROWD",
@@ -123,7 +128,24 @@ export const SYLAS_SCENES = {
           '"I could move them, I suppose. But they are heavy, and it takes two, and nobody is paying me." He sniffs. "It is three shards that you need, you know. This is one. All three, and the hole in the sky shuts, and everybody claps. I looked into it. There is no money in it at all."',
       },
     ],
-    next: "SylasOffer",
+    choices: [
+      {
+        text: "He's had a month. He could have done something",
+        thought: true,
+        next: "SylasOffer",
+        do: { suspect: { Sylas: 2 } },
+      },
+      {
+        text: "He wants me to ask him why he hasn't",
+        thought: true,
+        next: "SylasOffer",
+      },
+      {
+        text: "At least he says it to my face",
+        thought: true,
+        next: "SylasOffer",
+      },
+    ],
   },
 
   SylasOffer: {
@@ -261,6 +283,11 @@ export const SYLAS_SCENES = {
             voice: "Sylas",
             content:
               'The old drains run under the market like the roots of something. It smells of iron, and old rain. Grey light comes down through the gratings, and when you look up you can see the soles of people\'s shoes. Water is falling here. It is the first thing that you have seen move all day. "Yes, yes, water," says Sylas. "I come down here to listen to it, sometimes. For my [[knee]]."',
+          },
+          {
+            voice: "Sylas",
+            content:
+              'There is a chain along the wall, as thick as your arm. You put out a hand, to lean on it. "Not on that," says Sylas. "It goes a long way up, and a long way down, and it is [[tight]]. I don\'t like a thing to be that tight. I don\'t even breathe on it."',
           },
           {
             show: "Sylas",

@@ -57,7 +57,7 @@ export const SUPPER_SCENES = {
           '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
       },
       {
-        show: "ElizaWorried",
+        show: "ElizaTired",
         content: '"Do you remember your mother\'s voice?"',
       },
     ],
@@ -91,7 +91,25 @@ export const SUPPER_SCENES = {
           '"Thank you," says Eliza. She writes it on a scrap of paper, folds it very small, and puts it in a jar with the others. It is a large jar.',
       },
     ],
-    next: "Supper",
+    choices: [
+      {
+        text: "How many people has she asked?",
+        thought: true,
+        next: "Supper",
+        do: { suspect: { Eliza: 2 } },
+      },
+      {
+        text: "It's a nice thing to collect, if you think about it",
+        thought: true,
+        next: "Supper",
+      },
+      {
+        text: "She didn't like asking. Look at her hands",
+        thought: true,
+        next: "Supper",
+        do: { suspect: { Eliza: 1 } },
+      },
+    ],
   },
 
   // ---------- supper: nobody leaves without it. Who tells you what depends on how you have behaved. ----------
@@ -212,7 +230,7 @@ export const SUPPER_SCENES = {
       {
         show: "ElizaTired",
         content:
-          '"I don\'t know, He may have been out when the sky tore," says Eliza. "I was at the window. But didn\'t see him then. Knowing Wick He would have looked up at it, for a time. And then picked up his ladder, and gone on to the next lamp. I really haven\'t seen him for a while."',
+          '"I don\'t know," she says. "He might have done about half of them when the sky tore," says Eliza. "I was at the window. But didn\'t see him then. He would have looked up for a time. And then picked up his ladder, and gone on to the next lamp."',
       },
       {
         art: "RAGNOR_STEPS",
@@ -244,7 +262,7 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { heardRagnor: true } },
     texts: [
-      '"Once, If you mean the tear" says Ragnor. "A smaller one. In my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
+      '"Once, if you mean the tear" says Ragnor. "A smaller one, In my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
       '"Her husband had been out at the well when it went over. And she\'d told him that she would keep his supper warm. So she stayed, and she kept it warm. A week. A month."',
       "\"Then one night there's a knock at the door, and it's him. Same coat. Same boots. He sits down, and he eats, and he says that it's very good.\"",
     ],
@@ -293,7 +311,24 @@ export const SUPPER_SCENES = {
           "Nobody looks at the empty chair. You can hear all of them not looking at it.",
       },
     ],
-    next: "SupperMore",
+    choices: [
+      {
+        text: "He told me that story for a reason, and he won't say which",
+        thought: true,
+        next: "SupperMore",
+        do: { suspect: { Ragnor: 2 } },
+      },
+      {
+        text: "It's only an old story. Every family has got one",
+        thought: true,
+        next: "SupperMore",
+      },
+      {
+        text: "She knew. She just didn't mind",
+        thought: true,
+        next: "SupperMore",
+      },
+    ],
   },
 
   // Ragnor's other story, for people he can't stand.
@@ -385,9 +420,39 @@ export const SUPPER_SCENES = {
         next: (g) => (g.annoyed.Ragnor >= 2 ? "PriceStory" : "VossStory"),
         when: (g) => !g.flag("heardRagnor"),
       },
+      {
+        text: "Does nobody here find any of this strange?",
+        next: "SupperStrange",
+        when: (g) => !g.flag("supperStrange"),
+      },
       { text: "Help to clear the table", next: "SupperHelp", do: { light: 1 } },
       { text: "Get up and leave the bowl", next: "SupperLeave" },
     ],
+  },
+
+  // One of them changes the subject, one of them shrugs, and one of them is quiet for too long.
+  SupperStrange: {
+    at: "MERCHANTS_SHOP",
+    show: "MerchantRagnor",
+    ...SHOP_SOUND,
+    do: { flags: { supperStrange: true } },
+    texts: (g) => [
+      {
+        content:
+          '<<"There is a hole in the sky. Does nobody here find that strange?">>\n\n"Turnips have gone up," says Ragnor. "Did I tell you that? They were two for a penny, before." He gets up, and he looks for something in a drawer. He doesn\'t find it.',
+      },
+      {
+        art: "ARMOURED_MAN",
+        content:
+          "The armoured man lifts his shoulders, and lets them fall. It sounds like somebody putting down a box of spoons.",
+      },
+      {
+        show: "ElizaTired",
+        ambience: ["clock"],
+        content: `Eliza doesn't say anything. She goes on not saying it for so long that you begin to hear the clock. "There was a year when I did," says Eliza. Then she ${g.annoyed.Eliza ? "takes your bowl away" : "asks you if you want any more"}.`,
+      },
+    ],
+    next: "SupperMore",
   },
 
   SupperHelp: {

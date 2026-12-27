@@ -12,7 +12,7 @@ export const nextGoal = (g) =>
 
 /** The bookshop is not on the map: it belongs to the world you leave. */
 export const SHOP = {
-  name: "The Last Page",
+  name: "A bookshop",
   art: VISUAL_ASSETS.LOCATIONS.BOOKSHOP,
   about: "",
 };

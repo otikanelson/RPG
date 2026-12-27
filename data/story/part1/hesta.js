@@ -1,4 +1,5 @@
 /** Hesta and the line of buckets. */
+import { STORY } from "./index.js"; // only used while playing, never while the files are loading
 
 export const HESTA_SCENES = {
   // The woman with the bucket. She knows no more than anybody else, and she says so. Then she sends you on your way.
@@ -63,6 +64,11 @@ export const HESTA_SCENES = {
         when: (g) => !g.flag("hestaWeather"),
       },
       {
+        text: "Doesn't any of this bother you?",
+        next: "HestaStrange",
+        when: (g) => g.flag("hestaWeather") && !g.flag("hestaStrange"),
+      },
+      {
         text: "You must know something",
         next: "HestaPush",
         when: (g) => g.flag("hestaElse") && !g.flag("hestaSlip"),
@@ -73,7 +79,11 @@ export const HESTA_SCENES = {
         when: (g) => !g.flag("hestaBuckets"),
         do: { light: 1, xp: 10 },
       },
-      { text: "I should go", next: "HestaGoes" },
+      {
+        text: "I should go",
+        // The cellar rat comes with the new battle. Without it you go straight on.
+        next: () => (STORY.CellarRat ? "CellarRat" : "HestaGoes"),
+      },
     ],
   },
 
@@ -133,7 +143,7 @@ export const HESTA_SCENES = {
         art: "STREET_RUINS",
         content: (g) =>
           g.flag("askedShards") ?
-            "What do you know about shards? You go through it. They are old. They are warm. There are three of them, and an old man drew you a picture of a bag. You go through it a second time, in case there was more."
+            "What do you know about shards? You go through it. They are broken glass, more or less. There are three of them, and an old man drew you a picture of a window. You go through it a second time, in case there was more."
           : "What do you know about shards? You go through it. There are three of them. One is in the bazaar. That is all of it. You could have asked him what they are, while he was busy with the thread on your sleeve.",
       },
       {
@@ -177,6 +187,33 @@ export const HESTA_SCENES = {
         note: "weather",
         content:
           '<<"And do they always leave a hole?">>\n\n"No," says Hesta. "Not always" She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger at her for a minute like the sentence didn\'t end. "It is easier to swear at a thing when it has got a name."',
+      },
+    ],
+    next: "HestaAsk",
+  },
+
+  // Now and then you can push somebody about how strange it all is. This one gets angry.
+  HestaStrange: {
+    at: "TOWN_SQUARE",
+    music: false,
+    ambience: ["fire", "wind"],
+    art: "HESTA_CLOSE",
+    do: { flags: { hestaAsked: true, hestaStrange: true } },
+    texts: [
+      {
+        voice: "Hesta",
+        content:
+          '"Does [[what]] bother me?" says Hesta.\n\n<<"All of it. The sky is torn open, and everybody is sweeping.">>',
+      },
+      {
+        voice: "Hesta",
+        content:
+          'She puts down the bucket. "One of them came down our street when I was nine," she says. "I stood in the road, and I pointed at it, and I screamed at people to [[look]]. I did that for a whole day." Her voice has gone quite flat. "And then it was evening, and nobody had made any supper."',
+      },
+      {
+        voice: "Hesta",
+        content:
+          'She picks up the bucket again. "So no," says Hesta. "And if you ask me that again, you can carry both of them."',
       },
     ],
     next: "HestaAsk",
@@ -283,10 +320,9 @@ export const HESTA_SCENES = {
           "The square is very big without them. A shop sign is swinging, a door is open, and on one of the doorsteps there is a pair of boots that somebody put out to be cleaned.",
       },
       {
-        art: "SHOP_STREET",
-        ambience: ["rain"],
+        art: "STREET_RUINS",
         content:
-          "((The light is still on in the kitchen.)) It is a stupid thing to think. There is a hole in the sky. But you can see it quite clearly, the one bulb, and the cup in the sink, and the chair with your other coat on it. ((I'll turn it off when I get in.)) As if you were only late.",
+          "On one of the window sills there is a flowerpot. The plant in it is dead, and the soil is wet. Somebody has watered it this morning. You have got one like that at home. It has been dead since the spring. ((It's dead. I know that it's dead.)) You always water it anyway.",
       },
       {
         art: "STREET_RUINS",

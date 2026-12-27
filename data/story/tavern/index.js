@@ -32,7 +32,7 @@ import { DARTS } from './darts.js';
 import { LONG_FACE } from './long-face.js';
 import { VISITORS, GUESTS } from './visitors.js';
 import { LAST_DRINK, GOODBYES } from './last-drink.js';
-import { EXTRAS } from './extras.js';
+import { EXTRAS, EXTRA_ACTS, QUEST_SCENES, QUEST_SCENES_INSIDE } from './extras.js';
 
 const PARTS = { early: 'Early in the evening', supper: 'Supper', late: 'Late', last: 'The last candle' };
 /** The candle in the corner of the picture. It is only there in the evening. */
@@ -45,7 +45,7 @@ const candle = (g) => {
 const INSIDE = { at: 'DROWNED_LANTERN', music: false, candle };
 const inside = (scenes) => Object.fromEntries(Object.entries(scenes).map(([key, scene]) => [key, { ...INSIDE, ...scene }]));
 
-const questions = (g) => !g.flag('askedWeather') || !g.has('journal') || (g.flag('ninth') && !g.flag('askedSword'));
+const questions = (g) => !g.flag('askedWeather') || !g.flag('askedStrange') || !g.has('journal') || (g.flag('ninth') && !g.flag('askedSword'));
 /** Things to say that are part of the story of the house itself. Quests put theirs in extras.js. */
 const OWN = [
     { who: 'Erasmus', when: (g) => !g.flag('erasmus'), text: '(Wait until he looks up)', next: 'ErasmusTalk' },
@@ -54,10 +54,11 @@ const OWN = [
 ];
 
 const everybody = { ...PEOPLE, ...GUESTS };
-const acts = [...ACTS, ...GOODBYES];
+const acts = [...ACTS, ...EXTRA_ACTS, ...GOODBYES];
 
 export const TAVERN_SCENES = {
+    ...QUEST_SCENES,                        // the side quests, outside the tavern as well: extras.js
     ...houseScenes({ rooms: ROOMS, acts, talks: TALKS, people: everybody, extras: [...EXTRAS, ...OWN], inside: INSIDE, home, turns: TURNS, begin: roll }),
     ...talkingScenes({ people: PEOPLE, talks: TALKS, news: NEWS, links: LINKS, acts, rooms: ROOMS, inside: INSIDE, home }),
-    ...inside({ ...FIRST_VISIT, ...MOMENTS, ...BAR, ...DARTS, ...LONG_FACE, ...VISITORS, ...LAST_DRINK })
+    ...inside({ ...FIRST_VISIT, ...MOMENTS, ...BAR, ...DARTS, ...LONG_FACE, ...VISITORS, ...LAST_DRINK, ...QUEST_SCENES_INSIDE })
 };

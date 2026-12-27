@@ -229,7 +229,7 @@ export const CHAPEL_SCENES = {
       {
         note: "thread",
         content:
-          "Dawn's stone eyes shine, and for the length of one breath you see yourself from the outside. A borrowed face. A green light in the chest, like a hook. And a [[thread]] running from the hook, up through the roof and away, towards something that is holding the other end.",
+          "Dawn's stone eyes shine, and for the length of one breath you see yourself from the outside. A borrowed face. A green light in the chest. And a [[thread]], as thin as a hair, that goes up from it, through the roof, and away. You can't see where it ends.",
       },
       "Then it is gone, and the door is rolling aside.",
       ...(g.flag("hoursMissed") ?
@@ -343,7 +343,7 @@ export const CHAPEL_SCENES = {
     music: false,
     ambience: ["hush"],
     texts: [
-      "You fold the page small and put it in your boot. One day soon you are going to hold it up in front of a certain old man and watch what his face does. The mark in your palm gives a slow, interested throb.",
+      "You fold the page small and put it in your boot. Nine people. Somebody ought to know who they were. ((I'll ask him. He writes everything down.))",
     ],
     next: "ChapelLeave",
   },

@@ -237,12 +237,12 @@ export const IMDALL_SCENES = {
     texts: [
       {
         content:
-          '"They are old," says Imdall. "They are warm, if you hold one. They were all one thing, a long time ago, and I think that they would like to be again." He makes three marks in the ash with his finger, and draws a line around them. "Bring them together, and they pull. The hole shuts. It is like the string on a bag."',
+          '"Broken glass, more or less," says Imdall. "When a window breaks, there is a hole, and there are some pieces. So you put the pieces back." He makes three marks in the ash with his finger, and draws a line around them. "It is not very exciting, I am afraid."',
       },
       {
         sound: "pen",
         content:
-          '<<"What was it? Before it broke?">>\n\n"Do you know, that is a very good question," says Imdall. He takes out the little book, and he writes the question down. He underlines it. Then he puts the book away.',
+          '<<"A window to what?">>\n\n"Do you know, that is a very good question," says Imdall. He takes out the little book, and he writes the question down. He underlines it. Then he puts the book away.',
       },
     ],
     next: "ImdallAsk",
@@ -362,7 +362,7 @@ export const IMDALL_SCENES = {
         art: "STREET_RUINS",
         ambience: ["wind"],
         content:
-          "In the books, somebody always leaves just before the questions get good. You go after him. He is an old man in a heavy cloak, and he is not even walking fast. He goes around the corner, next to a cart with no horse. You go around the corner, next to the cart.",
+          "You go after him. He is an old man in a heavy cloak, and he is not even walking fast. He goes around the corner, next to a cart with no horse. You go around the corner, next to the cart.",
       },
       {
         art: "STREET_RUINS",

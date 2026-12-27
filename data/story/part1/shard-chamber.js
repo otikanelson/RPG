@@ -3,6 +3,20 @@ import { wardenSays } from "../../monsters/shardWarden.js";
 import { onTheWay } from "../../../systems/Encounters.js";
 import { both, nextGoal, canSaveTobin, hallStreet } from "./shared.js";
 
+/** What you can ask Sylas in front of the door, once you know something, or once you believe that you do. */
+const sylasQuestions = [
+  {
+    text: "You go to the bakery, don't you?",
+    next: "SylasBakery",
+    when: (g) => g.linked("bakery") && !g.flag("askedBakery"),
+  },
+  {
+    text: "Why did you really stay in here?",
+    next: "SylasPockets",
+    when: (g) => (g.suspicion.Sylas || 0) >= 2 && !g.flag("askedPockets"),
+  },
+];
+
 export const SHARD_CHAMBER_SCENES = {
   // The way to the hall is longer than it looks, and past the crowd things can move.
   // flag hallAt remembers how far you have come, so that a fight on the way carries on from there.
@@ -122,7 +136,7 @@ export const SHARD_CHAMBER_SCENES = {
       {
         show: "SylasSmirk",
         content:
-          '"[[Sylas]]," he says, letting himself down from the stone over the door. He has a blue scarf and a smirk. "I have been watching you since the arch. You talk to yourself, did you know? I have been trying to kill that thing for a month, and it takes two. I will take half of whatever it is sitting on. You can take the half that it hits."',
+          '"[[Sylas]]," he says, letting himself down from the stone over the door. He has a blue scarf and a smirk. "I have been watching you since the arch. You talk to yourself, did you know? I have been trying to kill that thing for two nights, and it takes two. I will take half of whatever it is sitting on. You can take the half that it hits."',
       },
     ],
     choices: [
@@ -186,6 +200,100 @@ export const SHARD_CHAMBER_SCENES = {
         hint: "Sylas fights beside you",
         next: "WardenConfrontationDuo",
       },
+      ...sylasQuestions,
+    ],
+  },
+
+  SylasWaits: {
+    at: "SHARD_CHAMBER",
+    music: false,
+    ambience: ["hush", "drone"],
+    show: "Sylas",
+    texts: [
+      {
+        show: "SylasSmirk",
+        content:
+          '"So," says Sylas. "Brilliant plan one, or brilliant plan two?" He is already looking over your shoulder, at the light.',
+      },
+    ],
+    choices: [
+      {
+        text: "Trust Sylas's plan",
+        hint: "The Warden starts wounded and exposed",
+        next: "SylasDistraction",
+      },
+      {
+        text: "Face the Warden together",
+        hint: "Sylas fights beside you",
+        next: "WardenConfrontationDuo",
+      },
+      ...sylasQuestions,
+    ],
+  },
+
+  // The clock, and whatever was falling: two notes that belong together (data/story/tavern/notes.js)
+  SylasBakery: {
+    at: "SHARD_CHAMBER",
+    music: false,
+    ambience: ["hush", "drone"],
+    show: "Sylas",
+    do: { flags: { askedBakery: true }, xp: 10 },
+    texts: (g) => [
+      '<<"You go to the bakery. You knew that it was coming down.">>\n\n"It is on my way," says Sylas. He does not say on the way to what. He is looking at his hands.',
+      '"It was [[six hands]], the first week," he says. He holds one hand on top of the other in the air, to show you. "Between the wood and his hat. Then it was five. It doesn\'t move while you look at it. I have tried looking at it." He puts them away in his pockets. "I don\'t know what he is called. I have been calling him Loaf."',
+      g.flag("tobin") === "saved" ?
+        '<<"You could have told me.">>\n\n"And you would have made me carry him an hour earlier," says Sylas. "With my [[knee]]."'
+      : '<<"You could have told me.">>\n\n"I did," says Sylas. "I said that something was already falling. I said it quite loudly, for me."',
+    ],
+    choices: [
+      {
+        text: "He has been to look at him every day. For a month",
+        thought: true,
+        next: "SylasWaits",
+        do: { suspect: { Sylas: -2 } },
+      },
+      {
+        text: "He watched it come down, and he measured it",
+        thought: true,
+        next: "SylasWaits",
+        do: { suspect: { Sylas: 2 } },
+      },
+      {
+        text: "I don't believe that he has ever told anybody",
+        thought: true,
+        next: "SylasWaits",
+        do: { suspect: { Sylas: -1 } },
+      },
+    ],
+  },
+
+  SylasPockets: {
+    at: "SHARD_CHAMBER",
+    music: false,
+    ambience: ["hush", "drone"],
+    show: "Sylas",
+    do: { flags: { askedPockets: true } },
+    texts: [
+      '<<"You didn\'t stay for the pockets.">>\n\n"I stayed [[partly]] for the pockets," says Sylas. He unwraps the lunch again, and he looks at it, and he wraps it up. "There are four hundred of them, and not one of them can shut his own eyes. Somebody ought to be up."',
+      {
+        show: "SylasAnnoyed",
+        content:
+          'It is quiet. You can see him hear what he has said. "To [[rob]] them," says Sylas.',
+      },
+    ],
+    choices: [
+      {
+        text: "He stayed because of them. He'd rather die than admit it",
+        thought: true,
+        next: "SylasWaits",
+        do: { suspect: { Sylas: -2 } },
+      },
+      {
+        text: "That was very nicely done. He's good at this",
+        thought: true,
+        next: "SylasWaits",
+        do: { suspect: { Sylas: 1 } },
+      },
     ],
   },
 
@@ -197,7 +305,7 @@ export const SHARD_CHAMBER_SCENES = {
       {
         show: "place",
         content:
-          "You go in on your hands and knees. It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars wound with chains, going up into a light that has no window. You find a wet stone that is big enough, and you get down behind it.",
+          "You go in on your hands and knees. It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars, going up into a light that has no window. A chain as thick as your leg goes in between them, and it is pulled so tight that it hums. You find a wet stone that is big enough, and you get down behind it.",
       },
       "You count to thirty in the dark. At twenty-eight, on the far side of the hall, somebody begins to sing. It is a dirty song about a bishop. He has a good voice. It does not shake until the third verse.",
       {
@@ -229,7 +337,7 @@ export const SHARD_CHAMBER_SCENES = {
         show: "Shard Warden",
         sound: "bell",
         content:
-          "There is no floor in there, only rock and mist, and two pillars with chains around them. There is somebody on one of the chains, high up. Sylas does not look. In front of the light, something very tall lifts up its head, and its head is a bell.",
+          "There is no floor in there, only rock and mist, and two pillars. A chain as thick as your leg goes in between them, and it is pulled so tight that it hums. In front of the light, something very tall lifts up its head, and its head is a bell.",
       },
       {
         show: "Shard Warden",
@@ -260,8 +368,8 @@ export const SHARD_CHAMBER_SCENES = {
         content:
           "You put your hand on the wall. When you were small and could not sleep, your mother told you to walk through the house in your head, and turn the lights off one at a time. The hall. The stairs. The bathroom. You do it now, in the dark, with your eyes open. You get as far as the kitchen, and you leave that one on. ((I'll need it to see by, when I get back.))",
       },
-      "It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars going up into a light that has no window. There are chains wound around both of them. At the foot of the pillars a splinter of light hangs in the air and turns, and your heart slows down to match it.",
-      "Somebody is hanging from the long chain between the pillars, very high up. He has been there for some time. He is turning too. There is something round and bright on his neck, and it catches the light each time that he comes around. [[You put your hand up to your own.]]",
+      "It is not a hall. The floor has gone, a long time ago, and there is only rock, and mist, and two pillars going up into a light that has no window. A chain comes out of the dark, as thick as your leg, and it goes in between them, and it is pulled so tight that it hums.",
+      "There is a hole in the roof, and it is a new one. Under it, behind the chain, a splinter of light hangs in the air and turns, and your heart slows down to match it.",
       {
         show: "Shard Warden",
         sound: "bell",
@@ -346,25 +454,31 @@ export const SHARD_CHAMBER_SCENES = {
       {
         art: "SHARD",
         content:
-          "The shard turns slowly in the air. It is singing, too low to hear. You feel it in your teeth.",
+          "The shard turns slowly in the air. It is singing, too low to hear. You feel it in your teeth. You put out your hand for it, and your hand stops. [[The chain is in the way.]]",
+      },
+      "It has jammed, right between the two pillars, and there is not enough room to get an arm past it. You follow it with your eyes. It comes in through the wall, on the side where the tower is. Then it goes down through the rock, and whatever is on the end of it must be very heavy.",
+      {
+        art: "BAZAAR_TOWER",
+        content:
+          "((It's the clock. It's one of the weights.)) You can see it in front of you: the tower, and the birds, and the hammer, a hand's width from the bell. All of it is hanging on this one link. ((If I pull that out, it finishes.))",
       },
       g.flag("tobin") && g.flag("tobin") !== "saved" ?
         {
           art: "TOBIN_LOOKING",
           sound: "timber",
-          content: `It shows you the street outside the bakery. There is a red scarf, and an oak beam, and between them there is not room for a hand any more. When you take this, the clock will finish striking, and the beam will finish falling. You did know that. ${g.flag("tobin") === "heavy" ? "You knew it when you could not lift him." : "You knew it when you walked away."}`,
+          content: `And the street outside the bakery. There is a red scarf, and an oak beam, and between them there is not room for a hand any more. The clock will finish striking, and the beam will finish falling. You did know that. ${g.flag("tobin") === "heavy" ? "You knew it when you could not lift him." : "You knew it when you walked away."}`,
         }
       : {
           art: "BAZAAR_CROWD",
           content:
-            "It shows you the market, from very high up. All of them are there, with their baskets and their dogs, four hundred people in the middle of a step. When you take this, they will put their feet down.",
+            "All of them are out there, with their baskets and their dogs, four hundred people in the middle of a step. ((They'll put their feet down.))",
         },
     ],
     choices: (g) => [
       {
-        text: "Take the shard",
+        text: "Pull the chain loose",
         next: "ObtainFirstShard",
-        do: { flags: { tobinDead: g.flag("tobin") !== "saved" } },
+        do: { flags: { tobinDead: g.flag("tobin") !== "saved", chain: "pulled" } },
       },
       ...(g.flag("tobin") && g.flag("tobin") !== "saved" ?
         [{ text: "Go back for him", next: "TooLate" }]
@@ -379,11 +493,11 @@ export const SHARD_CHAMBER_SCENES = {
     ambience: ["hush", "heartbeat"],
     do: { flags: { tobinDead: true } },
     texts: [
-      "You go back to the doors. You push them, and you pull them, and you shout. You find the marks of other hands on the inside, all at about the height of your own.",
+      "You go back to the doors. You push them, and you pull them, and you shout. They are twice the height of a house, and there is nothing on this side of them to hold on to.",
       {
-        art: "SHARD",
+        sound: "timber",
         content:
-          "When you turn around, the light is closer than it was. It is just in front of you. You do not reach for it. You are quite sure, afterwards, that you did not reach for it.",
+          "Behind you something gives, with a small, dry sound, like a knuckle. When you turn around, the link has moved by the width of your thumb. Then by the width of your hand. You did not touch it. You are quite sure, afterwards, that you did not touch it.",
       },
     ],
     next: "ObtainFirstShard",
@@ -391,15 +505,16 @@ export const SHARD_CHAMBER_SCENES = {
 
   ObtainFirstShard: {
     at: "SHARD_CHAMBER",
-    do: { items: [["arcane_shard", 1]], sound: "rift", xp: 40 },
+    do: { xp: 40 },
     texts: (g) => [
-      "You close your hand around it. It is warm, and heavier than it should be, and for one instant you are [[everywhere]].",
+      g.flag("chain") === "pulled" ?
+        "You get both of your hands around the link, and you put your foot against the pillar, and you lean back. Nothing happens, for so long that you begin to feel stupid. Then it comes out, all at once, and you are sitting on the floor."
+      : "Then it comes out, all at once, and you are sitting on the floor.",
       {
-        art: "VOID",
+        sound: "dragging",
         ambience: ["drone"],
-        note: "vision",
         content:
-          "You see a forest that whispers. A mage with glowing eyes, holding out her hand to you. A fortress in the sky, and something sitting on its throne. Two more lights, very far apart, and both of them are turning. Then you are only standing in a cave, holding a stone.",
+          "The chain [[runs]]. It goes through between the pillars faster than you can look at it, and the rock shakes, and a long way under your feet something very heavy goes down, and down, and stops.",
       },
       {
         art: "BAZAAR_TOWER",
@@ -437,6 +552,21 @@ export const SHARD_CHAMBER_SCENES = {
           },
         ]
       : []),
+      {
+        art: "SHARD",
+        ambience: ["hush"],
+        sound: "rift",
+        do: { items: [["arcane_shard", 1]] },
+        content:
+          "Where the chain was there is only air. You put out your hand, and you close it around the shard. It is warm, and heavier than it should be, and for one instant you are [[everywhere]].",
+      },
+      {
+        art: "VOID",
+        ambience: ["drone"],
+        note: "vision",
+        content:
+          "You see a forest that whispers. A mage with glowing eyes, holding out her hand to you. A fortress in the sky, and something sitting on its throne. Two more lights, very far apart, and both of them are turning. Then you are only standing in a cave, holding a stone, and somewhere above you everybody is shouting at the same time.",
+      },
     ],
     next: (g) => (g.flag("sylas") === "ally" ? "SylasShare" : "SylasAlone"),
   },
@@ -517,7 +647,7 @@ export const SHARD_CHAMBER_SCENES = {
         content:
           'Somebody is clapping, slowly. Sylas is sitting high up in the rock with his legs hanging down. He has brought something to eat. "I would have helped," he says. "But I was so [[comfortable]]."',
       },
-      '"I had already picked out what I was going to do with your boots. I am quite upset." He looks at the bell on the floor, and then at the one who is hanging from the chain, and then he is very busy with his sandwich. "The others never got this far. I always had to go and find another chair."',
+      '"I had already picked out what I was going to do with your boots. I am quite upset." He looks at the bell on the floor for rather a long time, and then he is very busy with his sandwich. "It stood there for two nights," says Sylas. "It never once sat down. I kept meaning to bring it a chair."',
       '"Go to the forest in the east," he says. "Find [[Aria]]. And there are whispers in there. Don\'t answer them, even when they sound like you. That was free. I feel ill."',
     ],
     next: "ReturnToShop",

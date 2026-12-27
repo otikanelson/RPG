@@ -44,7 +44,7 @@ function willing(g, id, act = tonight(g).act) {
     const step = book.people[id].steps[know(g, id).step], { serious } = tonight(g);
     return Boolean(step) && doneTonight(g, id) < patience(g, id) && (!step.at || step.at.includes(act)) && (!step.serious || !serious || serious === id);
 }
-const freshNews = (g, id) => book.news.find((item) => item.says[id] && !know(g, id).heard.includes(item.id) && item.when(g));
+const freshNews = (g, id) => book.news.find((item) => value(item.says[id], g) && !know(g, id).heard.includes(item.id) && item.when(g));
 const harder = (g, id) => {
     const p = know(g, id), who = book.people[id];
     const link = book.links.find((l) => l.who === id && g.linked(l.id) && !p.asked.includes(l.id));
@@ -172,7 +172,7 @@ export function talkingScenes({ people, talks, news, links, acts, rooms, inside,
         if (p.opening === 'noticed') return say(g, id, who.noticed, 'cross');
         const begins = doing(g, id);
         if (p.opening === 'news') return [...begins, ...say(g, id, news.find((item) => item.id === p.news).says[id], 'laugh')];
-        return p.opening === 'step' ? begins : [...begins, ...say(g, id, turnOf(who.again, p.sits))];
+        return p.opening === 'step' ? begins : [...begins, ...say(g, id, turnOf(value(who.again, g), p.sits))];
     };
 
     const scenes = {};
@@ -186,6 +186,7 @@ export function talkingScenes({ people, talks, news, links, acts, rooms, inside,
             ...inside,
             do: (g) => sit(g, id),
             texts: (g) => [...opening(g, id), ...starting(g, id)],
+            card: (g) => (p(g).waiting && !who.steps[p(g).step].options ? 'talk' : null),
             choices: (g) => (['hurt', 'noticed'].includes(p(g).opening)
                 ? [{ text: p(g).opening === 'hurt' ? 'I am sorry about before' : 'I was wrong about you', next: `Tavern${id}Sorry` }, { text: 'Walk away', next: home }]
                 : next(g))

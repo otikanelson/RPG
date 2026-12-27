@@ -198,6 +198,17 @@ export const ROOMS = {
         },
         small: { any: [`The ninth step creaks. It creaks for everybody.`, `"Mind the seventh," says a voice from the dark.`, `Somebody has left one shoe on the step. It is waiting very patiently.`] },
         things: [
+            {
+                // Now and then you can push people about how strange it all is. The woman with the sock says it differently the second time.
+                text: 'Ask the next person if this is normal', in: ['early', 'supper', 'late'], when: (g) => (g.flag('askedNormal') || 0) < 4 && !did(g, 'normal'),
+                do: (g) => { mark(g, 'normal'); return { flags: { askedNormal: (g.flag('askedNormal') || 0) + 1 } }; },
+                tell: [
+                    `"Is WHAT normal?" says the man on the step. You point at the window, and at the purple light behind it. He looks at it for some time, in the way that you look at somebody else's baby. "It's a bit bright," he says.`,
+                    `"I used to say that," says a woman. She is mending a sock. "When I first came here."\n\n<<"Where did you come from?">>\n\nThe needle stops. "From Fish Lane," she says, after a while. She pulls the thread through. "I've always lived in Fish Lane."`,
+                    `"DON'T," says somebody on the step above you. It is a big man, and he hasn't turned around. "I have got it to where I can sleep." The people on both sides of him move a bit closer to him, without looking up.`,
+                    `It is the woman with the sock again. She moves over for you.\n\n<<"You said that you came from Fish Lane.">>\n\n"Rope Street," says the woman. "I was born in Rope Street. You can ask anybody." She bites off the thread. She has sewn up the sock at the top.`
+                ]
+            },
             { text: '(Sit down on a step for a minute)', in: ['early', 'supper', 'late'], tell: [
                 `You sit down. It is a good step. You can hear all of it from here, and you don't have to be in any of it. A dog comes and looks at you, and it agrees.`,
                 `The person on the step above you has gone to sleep with his feet on your shoulders. You stay for a bit longer than you had meant to.`,

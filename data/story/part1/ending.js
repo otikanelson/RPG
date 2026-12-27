@@ -1,6 +1,11 @@
 /** The end of Part 1. */
 import { NEW_TAVERN } from "../../../core/Switches.js";
 import { onTheWayHome } from "./shared.js";
+import { twoShoes } from "./missions/small-shoe.js";
+
+/** Nobody sings the old one any more, once it has come out what happened to him (missions/bishop.js). */
+const song = (g) =>
+  g.flag("bishop") === "truth" ? "" : " a dirty song about a bishop";
 
 export const ENDING_SCENES = {
   ReturnToShop: {
@@ -16,6 +21,7 @@ export const ENDING_SCENES = {
               "You walk back through streets full of people hugging each other. The bell is still ringing. There are dogs everywhere, and a smell of burnt chestnuts, and an old man is standing in his own doorway, patting the wall. At the shop the door is standing open, for the first time since you have known it.",
           },
           ...onTheWayHome(g),
+          ...twoShoes(g),
           {
             art: "ELIZA_GRIEF",
             content:
@@ -39,6 +45,7 @@ export const ENDING_SCENES = {
               "You walk back through streets full of people hugging each other. The bell is still ringing. There are dogs everywhere, and a smell of burnt chestnuts, and an old man is standing in his own doorway, patting the wall. At the shop the door is standing open, for the first time since you have known it.",
           },
           ...onTheWayHome(g),
+          ...twoShoes(g),
           {
             show: "place",
             content:
@@ -216,6 +223,13 @@ export const ENDING_SCENES = {
       },
       '"The next one is in the forest, to the east," he says. "There is a young mage in there. Do be patient with her. She gets quite [[confused]]." He does up the top button of your coat, because it is getting cold. "You are good at this," says Imdall. "I am so glad that it was you."',
       {
+        // You left the troll to its digging, or you asked it for the door (missions/troll.js). Nobody finds out what it wanted.
+        when: (g) => ["gave", "digging"].includes(g.flag("troll")),
+        art: "troll-hole",
+        content:
+          "The digging has stopped. You notice it on your way out of the square. The hole is empty, and somebody has swept it. Everything that was in it is standing beside the fountain in rows, with the big things at the back: a cart, and a birdcage, and a wooden leg, and seven left shoes. People are walking along the rows with their candles, quite quietly, the way that you do in a shop. There isn't any troll.",
+      },
+      {
         art: "STREET_RUINS",
         voice: "V'ial Imdall",
         content:
@@ -240,8 +254,8 @@ export const ENDING_SCENES = {
     texts: (g) => [
       "There is not much left of the East Gate. The towers have come down across the road, and the doors are lying where they fell. There is a guard's hut, with two chairs in it and two cups. Beyond that the ground is black and wet, and the trees that are still standing have no branches. The real forest begins behind them, where it is already dark.",
       g.flag("lamp") === "notYet" ?
-        "You leave Beggerit by the East Gate as the lamps come on. They come on one at a time, a little way apart, and you do not see who is lighting them. Behind you there are voices, and hammering, and somebody singing a dirty song about a bishop. In front of you, the road goes in under the trees."
-      : "You leave Beggerit by the East Gate as the lamps come on. Behind you there are voices, and hammering, and somebody singing a filthy song about a bishop. In front of you, the road goes in under the trees.",
+        `You leave Beggerit by the East Gate as the lamps come on. They come on one at a time, a little way apart, and you do not see who is lighting them. Behind you there are voices, and hammering, and somebody singing${song(g)}. In front of you, the road goes in under the trees.`
+      : `You leave Beggerit by the East Gate as the lamps come on. Behind you there are voices, and hammering, and somebody singing${song(g)}. In front of you, the road goes in under the trees.`,
       {
         voice: "Hesta",
         // In the new tavern you may have seen her sit down already.

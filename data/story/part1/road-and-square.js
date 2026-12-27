@@ -1,5 +1,8 @@
 /** The Ashen Road and the town square when you come back. */
 
+import { trollInTheSquare, trollWaits } from "./missions/troll.js";
+import { canGoToTheRiver } from "./missions/bishop.js";
+
 export const ROAD_AND_SQUARE_SCENES = {
   RoadRevisit: {
     at: "ASHEN_ROAD",
@@ -37,18 +40,26 @@ export const ROAD_AND_SQUARE_SCENES = {
     at: "TOWN_SQUARE",
     hub: true,
     texts: (g) => [
-      g.flag("trollSlain") ?
-        "The square is quiet. The fires have burned down to a glow in the doorways, and somebody has begun to stack the bricks that can be used again. Ash has already started to fill in the hole, as if the town would rather not talk about it."
+      trollInTheSquare(g) ? trollInTheSquare(g)
       : g.flag("bazaarSeen") ?
         "The fires have burned down to a glow in the doorways, and the bucket line has gone. There is a sound in the square now. Digging. By the melted fountain, on the exact spot where you woke up, something enormous is throwing up ash with both hands."
       : "The fires have burned down to a glow in the doorways. The fountain has a skin of ash on it, like milk. Your own outline is still there in the ash where you woke up. Beside it are two smaller hollows, where he sat and waited for you to wake up.",
     ],
     choices: [
       {
-        text: "Challenge the troll",
-        hint: "Optional, and dangerous",
-        battle: { monster: "Rift Troll", win: "TrollDefeated" },
-        when: (g) => g.flag("bazaarSeen") && !g.flag("trollSlain"),
+        text: "Somebody is standing behind the wall",
+        next: "TrollHesta",
+        when: (g) => g.flag("bazaarSeen") && trollWaits(g) && !g.flag("troll"),
+      },
+      {
+        text: "Go to the edge of the hole",
+        next: "TrollEdge",
+        when: (g) => g.flag("bazaarSeen") && trollWaits(g) && g.flag("troll"),
+      },
+      {
+        text: "Go down to the fish steps",
+        next: "FishSteps",
+        when: canGoToTheRiver,
       },
       {
         text: "Visit the shop",

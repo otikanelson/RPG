@@ -1,6 +1,21 @@
 /** The shop whenever you come back. */
 import { SHOP_SOUND } from "./shared.js";
 
+/** You stepped over it on the first day. */
+const SHOE =
+  "On the other side of the lane there is a cartwheel, and a birdcage, and one small shoe.";
+
+/** What you can ask Eliza once you know something, or once you believe that you do. */
+const elizaQuestions = (g) => [
+  // Two notes that belong together: data/story/tavern/notes.js
+  ...(g.linked("thumb") && !g.flag("askedThumb") ?
+    [{ text: "Did you tie up this thumb?", next: "ElizaThumb" }]
+  : []),
+  ...((g.suspicion.Eliza || 0) >= 2 && g.annoyed.Eliza < 2 && !g.flag("askedJar") ?
+    [{ text: "What does he do with the answers?", next: "ElizaJar" }]
+  : []),
+];
+
 export const SHOP_SCENES = {
   ShopHub: {
     at: "MERCHANTS_SHOP",
@@ -94,6 +109,12 @@ export const SHOP_SCENES = {
         when: (g) => !g.flag("playedCards"),
       },
       { text: "Any advice for a fight?", next: "RagnorAdvice" },
+      {
+        text: "What did he buy, the man before me?",
+        next: "RagnorBuyer",
+        when: (g) =>
+          (g.suspicion.Ragnor || 0) >= 2 && g.annoyed.Ragnor < 2 && !g.flag("askedBuyer"),
+      },
       {
         text: "Leave the shop",
         next: (g) =>
@@ -199,8 +220,11 @@ export const SHOP_SCENES = {
         ],
     choices: (g) =>
       g.flag("tobin") || g.flag("saidDead") ?
-        undefined
+        elizaQuestions(g).length ?
+          [...elizaQuestions(g), { text: "Leave her to it", next: "ShopHub" }]
+        : undefined
       : [
+          ...elizaQuestions(g),
           { text: "I will look for the red", next: "ShopHub" },
           {
             text: "He is probably dead, Eliza",
@@ -208,6 +232,105 @@ export const SHOP_SCENES = {
             do: { annoy: { Eliza: 2 }, shadow: 1, flags: { saidDead: true } },
           },
         ],
+    next: "ShopHub",
+  },
+
+  // The answer lets you keep the suspicion, or drop it.
+  RagnorBuyer: {
+    at: "MERCHANTS_SHOP",
+    show: "MerchantRagnor",
+    ...SHOP_SOUND,
+    do: { flags: { askedBuyer: true } },
+    texts: [
+      {
+        sound: "page",
+        content:
+          'Ragnor shuts the ledger. Then he opens it again, a good way further back, and he turns it around, so that you can read it. A knife, and a pouch, and two blankets.\n\n<<"Why two?">>\n\n"I don\'t ask," says Ragnor.',
+      },
+      '"He came in once more, after that," he says. "He wanted to sell me the pouch back. I said, I don\'t do that. And he laughed, and he said that it had been worth a try." He is rubbing at something on the counter. There isn\'t anything there. "It\'s a good pouch," says Ragnor. "I could have given him something for it."',
+    ],
+    choices: [
+      {
+        text: "He's a shopkeeper. He remembers what people bought. That could really be all of it",
+        thought: true,
+        next: "ShopHub",
+        do: { suspect: { Ragnor: -2 } },
+      },
+      {
+        text: "He knew that something was wrong with that man, and he sold him a knife anyway",
+        thought: true,
+        next: "ShopHub",
+        do: { suspect: { Ragnor: 1 } },
+      },
+      {
+        text: "He's sorry about it, and he'd rather eat the ledger than say so",
+        thought: true,
+        next: "ShopHub",
+        do: { suspect: { Ragnor: -1 } },
+      },
+    ],
+  },
+
+  ElizaJar: {
+    at: "MERCHANTS_SHOP",
+    show: "Eliza",
+    ...SHOP_SOUND,
+    do: { flags: { askedJar: true } },
+    texts: [
+      {
+        show: "ElizaTired",
+        content:
+          '"He reads them," says Eliza. "He came for the jar once, and he couldn\'t wait until he was home. He sat down there, by the fire, and he read every single one of them. He laughed at some. He was quite kind about it."',
+      },
+      {
+        show: "ElizaTired",
+        content:
+          '<<"And you never asked him what they\'re for?">>\n\n"I did ask," says Eliza. "He said that it does him good to know that somebody still remembers." She moves the jar a little further back on its shelf.',
+      },
+      {
+        show: "ElizaTired",
+        content:
+          '"He asked me as well. I was the first one. I said, [[every word]]." She looks at the jar. "I still say it to myself, at night," says Eliza. "To make sure."',
+      },
+    ],
+    choices: [
+      {
+        text: "He could really just be an old man who likes other people's letters",
+        thought: true,
+        next: "ShopHub",
+        do: { suspect: { Eliza: -2 } },
+      },
+      {
+        text: "She doesn't like it, and she does it anyway. That can't be all of it",
+        thought: true,
+        next: "ShopHub",
+        do: { suspect: { Eliza: 1 } },
+      },
+      {
+        text: "To make sure of what?",
+        thought: true,
+        next: "ShopHub",
+      },
+    ],
+  },
+
+  ElizaThumb: {
+    at: "MERCHANTS_SHOP",
+    show: "Eliza",
+    ...SHOP_SOUND,
+    do: { flags: { askedThumb: true }, xp: 10 },
+    texts: [
+      {
+        show: "ElizaWorried",
+        content:
+          'You put your left hand on the counter. Eliza looks at the scar. She puts one finger on it, as if she wanted to find out if it was still warm. "It was a bread knife," she says. "I told him not to use that hand for a week. He used it the same evening. He came back to show me that it had opened."',
+      },
+      {
+        show: "ElizaTired",
+        content:
+          '<<"What was he like?">>\n\n"He always brought the cup back," says Eliza. She takes her finger away. In the front of the shop Ragnor has stopped turning pages. "Not in here," she says, very quietly. "Ask me when I am somewhere else."',
+      },
+    ],
     next: "ShopHub",
   },
 
@@ -234,6 +357,7 @@ export const SHOP_SCENES = {
   },
 
   // Only when he has had enough of you. It sounds like an insult, and it is one of the quiet questions.
+  // Holding on to a memory makes the game harder, here and with Eliza (Otika, 26 Dec 2026).
   RagnorAsks: {
     at: "MERCHANTS_SHOP",
     show: "MerchantRagnor",
@@ -245,7 +369,7 @@ export const SHOP_SCENES = {
       {
         text: "Like the dead",
         next: "RagnorNods",
-        do: { nudge: 0.04, flags: { sleepAnswer: "Like the dead" } },
+        do: { nudge: -0.04, flags: { sleepAnswer: "Like the dead" } },
       },
       {
         text: "I don't think I do",
@@ -255,7 +379,7 @@ export const SHOP_SCENES = {
       {
         text: "I dream about a kitchen",
         next: "RagnorNods",
-        do: { nudge: -0.04, flags: { sleepAnswer: "I dream about a kitchen" } },
+        do: { nudge: 0.04, flags: { sleepAnswer: "I dream about a kitchen" } },
       },
     ],
   },
@@ -283,8 +407,9 @@ export const SHOP_SCENES = {
     art: "RAGNOR_STEPS",
     texts: (g) => [
       g.flag("beastSlain") ?
-        "You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. The alley is only a doorway now, and beyond it is the bazaar."
+        `You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. The alley is only a doorway now, and beyond it is the bazaar.${g.flag("shoe") ? "" : ` ${SHOE}`}`
       : "You climb the steps back up to the street, and you hear him lock the door behind you. It is colder than it was, and the ash has filled in your footprints from before. Every shutter in the lane is closed, and there is no light behind any of them. The lane bends once and then narrows into the alley. You stand there for a moment and listen. Somebody in there has just stopped moving, too.",
+      ...(g.flag("shoe") || g.flag("beastSlain") ? [] : [SHOE]),
       ...(g.flag("tavernSeen") ?
         []
       : [
@@ -306,6 +431,11 @@ export const SHOP_SCENES = {
         text: "Enter the Dark Alley",
         next: "MonsterBattle",
         when: (g) => !g.flag("beastSlain"),
+      },
+      {
+        text: "Look at the small shoe", // missions/small-shoe.js
+        next: "LaneShoe",
+        when: (g) => !g.flag("shoe"),
       },
       {
         text: "Go through to the bazaar",

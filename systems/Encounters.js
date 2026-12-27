@@ -22,6 +22,7 @@ export function meet(g, where, to = null, rng = Math.random) {
 /** Called for every trip on the map. True when something is waiting on the way. */
 export function onTheRoad(g, to, rng = Math.random) {
     const { roads } = g;
+    if (roads.safe > 0) { roads.safe -= 1; roads.quiet += 1; return false; }      // somebody is walking ahead of you with a lamp (The Right Time)
     const safe = roads.justMet;                      // never two trips in a row
     roads.justMet = false;
     if (safe || (roads.quiet < ENCOUNTERS.quietAtMost && rng() >= ENCOUNTERS.chance)) { roads.quiet += 1; return false; }

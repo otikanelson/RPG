@@ -25,7 +25,7 @@ export const ITEM_REGISTRY = {
     },
     void_reaver: {
         name: 'Void Reaver', type: 'weapon', weaponType: 'sword', damage: 18,
-        description: 'Someone carried this to the chamber before you. It hums when Imdall is mentioned.', image: A.WEAPONS.VOID_REAVER
+        description: 'Dark red, from one end to the other. Now and then it hums. It seems to know the tune.', image: A.WEAPONS.VOID_REAVER
     },
 
     // === ARMOR ===
@@ -77,6 +77,10 @@ export const ITEM_REGISTRY = {
     beast_talisman: {
         name: 'Beast Talisman', type: 'quest', icon: '🐺',
         description: 'Emits a faint growl when held close. The other half.'
+    },
+    small_shoe: {
+        name: 'A Small Shoe', type: 'quest', icon: '👞',
+        description: 'The left one. There is a drop of candle wax on the toe.'
     },
     arcane_shard: {
         name: 'First Arcane Shard', type: 'quest', icon: '💠',

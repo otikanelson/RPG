@@ -50,14 +50,19 @@ export function tellMood(changes) {
  * without a sound, for players who look closely. It is not one of the messages about how people feel.
  */
 export function tellDifficulty(change) {
-    if (!change) return;
+    if (change) faint(change > 0 ? 'difficulty increased' : 'difficulty reduced');
+}
+function faint(text) {
     document.querySelector('.difficulty-note')?.remove();
     const el = document.createElement('div');
     el.className = 'difficulty-note';
-    el.textContent = change > 0 ? 'difficulty increased' : 'difficulty reduced';
+    el.textContent = text;
     (document.querySelector('.stage') || document.body).appendChild(el);
     setTimeout(() => el.remove(), 5000);
 }
+
+/** The first question decides how hard the game is. The same faint note says what it was set to. */
+export function tellDifficultySet(name) { faint(`difficulty set: ${name}`); }
 
 let banners;
 /** A larger message across the top of the picture. It stays long enough to be read. */

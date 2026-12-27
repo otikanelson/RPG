@@ -10,6 +10,8 @@ const both = (a, b) => ({ ...a, ...b, flags: { ...a.flags, ...b.flags } });
 const buy = (price, what) => ({ hint: (g) => priceOf(g, price, what), disabled: (g) => !canPay(g, price), do: (g) => pay(g, price) });
 
 // ---------------------------------------------------------------- food
+/** You got Nan's big pot back from the troll (part1/missions/troll.js). */
+const bigPot = (g) => Boolean(g.flag('potBack'));
 const FOOD = {
     soup: {
         share: 1 / 3, tell: [
@@ -136,7 +138,7 @@ export const BAR = {
             `The board says the same as it always does. Somebody has drawn a smile on the eel.`
         ], times(g, 'board'))],
         choices: [
-            { text: 'Soup with bread', ...buy(PRICES.soup, 'A third of your health'), next: 'Eat_soup' },
+            { text: 'Soup with bread', ...buy(PRICES.soup), hint: (g) => priceOf(g, PRICES.soup, bigPot(g) ? 'All of your health. It is the big bowl' : 'A third of your health'), next: 'Eat_soup' },
             { text: "Nan's pie", hint: (g) => (part(g) === 'early' && tonight(g).level !== 'morning' ? 'It is still in the oven' : priceOf(g, PRICES.pie, 'Two thirds of your health, and a bit more')), disabled: (g) => (part(g) === 'early' && tonight(g).level !== 'morning') || !canPay(g, PRICES.pie), do: (g) => pay(g, PRICES.pie), next: 'Eat_pie' },
             { text: 'Eel stew', ...buy(PRICES.stew, 'Half of your health'), next: 'Eat_stew' },
             { text: 'Bread and cheese', ...buy(PRICES.bread, 'A bite now, and some for your pocket'), next: 'Eat_bread' },
@@ -240,7 +242,8 @@ for (const [id, food] of Object.entries(FOOD)) {
         do: (g) => {
             times(g, `eat:${id}`);
             const more = food.more?.flags?.bread ? { flags: { bread: Math.min(3, (g.flag('bread') || 0) + 1) } } : {};
-            return { heal: Math.ceil(g.stats.maxHealth * food.share) + (food.over || 0), over: food.over, ...more };
+            const share = id === 'soup' && bigPot(g) ? 1 : food.share;
+            return { heal: Math.ceil(g.stats.maxHealth * share) + (food.over || 0), over: food.over, ...more };
         },
         texts: (g) => { const t = turnOf(tonight(g).level === 'morning' ? BREAKFAST[id] : food.tell, seen(g, `eat:${id}`)); return [typeof t === 'function' ? t(g) : t].flat(); },
         next: home

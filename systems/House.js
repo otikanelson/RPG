@@ -18,6 +18,7 @@
  *                                           across the room, when that is different)
  *     when: (g) => ..., weight: 2,          only sometimes, or more often than the others
  *     nights: [ { look, choices, again, when, once } ],      another one each evening. once: never comes back
+ *     first: true                           somebody needs this for a quest: it comes before everything else
  *     near: { Dunstan: 'Dance with him' }   what you do when he has something to tell you. Then he begins (systems/Talking.js)
  *   }
  * A choice: { text, tell, cheer, do, when, cast, art }
@@ -41,6 +42,9 @@ export const change = (g, what) => g.setFlags({ tavern: { ...tonight(g), ...what
 export const did = (g, what) => Boolean(tonight(g).did[what]);
 export const mark = (g, what) => change(g, { did: { ...tonight(g).did, [what]: true } });
 export const isHere = (g, id) => tonight(g).who.includes(id);
+
+/** Somebody goes home in the middle of the evening. The others find something else to do. */
+export const leaves = (g, id) => change(g, { who: tonight(g).who.filter((w) => w !== id), plan: null });
 
 /** Which part of the evening it is. */
 export const part = (g) => (tonight(g).level === 'goodbye' ? 'goodbye' : PARTS[Math.min(3, Math.floor(tonight(g).burnt / EACH))]);
@@ -74,17 +78,23 @@ export function houseScenes({ rooms, acts, talks, people, extras, inside, home, 
         if (['nobody', 'morning', 'goodbye'].includes(t.level) || (t.plan?.part === p && t.plan.n === t.n)) return;
         const free = new Set(t.who), taken = new Set(), plan = [];
         const put = (entry) => { entry.who.forEach((w) => free.delete(w)); taken.add(`${entry.room}:${entry.spot}`); plan.push(entry); };
+        const possible = acts.filter((a) => a.parts.includes(p) && (!a.when || a.when(g)));
+        const place = (a) => !taken.has(`${a.room}:${a.spot}`) && a.who.every((w) => free.has(w));
+
+        // Quests come first.
+        for (const a of possible.filter((x) => x.first)) if (place(a)) put({ act: a.id, who: [...a.who], room: a.room, spot: a.spot });
 
         // Now and then two of them are already talking to each other.
-        const ready = p === 'last' ? [] : talks.filter((k) => k.room && !g.folk[`talk${k.id}`] && k.who.every((w) => free.has(w) && know(g, w).met && !know(g, w).hurt));
+        const ready = p === 'last' ? [] : talks.filter((k) => k.room && !taken.has(`${k.room}:${k.spot}`) && !g.folk[`talk${k.id}`] && k.who.every((w) => free.has(w) && know(g, w).met && !know(g, w).hurt));
         if (ready.length && Math.random() < 0.6) { const k = turnOf(ready, Math.floor(Math.random() * 99)); put({ talk: k.id, who: k.who, room: k.room, spot: k.spot }); }
 
         const waiting = (a) => a.who.some((w) => people[w]?.steps?.[know(g, w).step]?.at?.includes(a.id));
-        const weight = (a) => (a.weight || 1) * (waiting(a) ? 5 : 1) * (g.folk[`act:${a.id}`] ? 1 : 1.6) * (g.folk[`act:${a.id}`]?.on === t.n ? 0.35 : 1);
-        const order = acts.filter((a) => a.parts.includes(p) && (!a.when || a.when(g)))
+        const wanted = (a) => a.who.some((w) => extras.some((e) => e.who === w && (!e.when || e.when(g))));
+        const weight = (a) => (a.weight || 1) * (waiting(a) ? 5 : 1) * (wanted(a) ? 8 : 1) * (g.folk[`act:${a.id}`] ? 1 : 1.6) * (g.folk[`act:${a.id}`]?.on === t.n ? 0.35 : 1);
+        const order = possible.filter((a) => !a.first)
             .map((a) => [Math.random() ** (1 / weight(a)), a]).sort((x, y) => y[0] - x[0]);
         for (const [, a] of order) {
-            if (taken.has(`${a.room}:${a.spot}`) || !a.who.every((w) => free.has(w))) continue;
+            if (!place(a)) continue;
             const joining = (a.more || []).filter((w) => free.has(w)).sort(() => Math.random() - 0.5).slice(0, (a.most || 0) - a.who.length);
             if (a.least && a.who.length + joining.length < a.least) continue;
             put({ act: a.id, who: [...a.who, ...joining], room: a.room, spot: a.spot });
@@ -128,7 +138,7 @@ export function houseScenes({ rooms, acts, talks, people, extras, inside, home, 
                 if (m.fresh) Object.assign(m, { on: n, seen: m.seen + 1, did: [], paid: false });
                 m.back = (m.back || 0) + 1;
                 // The first time that they see your face.
-                m.meet = planned(g, a).who.filter((w) => people[w] && !know(g, w).met);
+                m.meet = a.first ? [] : planned(g, a).who.filter((w) => people[w] && !know(g, w).met);
                 m.meet.forEach((w) => { know(g, w).met = true; know(g, w).first = n; });
                 return value(a.do, g);
             },

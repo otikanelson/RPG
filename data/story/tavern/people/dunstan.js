@@ -21,15 +21,21 @@ export const DUNSTAN = {
             }
         },
         {   // 2. The Bishop
-            start: `"Did you ever hear about the BISHOP?" says Dunstan. Behind you, somebody groans, and somebody else moves his chair closer.`,
-            ask: 'Which bishop?',
-            tell: [
+            // When it has come out what happened, he doesn't tell it any more (part1/missions/bishop.js). Never say why.
+            start: (g) => (g.flag('bishop') === 'truth'
+                ? `"I used to tell a story here," says Dunstan. He is looking at the place over the fire, and he has got both of his hands around his mug.`
+                : `"Did you ever hear about the BISHOP?" says Dunstan. Behind you, somebody groans, and somebody else moves his chair closer.`),
+            ask: (g) => (g.flag('bishop') === 'truth' ? 'It was a good one' : 'Which bishop?'),
+            tell: (g) => (g.flag('bishop') === 'truth' ? [{ face: 'soft', content: `"Every NIGHT," says Dunstan. "And everybody laughed." He nods for a while. "It was a good place for a laugh," he says.` }] : [
                 { note: 'bishop', content: `"He came here once. Only once! He went in the river, by the fish steps. HAT FIRST," says Dunstan. "My gran held out an oar to him, and he said, madam, do you know who I am? And she thought about it. And she took the oar back."` },
                 `He laughs until he has to hold on to the table. Four people at the next table say the last line along with him. They have heard it before. They would be sorry not to hear it again.`
-            ],
+            ]),
             more: {
-                ask: 'And what happened to him after that?',
-                tell: `"To the HAT?" says Dunstan. "Oh, the hat was fine. It went past here the next morning. My gran waved."`
+                ask: (g) => (g.flag('bishop') === 'truth' ? 'Did your gran tell it to you?' : 'And what happened to him after that?'),
+                tell: (g) => (g.flag('bishop') === 'truth'
+                    ? [{ face: 'soft', content: `"When I was in BED," says Dunstan. "I had a fever. I was in bed the whole of that week, and she sat on the end of it, and she did all the voices." He looks into his mug. "I was so COLD," he says.` }]
+                    : [`"To the HAT?" says Dunstan. "Oh, the hat was fine. It went past here the next morning. My gran waved."`,
+                        `<<"Did you see it?">>\n\n"I was FOUR!" says Dunstan. "I was in BED! I missed the whole THING!" He has never got over it.`])
             }
         },
         {   // 3. Why he loves the night
@@ -39,7 +45,9 @@ export const DUNSTAN = {
             tell: `"It IS a nice bell," says Dunstan. "Me and Pell, we call the hours. He does it like a man who is reading out a bill. I do it so that they know there is somebody UP." He breathes on the bell. "That is all that they want, you know. They wake up, and it is dark, and they don't care if it is two or three. They think, there goes that fool Dunstan. And they turn over."`,
             more: {
                 ask: 'What time is it now?',
-                tell: `"ELEVEN!" shouts Dunstan, before you have finished. "You have to feel an hour in your [[stomach]]. Did Pell say nine? Poor Pell. He has no ear for it."`
+                tell: (g) => (['ten', 'together'].includes(g.flag('rightTime'))
+                    ? `"Ask PELL!" says Dunstan. He holds up his bell. "He has got the candle, and I have got THIS. It takes two of us. I don't know how people do it by themselves."`
+                    : `"ELEVEN!" shouts Dunstan, before you have finished. "You have to feel an hour in your [[stomach]]. Did Pell say nine? Poor Pell. He has no ear for it."`)
             }
         },
         {   // 4. The day under the bell
@@ -124,7 +132,9 @@ export const DUNSTAN = {
     noticed: `Dunstan has seen how you are looking at him. He turns around, to see who it is that you are angry with. There is only a wall there.`,
     wrong: `Dunstan pours half of his drink into yours. He had not known that there was anything wrong.`,
     away: {
-        Pell: `"He is out CALLING," says Dunstan. "Listen!" He holds up a finger, and you both listen, and there is only the rain. "There he goes," says Dunstan. "NINE. What did I tell you?"`,
+        Pell: (g) => (['ten', 'together'].includes(g.flag('rightTime'))
+            ? `"He is out CALLING," says Dunstan. "Listen!" He holds up a finger, and you both listen, and there is only the rain. "There he goes," says Dunstan. "Isn't he GOOD?"`
+            : `"He is out CALLING," says Dunstan. "Listen!" He holds up a finger, and you both listen, and there is only the rain. "There he goes," says Dunstan. "NINE. What did I tell you?"`),
         Hesta: `"Don't SAY it," says Dunstan. "She comes when you say it. And she brings buckets."`
     }
 };

@@ -66,7 +66,7 @@ export const SHOP_ARRIVAL_SCENES = {
           '"One blanket," says a man in the doorway. He is writing it down. "One cup. One cup of water." Then he looks up. "[[Ragnor]]. It\'s my floor that you were bleeding on."',
       },
       {
-        show: "ElizaGrief",
+        show: "ElizaTired",
         content:
           '"He will not charge you," says Eliza. "He only likes to count things. It helps."',
       },
@@ -178,7 +178,25 @@ export const SHOP_ARRIVAL_SCENES = {
       '"Bought that knife as well. I said that it was a bad knife. They said it only had to last the week." He puts the bottle back, and turns it until the label faces the wall.',
       '"You\'re not the first to come back in different," he says. "It\'s the shock. That\'s what people say. So I say it too."',
     ],
-    next: "SalesExplanation",
+    choices: [
+      {
+        text: "He's only telling me half of it",
+        thought: true,
+        next: "SalesExplanation",
+        do: { suspect: { Ragnor: 2 } },
+      },
+      {
+        text: "He sold a dead man a bad knife. I'd turn the label around, too",
+        thought: true,
+        next: "SalesExplanation",
+      },
+      {
+        text: "I don't know what to make of him",
+        thought: true,
+        next: "SalesExplanation",
+        do: { suspect: { Ragnor: 1 } },
+      },
+    ],
   },
 
   SalesExplanation: {
@@ -191,7 +209,7 @@ export const SHOP_ARRIVAL_SCENES = {
         content:
           "\"Potions, if you mean to get hurt. Leather, if you mean to get hurt less. And for thirty gold I'll sell you something better than that knife, because I'm the one who has to look at it.\"",
       },
-      '"You\'ll be asking about the bazaar next," he says. He is not smiling now. "They all ask about the bazaar. The new ones."',
+      '"You\'ll be asking about the bazaar next," he says. He is not smiling now. "Everybody did, for the first week."',
     ],
     choices: [
       { text: "Show me what you have", action: "shop", next: "ShopFirstVisit" },
@@ -234,6 +252,11 @@ export const SHOP_ARRIVAL_SCENES = {
       {
         show: "MerchantRagnor",
         content:
+          '"First it was the [[ground]]," says Ragnor. "A month back. It shook for about as long as it takes to say so. It didn\'t even get a name. We had only just swept up."',
+      },
+      {
+        show: "MerchantRagnor",
+        content:
           '"Then a Weather - [[T\'kr]] came through" says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There was one in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms needs sweeping"',
       },
       {
@@ -243,7 +266,7 @@ export const SHOP_ARRIVAL_SCENES = {
           '"It left a hole in the sky," he says. "The Keeper says that it takes three shards to shut it. One of them is in our own bazaar. I\'d get it myself, if I had the knees."',
       },
       {
-        show: "ElizaTired",
+        show: "ElizaGrief",
         content:
           '"Most people got out. Not all of them." She folds a cloth in half, and then in half again, until it will not go any smaller. "The Keeper is writing everybody down. He has been very kind about it. He came here himself."',
       },
@@ -293,7 +316,7 @@ export const SHOP_ARRIVAL_SCENES = {
           'A young woman is standing in the door of the back room with her arms full of herbs. You do not know how long she has been there. "My daughter," says Ragnor, much more quietly. "[[Eliza]]."',
         when: (g) => !g.flag("rescued"),
       },
-      '"The bazaar did not burn," says Eliza. "That is the strange part. When the sky tore, the market clock began to strike, and it never finished. Everybody who was in there is [[still]] in there. Standing up. With their eyes open."',
+      '"The bazaar did not burn," says Eliza. "That is the strange part. It had stopped already. A month ago the ground shook, and the market clock began to strike, and it never finished. Everybody who was in there is [[still]] in there. Standing up. With their eyes open."',
       {
         art: "HERBS",
         note: "clock",
@@ -307,9 +330,19 @@ export const SHOP_ARRIVAL_SCENES = {
           '"My brother went out for bread. His name is [[Tobin]]. He has a red scarf, because I made him wear it."',
       },
       {
+        show: "ElizaTired",
+        content:
+          "Your sister rings on Wednesdays. Now and then you look at the phone, and you let it ring. ((I'll pick up next time. I will.))",
+      },
+      {
         show: "MerchantRagnor",
         content:
-          "\"And the shard's in there with them,\" says Ragnor. \"You bring that out, and the clock starts, and they all come home. Then it's two more, and that hole shuts for good. That's the job. It's a good job. I'd be proud to have it on my gravestone.\"",
+          "\"And now the shard's in there with them,\" says Ragnor. \"It came down two nights ago, the Keeper says, right through the roof of the great hall. You bring that out. Then it's two more, and that hole shuts for good. That's the job. It's a good job. I'd be proud to have it on my gravestone.\"",
+      },
+      {
+        show: "MerchantRagnor",
+        content:
+          '<<"And will that wake them up?">>\n\nRagnor looks at his daughter, and then he looks at his hands. "I don\'t know," he says. "Nobody does."',
       },
       {
         show: "MerchantRagnor",

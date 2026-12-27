@@ -7,6 +7,7 @@ import gameLogic from './GameLogic.js';
 import { NOTES } from '../data/journal.js';
 import { roll } from '../data/story/tavern/evening.js';
 import { change } from '../systems/House.js';
+import { know } from '../systems/Talking.js';
 
 /** As if you had just come from Ragnor's shop, for the first time. */
 function beginning() {
@@ -44,4 +45,38 @@ export function eveningWithEverybody(room = 'big', burnt = 0) {
     roll(gameLogic, room);
     gameLogic.setFlags({ testRoom: undefined });
     change(gameLogic, { burnt, offer: null });
+}
+
+// ---------------------------------------------------------------- the side quests: just before they begin
+const forget = (...flags) => gameLogic.setFlags(Object.fromEntries(flags.map((f) => [f, undefined])));
+
+/** It is late, everybody is here, and you know the two hour callers a little. */
+export function beforeRightTime() {
+    eveningWithEverybody('big', 8);
+    forget('rightTime', 'rightClue', 'rightQuiet', 'noticedDunstan');
+    for (const id of ['Pell', 'Dunstan']) Object.assign(know(gameLogic, id), { met: true, step: Math.max(2, know(gameLogic, id).step) });
+}
+/** You have seen the bazaar, and something is digging in the square. For the fight there is a better sword. */
+export function beforeTroll() {
+    laterInPartOne();
+    forget('troll', 'trollSlain', 'trollWater', 'trollTar', 'trollChain', 'trollSilence', 'hole', 'potBack', 'ninth', 'buried');
+    gameLogic.addItem('short_sword');
+    gameLogic.heal(999);
+}
+/** The shoe is lying in the lane. Or: it is in your pocket, and you have met the child who counts. */
+export function beforeShoe(pocket = false) {
+    laterInPartOne();
+    forget('shoe', 'shoeAsked', 'shoeSeen', 'childSeen');
+    gameLogic.removeQuest('small_shoe');
+    if (pocket) { gameLogic.setFlags({ shoe: 'bag', childSeen: true }); gameLogic.addItem('small_shoe'); }
+}
+/** Dunstan has told you the story. Or: you have found the other two pieces as well, and you have put them together. */
+export function beforeBishop(together = false) {
+    eveningWithEverybody('big', 4);
+    forget('bishop', 'oarSeen', 'graveMet', 'graveTalk', 'graveSeen');
+    gameLogic.addNote('bishop');
+    if (!together) return;
+    gameLogic.setFlags({ oarSeen: true, graveMet: true, graveTalk: true });
+    for (const id of ['oar', 'hatOff']) gameLogic.addNote(id);
+    gameLogic.linkNotes('hat');
 }

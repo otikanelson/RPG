@@ -12,6 +12,7 @@
  *     choices: [ { text, next, do, when, battle, action, thought, disabled } ],     thought: true = something to think, not to say
  *     people, doors, candle         a room that you can walk through: systems/House.js and ui/RoomView.js
  *     next: 'SceneKey'              where to go when there are no choices
+ *     card: 'journal'               a help card, the first time (data/tutorials.js)
  *   }
  * A line can also change what you see and hear:
  *   { art: 'HANDS_ASH',             main picture, from VISUAL_ASSETS.SCENES
@@ -36,7 +37,9 @@ import gameAudio from './GameAudio.js';
 import { getItem } from '../data/ItemRegistry.js';
 import { meet } from './Encounters.js';
 import { lookOf } from './PlaceLooks.js';
-import { notify, tellMood, tellDifficulty, banner } from '../ui/Effects.js';
+import { notify, tellMood, tellDifficulty, tellDifficultySet, banner } from '../ui/Effects.js';
+import tutorial from '../ui/Tutorial.js';
+import { DIFFICULTIES } from './BattleCalculations.js';
 import { STORY } from '../data/story/part1/index.js';
 import { CHARACTERS } from '../managers/CharacterManager.js';
 import { readAhead } from './PictureLoader.js';
@@ -114,13 +117,16 @@ class DialogueEngine {
             this.onLine?.(words);
             await textManager.type(words);
             if (!live()) return null;
-            if (step.note && gameLogic.addNote(step.note) && gameLogic.has('journal')) notify('Written in your journal');
+            if (step.note && gameLogic.addNote(step.note) && gameLogic.has('journal')) { notify('Written in your journal'); tutorial.show('note'); }
+            if (this.newThing) { this.newThing = false; tutorial.show('bag'); }       // not before you have read where it comes from
             const last = i === texts.length - 1;
             if ((!last || (!choices.length && !scene.doors)) && !picked) {
                 await textManager.continue(scene.end && last ? scene.end : undefined);
                 if (!live()) return null;
             }
         }
+        const card = choices.some((c) => c.thought) ? 'thought' : value(scene.card);
+        if (card) tutorial.show(card);
         if (!choices.length && !scene.doors) return { next: value(scene.next), action: scene.action, game: value(scene.game) };
 
         document.querySelectorAll('.float-text').forEach((old) => old.remove());
@@ -141,6 +147,7 @@ class DialogueEngine {
         const g = gameLogic;
         const { flags, light, shadow, gold, health, harm, heal, over, items, take, xp, discover, objective, achievement, sound, annoy, nudge, remark, suspect, meet: where } = effects;
         if (flags) g.setFlags(flags);
+        if (flags?.difficulty) tellDifficultySet(DIFFICULTIES[flags.difficulty].name);
         if (where) meet(g, where);
         if (annoy) tellMood(g.annoy(annoy));
         if (nudge) tellDifficulty(g.addNudge(nudge));
@@ -161,7 +168,10 @@ class DialogueEngine {
             if (restored) { notify(`+${restored} health`); gameAudio.play('heal'); }
         }
         for (const [id, amount = 1] of items || []) {
-            if (g.addItem(id, amount)) notify(`${getItem(id).name}${amount > 1 ? ` x${amount}` : ''} added`, 'gold');
+            if (g.addItem(id, amount)) {
+                notify(`${getItem(id).name}${amount > 1 ? ` x${amount}` : ''} added`, 'gold');
+                if (getItem(id).type !== 'quest') this.newThing = true;
+            }
         }
         for (const id of take || []) g.removeQuest(id);      // { take: ['arcane_shard'] }: without a message, because the story says who has it now
         if (xp) {

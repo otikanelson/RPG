@@ -7,10 +7,11 @@
  */
 import gameLogic from '../core/GameLogic.js';
 import gameAudio from '../systems/GameAudio.js';
+import tutorial from './Tutorial.js';
 import { NOTES, SECTIONS, FIRST_PAGE, LINKS, TRUST, NOT_YET } from '../data/journal.js';
 
 const $ = (selector) => document.querySelector(selector);
-const FIRST_TRY = 'In the books they put a finger on one line, and then on another one, and they look at them for a long time. I have got two fingers.';
+const FIRST_TRY = 'Erasmus says that you put a finger on one of them, and then on another one, and you look at them for a while. I have got two fingers.';
 
 class Journal {
     /** openPopup comes from core/GameSettings.js, so that only one window is ever open. */
@@ -54,6 +55,7 @@ class Journal {
         gameAudio.play('page');
         this.openPopup('popup5');
         $('#journalPages').scrollTop = 0;
+        if (LINKS.length && gameLogic.notes.list.length >= 4) tutorial.show('pair');
     }
 
     // ---------- putting two notes together

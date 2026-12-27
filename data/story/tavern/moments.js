@@ -1,17 +1,19 @@
 /** moments.js - arriving, standing by the fire, the last candle, and going out again. */
-import { tonight, change, cheer, burn, mark, isHere, part, turnOf } from '../../../systems/House.js';
+import { tonight, change, cheer, burn, mark, did, isHere, part, turnOf } from '../../../systems/House.js';
 import { know } from '../../../systems/Talking.js';
 import { GROUPS, FIRESIDE } from './crowd.js';
 import { PEOPLE } from './people/index.js';
 import { roll, home } from './evening.js';
 import { visitorWaits, corinTonight } from './visitors.js';
+import { greeting } from './extras.js';
+import { canSeeTheOar } from '../part1/missions/bishop.js';
 
 const times = (g, what) => { const m = (g.folk[`count:${what}`] ||= { n: 0 }); m.n += 1; return m.n - 1; };
 const lines = (v) => [v].flat().map((l) => (typeof l === 'string' ? { content: l } : l));
 
 // ---------------------------------------------------------------- the big moments with everybody (crowd.js)
 const speakers = (group) => group.lines.map(([who]) => who).filter(Boolean);
-const ready = (g, group) => !g.folk[`group${group.id}`] && ['supper', 'late'].includes(part(g)) && group.needs.every((w) => isHere(g, w)) && speakers(group).filter((w) => isHere(g, w)).length >= group.least;
+const ready = (g, group) => !g.folk[`group${group.id}`] && (!group.when || group.when(g)) && ['supper', 'late'].includes(part(g)) && group.needs.every((w) => isHere(g, w)) && speakers(group).filter((w) => isHere(g, w)).length >= group.least;
 /** Standing by the fire: one of the big moments, or only the fire. */
 export const fireside = (g) => { const all = GROUPS.filter((x) => ready(g, x)); return all.length ? `Group${turnOf(all, tonight(g).n).id}` : 'TavernFire'; };
 
@@ -29,13 +31,22 @@ const BOOTS = [
     `Somebody takes your boots, and somebody else takes your coat, and you are inside before you have had time to be cold.`
 ];
 
+/** Pell and Dunstan at the end of the evening, before and after The Right Time (part1/missions/right-time.js). */
+const HOURS = {
+    quiet: ` Pell and Dunstan go home together, and neither of them rings anything.`,
+    guessing: ` Pell and Dunstan take their bells, and they go out into the rain, and you can hear them arguing until they are around the corner.`,
+    open: ` Pell and Dunstan have not gone anywhere. They are still standing at the front door with their coats on.`,
+    ten: ` Pell and Dunstan take their bells, and they go out into the rain. They call the same hour, one after the other, and then you can hear them arguing about who was first.`,
+    together: ` Pell and Dunstan take the big bell, one on each side of it, and they go out into the rain. You can hear one of them counting, very quietly, and then the other one.`
+};
+
 export const MOMENTS = {
     /** Coming in from the street. The first time that everybody is home you begin at the front door, with Wren. */
     TavernEnter: {
         music: false,
         do: (g) => { roll(g, tonight(g).n === 0 ? 'door' : 'big'); corinTonight(g); },
         texts: (g) => [turnOf(OUTSIDE, tonight(g).n - 1), ...(tonight(g).n > 1 && !visitorWaits(g) ? [{ art: 'front-door', ambience: ['rain', 'voices'], content: turnOf(BOOTS, tonight(g).n) }] : [])],
-        next: (g) => (visitorWaits(g) ? 'VisitorAsks' : 'TavernHub')
+        next: (g) => (visitorWaits(g) ? 'VisitorAsks' : greeting(g) || 'TavernHub')
     },
     TavernStay: {
         music: false, ambience: ['rain', 'creak'],
@@ -52,6 +63,7 @@ export const MOMENTS = {
         music: false, ambience: ['fire', 'voices'], art: 'fire',
         do: (g) => { cheer(g, 1); },
         texts: (g) => [turnOf(FIRESIDE, times(g, 'fire'))],
+        choices: (g) => (canSeeTheOar(g) ? [{ text: '(Look up at the oar)', next: 'BishopOar' }, { text: '(Get up again)', next: home }] : []),
         next: home
     },
     // ---------------------------------------------------------------- the end of an evening
@@ -60,8 +72,8 @@ export const MOMENTS = {
         do: (g) => { mark(g, 'lastCandle'); change(g, { room: 'big' }); },
         texts: (g) => [
             {
-                content: `People go home the way that a fire goes out, a few at a time, and somebody always comes back to check.${isHere(g, 'Hesta') ? ` It is Hesta. She has got her cloak on again.` : ''}${isHere(g, 'Pell') && isHere(g, 'Dunstan') ? ` Pell and Dunstan take their bells, and they go out into the rain, and you can hear them arguing until they are around the corner.` : ''}`,
-                ...(isHere(g, 'Pell') && isHere(g, 'Dunstan') ? { art: 'lane', cast: ['two-bells'] } : {})
+                content: `People go home the way that a fire goes out, a few at a time, and somebody always comes back to check.${isHere(g, 'Hesta') ? ` It is Hesta. She has got her cloak on again.` : ''}${isHere(g, 'Pell') && isHere(g, 'Dunstan') ? HOURS[did(g, 'bishopNight') ? 'quiet' : g.flag('rightTime')] || HOURS.guessing : ''}`,
+                ...(isHere(g, 'Pell') && isHere(g, 'Dunstan') && g.flag('rightTime') !== 'open' ? { art: 'lane', cast: ['two-bells'] } : {})
             },
             { art: 'boots-fire', content: turnOf([`Osk puts the chairs up on the tables. He leaves yours until last. "Seventeen," he says, and he puts your boots down in front of the fire.`, `Osk has put your boots by the fire without asking for the number. One of them is steaming. He turns it around, so that the other side can have a go.`], tonight(g).n - 1) }
         ],

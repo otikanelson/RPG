@@ -1,7 +1,7 @@
 /**
  * news.js - what people say when something has happened in town, or when you have done something.
  * Each of them says it once, the next time that you sit down with them, and it makes them want to talk longer.
- *   id, when: (g) => true once it has happened, says: { Name: words }
+ *   id, when: (g) => true once it has happened, says: { Name: words }     words can be a function: null means nothing to say
  */
 export const NEWS = [
     // ---------- what came out of a conversation in here
@@ -68,9 +68,66 @@ export const NEWS = [
         }
     },
     {
-        id: 'troll', when: (g) => g.flag('trollSlain'), says: {
+        id: 'rightTen', when: (g) => ['ten', 'together'].includes(g.flag('rightTime')), says: {
+            Isolde: `"They have borrowed one of my candles," says Isolde. "Both of them. They came to the shop together, and they wiped their feet." She holds one up to the light, and she looks along the lines. "I have had to paint nine more of them since," she says. "I don't know what has got into people."`,
+            Nan: `"I had supper on the table when they came in for it," says Nan. "At the SAME TIME. All of them. I had forgotten that it is a thing that can happen."`,
+            Corbet: `"I am down to two and a half," says Corbet. He is looking into his mug with great suspicion. "Now that everybody knows what time it is, she knows it as well."`,
+            Pell: (g) => (g.flag('rightTime') === 'together'
+                ? `"There were forty people in the lane this morning, and all of them were going the same way," says Pell. "I stood there and watched it." He lines up his pencil with his paper. "He asked me if I had a cold," he says. "Because I keep holding up my hands. I said, yes. I have got a very long cold."`
+                : `"Ten," says Pell. "I still can't get over it. I was only ONE out." He lowers his voice. "So was he. But he was out in the wrong direction."`),
+            Dunstan: (g) => (g.flag('rightTime') === 'together'
+                ? `"Pell has got a COLD," says Dunstan. "He has to hold up his hands, to keep them warm. All ten of them, sometimes!" He thinks about it, and then he winks at you. It is such a big wink that three people behind you wink back. "I am not going to say anything," says Dunstan.`
+                : `"It was TEN!" says Dunstan. "I was nearly right! I said eleven, and it was only just before eleven!"`)
+        }
+    },
+    {
+        id: 'rightNine', when: (g) => g.flag('rightTime') === 'nine', says: {
+            Pell: `"I called it by myself last night," says Pell. "Nine o'clock. All the way down Rope Street, and all the way up again." He straightens his paper. "Nobody threw anything," he says. "I waited for a bit. In case."`,
+            Osk: `There is a big bell on the shelf behind the bar, between the bottles. It has been polished. "He hasn't come for it," says Osk.`,
+            Wren: `"His boots aren't on the wall," says Wren. "Dunstan's. I keep the nail free." She sweeps around you. "I heard him in his house. He was singing. He stopped when I knocked."`
+        }
+    },
+    {
+        id: 'rightEleven', when: (g) => g.flag('rightTime') === 'eleven', says: {
+            Dunstan: `"ELEVEN o'clock!" says Dunstan. "I called it four times, last night, because it went so WELL!" He looks at the stool next to him. He has put his hat on it, so that nobody else can have it. "Pell is having an early night," says Dunstan. "He has had a lot of them."`,
+            Nan: `"There's a plate gone cold," says Nan. "He always sat with his face to the wall, and he never left a crumb. I went around with a bowl. He talked to me through the door. He said that he was very well, thank you, and what time was it."`,
+            Wren: `"I found a list in the bucket," says Wren. She takes it out of her sleeve. It has been dried, and folded again. "It's only nines," she says. "All the way down. He did them so NEATLY."`
+        }
+    },
+    {
+        id: 'trollDoor', when: (g) => g.flag('hole') === 'back' || g.flag('troll') === 'gave', says: {
+            Pell: `"I have got a DOOR," says Pell. "I shut it last night. And then I opened it, and I shut it again." He folds his hands. "Dunstan stood outside, and he knocked, and I said, who is it? We did that for about an hour."`,
+            Nan: `"That's my pot," says Nan. She shows it to you, on its hook. It is so big that the kitchen boy could sleep in it, and he has. "It has been LICKED," she says. "I have never seen it so clean. I've shown it to all of them. I said, that is how it's done."`,
+            Hesta: `"I've got my ladder," says Hesta. "It smells of troll. People come down off it a lot quicker."`
+        }
+    },
+    {
+        id: 'trollSold', when: (g) => g.flag('hole') === 'sold', says: {
+            Pell: `"I had to buy a door," says Pell. "From Ragnor. It was a great deal of money. But I have been very lucky." He holds his hands apart, to show you. "It [[fits]]," says Pell. "Exactly. Even the hole for the key."`,
+            Nan: `"There is a pot in Ragnor's window," says Nan. "I looked at it for some time. I said, that is a good pot. And he went red, and he said that I could have it for half." She puts down your bowl. She puts it down quite hard. "HALF," says Nan.`
+        }
+    },
+    {
+        id: 'trollDug', when: (g) => ['gave', 'digging'].includes(g.flag('troll')), says: {
+            Wren: `"You DUG with it?" says Wren. She has got hold of your sleeve. "How does it do the rows? Is it big to small, or is it by color? What does it do with things that are only HALF of something?" She wants to hear all of it, and she wants to hear it in order.`,
+            Garrick: `"They tell me that you went down there with a SHOVEL," says Garrick. "To HELP it." He looks along his barrels. "I had one picked out," he says. "Full of tar. I was going to be magnificent."`,
+            Corbet: `"What did it ask you?" says Corbet. "To let you in? Did it want a penny?" He is only half joking. He has begun to think of it as a colleague.`,
+            Hesta: (g) => (g.flag('troll') === 'gave' ? null : `"It's still there," says Hesta. "I hear that somebody goes past at night, and throws things down to it. Boots, and things. Something to look at." She drinks. "It's me," says Hesta.`)
+        }
+    },
+    {
+        id: 'bishopTruth', when: (g) => g.flag('bishop') === 'truth', says: {
+            Corbet: `"My father always said that he was in such a HURRY," says Corbet. "That was the funny part. He used to do it for us, at supper, with his hand on his hat." He isn't doing it. "He let him off the penny," says Corbet. "I'm glad about that."`,
+            Garrick: `"I went down there on Sunday," says Garrick. "To have a look at my barrel. I took out the stones, and I put them back in again, properly." He clears his throat. "You can't do it badly," he says. "Not when there is a name on it."`,
+            Nan: `"I said that it was the fish," says Nan. "Forty-five years I have been saying that. That he had just had his dinner." She wipes the same place on the table twice. "I take her a bowl now," she says. "She sends it back washed."`,
+            Osk: `Osk has cleaned the oar. He has done all of it except for one place, quite low down on the blade. He has gone around that.`,
+            Pell: `"I don't walk on the outside any more, on the way home," says Pell. "Not when we go by the river." He moves his mug. "I walk on the other side then," he says.`
+        }
+    },
+    {
+        id: 'troll', when: (g) => g.flag('trollSlain') && g.flag('troll') !== 'struck', says: {
             Hesta: `"You got it out of the square. I went and looked," says Hesta. "Nobody has fallen into that hole yet. I give it until Thursday."`,
-            Wren: `"I went and looked in the hole," says Wren. "It's all in ROWS. I've never seen anybody do it that well." She sounds jealous.`,
+            Wren: `"I went and looked in the hole," says Wren. "You can still see where it all was. It was in ROWS. I've never seen anybody do it that well." She sounds jealous.`,
             Garrick: `"Was it BIG?" says Garrick. "The troll? Was it bigger than me?" He waits. "You can say," he says bravely.`
         }
     },

@@ -1,4 +1,8 @@
 /** Pell, an hour caller. Careful, proud, worries. How a person is written: see index.js in this folder. */
+
+/** He knows what time it is, since The Right Time (part1/missions/right-time.js). */
+const solved = (g) => ['ten', 'together'].includes(g.flag('rightTime'));
+
 export const PELL = {
     name: 'Pell', about: 'An hour caller', them: 'him', they: 'He',
     faces: { normal: 'straight', laugh: 'laughing', cross: 'shocked', soft: 'worried' }, stands: 'pell-paper',
@@ -37,7 +41,7 @@ export const PELL = {
             at: ['cards', 'table'],
             start: `"I suppose that you have been wondering what I do," says Pell. You had not been. "People do wonder. They hear it every night of their lives, and they never once ask who it is."`,
             ask: 'So what do you do?',
-            tell: `"I call the hours. You walk about at night, and you shout what time it is," says Pell. "You need a bell, and strong shoes, and it helps if you don't mind being hated. And you need a clock." He looks at the wall for a while. "It stopped a month ago. So now I guess. Dunstan guesses as well. He is always wrong."`,
+            tell: (g) => `"I call the hours. You walk about at night, and you shout what time it is," says Pell. "You need a bell, and strong shoes, and it helps if you don't mind being hated. And you need a clock." He looks at the wall for a while. ${solved(g) ? `"For a month we only guessed," he says. "I don't like to think about it. All of those people, getting up."` : `"It stopped a month ago. So now I guess. Dunstan guesses as well. He is always wrong."`}`,
             more: {
                 ask: 'Do you call all of them?',
                 tell: `"All but one," says Pell. "There is one between three and four that I leave out. I go home, and I have a piece of bread, and I come out again."\n\n((There are no hours between three and four.))\n\n"Nobody has ever complained," he says.`,
@@ -60,7 +64,9 @@ export const PELL = {
         },
         {   // 5. A favor
             at: ['cards', 'table'],
-            start: (g) => `"Can I ask you something? You are allowed to say no," says Pell. He has gone a little pink. "${g.flag('bazaarSeen') ? 'You go in and out of that place' : 'You are going to go into that place'}. You might hear what the time really is. Somebody will, in the end."`,
+            start: (g) => (solved(g)
+                ? `"Can I ask you something? You are allowed to say no," says Pell. He has gone a little pink. "We have got the nights right. It is the DAYS. I have got thirty-one of them, since it stopped, and Dunstan has got thirty-three. ${g.flag('bazaarSeen') ? 'You go in and out of that place' : 'You are going to go into that place'}. You might hear which one it is."`
+                : `"Can I ask you something? You are allowed to say no," says Pell. He has gone a little pink. "${g.flag('bazaarSeen') ? 'You go in and out of that place' : 'You are going to go into that place'}. You might hear what the time really is. Somebody will, in the end."`),
             options: [
                 {
                     text: 'You will be the first to know',
@@ -104,8 +110,8 @@ export const PELL = {
         `"Well," says Pell. "I must not keep you." He turns back to his wall.`
     ],
     busy: `"I have said more than I meant to," says Pell. "I usually do. Come back another night."`,
-    again: [
-        `"It is about nine," says Pell. He thinks about it. "It feels like nine."`,
+    again: (g) => [
+        solved(g) ? `"It is a quarter to eight," says Pell. He has not looked at anything. "I am nearly sure of it. I can't tell you how nice that is."` : `"It is about nine," says Pell. He thinks about it. "It feels like nine."`,
         `"Your seat is free," says Pell. He means his own.`,
         `Pell moves over, and he wipes the place before you sit down in it.`
     ],

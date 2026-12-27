@@ -22,7 +22,8 @@ export const GOODBYES = [
         nights: [{
             look: (g) => [
                 `Wren has got your boots in her hands. They are both yours. She has found the other one. "It was on a goat," she says. She has polished them.`,
-                ...(g.flag('wrenButton') === 'shelf' ? [`She looks at your feet, and she looks at your coat, at the place where there is only a thread. Then she takes your hand, and she puts the button into it. "You didn't ask for it," says Wren. She sounds cross. "I waited, and I waited."`] : [])
+                ...(g.flag('wrenButton') === 'shelf' ? [`She looks at your feet, and she looks at your coat, at the place where there is only a thread. Then she takes your hand, and she puts the button into it. "You didn't ask for it," says Wren. She sounds cross. "I waited, and I waited."`] : []),
+                ...(g.flag('shoe') === 'shelf' ? [`There is an empty place at the front of her shelf, a very small one, with a line of chalk around it. "Somebody ASKED me for something," says Wren. "She had her coat done up all wrong. She didn't even say what it was for." She looks at the place as if it were a prize.`] : [])
             ],
             choices: [
                 { text: 'Keep my number for me', tell: `"Seventeen," says Wren. She has already drawn a line of chalk around the nail. "They can put their boots on the FLOOR," she says.` },
@@ -34,7 +35,10 @@ export const GOODBYES = [
     bye('Dunstan', 'big', 'floor', {
         when: (g) => met(g, 'Dunstan'), doing: 'Not shouting', cast: ['dunstan-straight'], seen: ['dunstan-bell'],
         nights: [{
-            look: `Dunstan doesn't shout. He comes over, and he picks you up, right off the floor, and he holds on to you for a moment. Then he puts you down again, slowly, the way that you put down something that belongs to you. "Not new any more," says Dunstan.`,
+            look: (g) => [
+                `Dunstan doesn't shout. He comes over, and he picks you up, right off the floor, and he holds on to you for a moment. Then he puts you down again, slowly, the way that you put down something that belongs to you. "Not new any more," says Dunstan.`,
+                ...(g.flag('rightTime') === 'nine' ? [`He has got his bell with him. "HE came and got me," says Dunstan. "He stood outside my window, and he called TWELVE. In the middle of the morning! I had to go out and TELL him."`] : [])
+            ],
             choices: [
                 { text: 'One more dance', cast: ['dunstan-dance'], tell: `"With HER," says Dunstan. He gets the chair, and he puts one of her arms on your shoulder. You go around twice, very carefully. Somebody moves the lamp. When you bring her back he says that she will be impossible for days.` },
                 { text: '(Tap him on the arm, and wave)', when: (g) => g.flag('noticedDunstan'), tell: `You don't say it out loud. You make sure that he is looking, and you wave, quite small. Dunstan looks at your hand. He puts up his own, and he waves back in exactly the same way. It is the quietest thing that has ever happened in this room.` }
@@ -46,6 +50,7 @@ export const GOODBYES = [
         when: (g) => met(g, 'Pell'), doing: 'He has written something down', cast: ['pell-paper'],
         nights: [{
             look: (g) => [
+                ...(g.flag('rightTime') === 'eleven' ? [`Pell is sitting next to an open door, with his face to the wall. Dunstan has carried him the last bit of the way, so that he couldn't turn around. "I was not going to stay," says Pell. He has put his mug exactly in the middle.`] : []),
                 `Pell has got a very small piece of paper for you, and he has folded it twice. "It is the time," he says. "A right one. I went and stood under it, and I waited until it struck, and then I wrote it down." He gives it to you with both hands. "It will be wrong by now, of course. But it was right."`,
                 ...(g.flag('pellFirst') ? [`"You said that I would be the first to know," says Pell. He has gone a little pink. "I was. We both were. We were standing next to each other, and neither of us has said which of us was nearer." He looks across at Dunstan. "I don't believe that I will bring it up," he says.`] : [])
             ],

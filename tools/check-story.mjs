@@ -203,12 +203,26 @@ function nights(n) {
         g.tally.defeats = rand([0, 6]);
         if (g.flag('erasmus')) g.addItem('journal');
         for (const id of ['others', 'liar', 'swordGirl', 'ninth', 'list']) if (Math.random() < 0.6) g.addNote(id);
+        // The side quests, somewhere in the middle.
+        if (Math.random() < 0.5) g.setFlags({ troll: 'heard', trollWater: true, bazaarSeen: true, trollSlain: false });
+        else if (Math.random() < 0.4) g.setFlags(rand([{ troll: 'struck', trollSlain: true, hole: 'sold' }, { troll: 'fought', trollSlain: true, hole: 'back', potBack: true }, { troll: 'gave', potBack: true, trollSlain: false }, { troll: 'digging', trollSlain: false }]));
+        if (Math.random() < 0.5) { g.setFlags({ shoe: 'bag' }); g.addItem('small_shoe'); } else if (Math.random() < 0.3) g.setFlags({ shoe: 'shelf' });
+        if (Math.random() < 0.6) { g.addNote('bishop'); g.setFlags({ bishop: rand([undefined, 'told', 'silent', 'truth', 'joke']) }); }
+        if (Math.random() < 0.3) g.setFlags({ rightTime: rand(['heard', 'ten', 'nine', 'eleven', 'together']) });
         g.stats.gold = rand([0, 30, 500, 500]);
         if (Math.random() < 0.2) g.flags.pellShoes = rand(['left', 'right', 'both']);
         if (Math.random() < 0.1) for (const name of ["Erasmus", "Nan", "Pell", "Dunstan", "Corbet", "Sir Emmerich", "Tam Voll", "Garrick", "Hesta", "Osk", "Maud", "Wren", "Isolde"]) g.suspect({ [name]: 2 });
         let key = g.flag('tavernSeen') ? 'TavernEnter' : 'TavernArrival';
+        // Now and then it begins outside, with one of the side quests.
+        if (Math.random() < 0.2) {
+            g.setFlags({ bishop: undefined, graveMet: true, troll: undefined, trollSlain: false, trollWater: false });
+            for (const id of ['oar', 'hatOff']) g.addNote(id);
+            g.linkNotes('hat');
+            key = rand(['FishSteps', 'BishopGrave', 'TrollHesta', 'TrollDig', 'LaneShoe', 'ChildShoe']);
+        }
         for (let step = 0; step < 900; step++) {
             if (key === 'EndSequence') break;
+            if (['SquareRevisit', 'LeavingShop', 'BazaarWalk'].includes(key)) key = 'TavernEnter';
             const scene = STORY[key];
             if (!scene) throw new Error(`Dead link: ${key}`);
             reached.add(key);
@@ -240,19 +254,20 @@ function nights(n) {
             for (const c of choices) {
                 const next = c.next && value(c.next);
                 if (c.next && !STORY[next]) throw new Error(`${key}: "${value(c.text)}" goes nowhere (${next})`);
-                if (!c.next && !c.action) throw new Error(`${key}: "${value(c.text)}" does nothing`);
+                if (!c.next && !c.action && !c.battle) throw new Error(`${key}: "${value(c.text)}" does nothing`);
             }
             if (!choices.length) { key = value(scene.next); if (!key) throw new Error(`${key} ends without a next scene`); continue; }
             let pool = choices.filter((c) => c.action !== 'map' && !c.battle && !/^(MonsterBattle|AlleyRevisit)$/.test(value(c.next)));
             if (kind !== 'random' && Math.random() < 0.85) {
-                const want = kind === 'merry' ? /^(Drink|TavernDrinks|TavernRound|Group|Act_dance|DartsWho|DartsOver|LongFace|Act_longface|Act_darts|TavernFire)/ : /^(Tavern[A-Z][a-z]+(Tell|More|Next|Hard|Link|Option|Talk|Away|Drink|Sorry)|Talk|Act_|Tavern(Pell|Dunstan|Nan|Corbet|Emmerich|Tam|Garrick|Hesta|Erasmus|Osk|Maud|Wren|Isolde)$|Erasmus|TheNail)/;
+                const want = kind === 'merry' ? /^(Drink|TavernDrinks|TavernRound|Group|Act_dance|DartsWho|DartsOver|LongFace|Act_longface|Act_darts|TavernFire)/ : /^(Tavern[A-Z][a-z]+(Tell|More|Next|Hard|Link|Option|Talk|Away|Drink|Sorry)|Talk|Act_|Tavern(Pell|Dunstan|Nan|Corbet|Emmerich|Tam|Garrick|Hesta|Erasmus|Osk|Maud|Wren|Isolde)$|Erasmus|TheNail|Act_hour|RightTime|Troll|Shoe|Bishop)/;
                 const keen = pool.filter((c) => (c.thought ? c.do?.suspect : want.test(value(c.next)) && c.next !== home));
                 if (keen.length) pool = keen;
             }
             const c = rand(pool.length ? pool : choices.filter((x) => x.action !== 'map'));
+            if (!c) throw new Error(`Stuck: ${key}`);
             engine.apply(c.do);
             playGame(c);
-            key = value(c.next);
+            key = c.battle ? value(c.battle).win : value(c.next);
             if (key === 'TavernEnter' || key === 'TavernStay') evenings += 1;
             // Now and then somebody finishes Part 1 from here.
             if (kind === 'last' && step > 300 && key === 'TavernHub' && g.flag('tavern')?.level !== 'goodbye') key = 'LastDrink';

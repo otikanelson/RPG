@@ -19,6 +19,8 @@ export const TAVERN_NOTES = {
     bridgeBoy: { in: 'people', text: 'Corbet let a boy over the bridge at night. He had a helmet that came down over his ears, and a mustache made of soot. He paid with a spoon.' },
     warning: { in: 'people', text: 'The man whose body this is went to Eliza before he went to the Keeper. He was crying. He asked her to tell the next ones not to go to him. She has never told anybody.' },
     carried: { in: 'people', text: 'Hesta has carried three of them. The Keeper finds them, and he always knows the name. Before her there was an old man who did it, and his back went.' },
+    oar: { in: 'people', text: 'There is an old oar over the fireplace in the tavern. Low down on the blade there are scratches, four of them, and then four more. My fingers are much too wide for them.' },
+    hatOff: { in: 'people', text: 'The Bishop took his hat off for two things: to sleep, and to swim. His housekeeper told me. She still brings him flowers.' },
     // ---------- me
     thursday: { in: 'me', text: 'He used to come to the tavern every Thursday. No onions. He paid for two suppers, and he only ever ate one.' }
 };
@@ -49,7 +51,7 @@ export const LINKS = [
         id: 'swim', notes: ['liar', 'bishop'],
         thought: "Two people in this town have been for a long, cold swim. One of them says that he can't swim. The other one went in hat first. Dunstan's gran was there.",
         who: 'Dunstan', ask: 'Could the Bishop swim?',
-        tell: `"Could he SWIM?" says Dunstan. He is watching your mouth, to see if there is any more of it. "My gran said, like an otter. My grandfather said, like a stone. They were married for fifty years, and they never agreed about it." He looks into his mug. "All that came up was the hat," he says. "You would expect a man to come back for his hat."`
+        tell: (g) => (g.flag('bishop') === 'truth' ? `"Yes," says Dunstan. It is quite a small yes. "He COULD, you know."` : `"Could he SWIM?" says Dunstan. He is watching your mouth, to see if there is any more of it. "My gran said, like an otter. My grandfather said, like a stone. They were married for fifty years, and they never agreed about it." He looks into his mug. "All that came up was the hat," he says. "You would expect a man to come back for his hat."`)
     },
     {
         id: 'ninth', notes: ['swordGirl', 'ninth'],
@@ -68,6 +70,20 @@ export const LINKS = [
             `Hesta puts down whatever she was doing. She looks to see who is near. "Three," she says. "I don't know about before that. There was an old man who used to do it, and his back went."`,
             { note: 'carried', content: `"The Keeper finds them. He is out in all weathers, looking," says Hesta. "He takes the head, and I take the feet. He shuts their eyes, and he always knows the name." She pulls at a thread on her glove. "They were cold already, every one of them. If that is what you are asking." She looks at the thread. "I hope that is what you were asking," she says.` }
         ]
+    },
+    {   // asked in the shop: data/story/part1/shop.js
+        id: 'thumb', notes: ['body', 'dead'],
+        thought: "It was lent to me, Imdall says. He was dead, Hesta says. Neither of them has said who he was. But somebody in this town tied up that thumb, and did it well.",
+        who: 'Eliza', ask: 'Did you tie up this thumb?'
+    },
+    {   // asked in front of the great hall: data/story/part1/shard-chamber.js
+        id: 'bakery', notes: ['clock', 'falling'],
+        thought: 'It has been a month, and it is still falling. Sylas said "for some of them". He has got a very exact way of being vague.',
+        who: 'Sylas', ask: "You go to the bakery, don't you?"
+    },
+    {   // what the player can do with it: data/story/part1/missions/bishop.js
+        id: 'hat', notes: ['oar', 'hatOff'],
+        thought: "The hat went in first because he took it off. And when she pulled the oar back, it was heavy."
     },
     {
         id: 'warned', notes: ['liar', 'warning'],

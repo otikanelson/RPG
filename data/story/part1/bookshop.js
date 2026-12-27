@@ -6,7 +6,9 @@ export const BOOKSHOP_SCENES = {
   // Your last evening at home. What the player should know by the end of it:
   //   who you are    somebody ordinary on the way home, who left the kitchen light on
   //   why you go in  the last bus is gone and it is raining
-  //   (Now and then, later on, you think about home again: the light, the bus, the walk, the toast. Ordinary things.)
+  //   what you do    the lost property office at the bus station
+  //   (Now and then, later on, you think about home again. Ordinary things. Each of them comes once, or twice at the most,
+  //   and it has to be exact, because later in the story he starts to mix them up. The list: claude/ideas-to-check.md, part 2)
   //   what is wrong  this shop was never here before, and it has been expecting you
   // Lines marked PICTURE are waiting for their own picture. Until then they borrow one.
   Prologue: {
@@ -29,12 +31,12 @@ export const BOOKSHOP_SCENES = {
       {
         art: "SHOP_STREET",
         content:
-          "There is a book in your bag, wrapped in a plastic one because of the rain. It is a murder mystery. They nearly always are. You have forty pages to go, and you have been saving them for tonight. You are almost sure that it was the doctor.",
+          "You work in the lost property office at the bus station. You write a label for everything that people leave behind, and you keep it for three months, and almost nobody ever comes. Tonight you were writing a label for an umbrella, and you missed the last bus, [[from a bus station]].",
       },
       {
         art: "SHOP_DOOR",
         content:
-          "You have walked down this street for years. There is a pharmacy, and then there is a laundrette. Tonight there is a door between them.",
+          "You have walked down this street for years. There is a pharmacy, and then there is a laundrette. Tonight there is a door between them. The rain has got into the paint on the sign, and you can only read BOOKS.",
       },
       {
         sound: "bell",
@@ -44,7 +46,7 @@ export const BOOKSHOP_SCENES = {
       {
         art: "SHOP_COUNTER",
         content:
-          "The store is called The Last Page. There is nobody behind the counter. A lamp is on, and beside it is a cup of tea, still steaming, with a skin on it as though it has been there for days.",
+          "There is nobody behind the counter. A lamp is on, and beside it is a cup of tea, still steaming, with a skin on it as though it has been there for days.",
       },
       {
         sound: "page",
@@ -62,11 +64,7 @@ export const BOOKSHOP_SCENES = {
     art: "SHOP_INSIDE",
     texts: (g) => [
       g.flag("sawCounter") || g.flag("sawShelves") || g.flag("sawWindow") ?
-        {
-          sound: "page",
-          content:
-            "The rain has not let up. Behind the shelves, another page turns.",
-        }
+        "The rain has not let up. Your coat has made a puddle on the floor. You move a little to one side, as if it might be somebody else's."
       : "It is a long, narrow shop, and the shelves go up until you can't see them any more. It smells of old paper and wet coats, although yours is the only coat. There is one chair, by the window, and it has been pulled out ready. You only have to wait for the rain.",
     ],
     choices: [
@@ -97,7 +95,7 @@ export const BOOKSHOP_SCENES = {
     do: { flags: { sawCounter: true } },
     texts: [
       "Beside the tea there is a saucer full of buttons. Shirt buttons, coat buttons, and small ones shaped like ducks. The one on top still has its thread.",
-      "A card leans against the lamp. It says [[Back soon]], in small, patient handwriting. The card has gone yellow.",
+      "A card leans against the lamp. It says [[Back soon]]. The card has gone yellow.",
       "You look at the tea again. There is less of it.",
     ],
     next: "BookshopLook",
@@ -113,9 +111,9 @@ export const BOOKSHOP_SCENES = {
       {
         sound: "page",
         content:
-          "It is a mystery, and it is one that you haven't read. There is a body in the library before you have even finished the first page. You have one rule, and it is that you never look at the end. You look at the end. The last page has been cut out.",
+          "It is a mystery, and it is one that you haven't read. There can't be many of those. There is a body in the library before you have even finished the first page. You have one rule, and it is that you never look at the end. You look at the end. The last page has been cut out.",
       },
-      "It was done with care, and something very sharp. You try the next book, and the one after it. They all stop in the middle of a sentence, just before somebody says who did it.",
+      "It was done with care, and something very sharp. You put the book back where it was.",
     ],
     next: "BookshopLook",
   },
@@ -124,11 +122,11 @@ export const BOOKSHOP_SCENES = {
     place: SHOP,
     music: false,
     ambience: ["rain"],
-    art: "NIGHT_BUS",
+    art: "SHOP_STREET",
     do: { flags: { sawWindow: true } },
     texts: [
-      "The last bus goes past. It is the one you missed a quarter of an hour ago. Somebody has changed one letter on the sign.",
-      "Every seat is taken. Nobody on it is talking, and [[all of them are looking at the shop]].",
+      "There is nobody in the street. The rain is coming down past the lamp, and a cat is going home, close to the wall, the way that they do.",
+      "It gets as far as the door of the shop, and it stops. Then it goes out into the road, into the rain, and [[all the way around]].",
     ],
     next: "BookshopLook",
   },
@@ -150,16 +148,17 @@ export const BOOKSHOP_SCENES = {
         art: "BOOK_OPEN",
         sound: "page",
         content:
-          "The left page is empty. The right page is full, line after line in a small, patient hand, and you have read half of it before you understand that it is a list of [[names]].",
+          "The left page is empty. The right page is full, line after line in a small, patient hand, down to about the middle, and you have read half of it before you understand that it is a list of [[names]].",
       },
       {
         art: "BOOK_OPEN",
         content:
-          "You know some of them. The woman who used to run the pharmacy. A boy from your school, whose family moved away one summer and never said where.",
+          "You know some of them. The woman who used to run the pharmacy. She kept sweets under the counter, for children who had to wait. ((Lemon ones.))",
       },
       {
         art: "BOOK_OPEN",
-        content: "The last one is yours. [[The ink is still wet.]]",
+        content:
+          "And a boy from your school. When you were nine you broke a window, and they said that it was him. That summer his family moved away, and they never said where. ((I never told anybody.))",
       },
       // PICTURE: the shop window with the raindrops stopped in the air
       {
@@ -229,7 +228,7 @@ export const BOOKSHOP_SCENES = {
     art: "VOID",
     texts: [
       "You fall for a long time. There is no wind. There is only the sense of a great many people standing very close to you in the dark, being quiet so as not to frighten you.",
-      "((The kitchen light. I should have turned it off.)) You try to hear your mother say so, and it takes you a moment to find her.",
+      "((My bag. I've left my bag in there.)) Somebody is going to have to write a label for it.",
       {
         voice: "?",
         content:

@@ -37,7 +37,7 @@ const freshState = () => ({
     browsed: 0,                                  // times the shop was opened and nothing was bought
     nudge: 0,                                    // small difficulty change from the casual questions
     encounter: { monster: null, to: null },      // what has found you on the road
-    roads: { quiet: 0, met: 0, justMet: false, rare: false },
+    roads: { quiet: 0, met: 0, justMet: false, rare: false, safe: 0 },
     notes: { list: [], seen: 0, linked: [] },    // what the journal has in it, and which notes were put together: data/journal.js
     folk: {},                                    // the people in the tavern: how well you know each one (systems/Talking.js)
     suspicion: {},                               // what you think of people, 0 to 4. Only the player changes it

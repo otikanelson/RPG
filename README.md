@@ -20,11 +20,12 @@ A horror role-playing game in the browser. No build step: open it with any small
 | Ragnor, Eliza and Corin in the tavern | `data/story/tavern/visitors.js`, `acts/visitors.js` |
 | the last drink before the East Gate | `data/story/tavern/last-drink.js` |
 | **the pictures of the tavern** | `data/story/tavern/pictures.js` (see below) |
-| a quest or a secret inside the tavern | `data/story/tavern/extras.js` |
+| a quest or a secret that also happens in the tavern | one file in `data/story/part1/missions/`, and its name in the list in `data/story/tavern/extras.js` |
 | what people in the tavern say about news | `data/story/tavern/news.js` |
 | which two notes in the journal belong together | `data/story/tavern/notes.js` |
 | what the player notices on the road | `data/story/road.js` |
 | the notes in the journal | `data/journal.js` |
+| the small help cards | `data/tutorials.js` |
 | a monster: its words, health and moves | `data/monsters/` |
 | which monster can find you on the road | `data/encounters.js` |
 | weapons, armor, potions and prices | `data/ItemRegistry.js` |
@@ -44,8 +45,9 @@ player thinks something. The game gives them their own color.
 
 ## Adding a mission
 
-1. Make a new file in `data/story/part1/missions/`. Copy a short one, such as `troll.js`, to start.
-2. Add it to the two lists in `data/story/part1/index.js`.
+1. Make a new file in `data/story/part1/missions/`. Copy a short one, such as `hounds.js`, to start.
+2. Add it to the two lists in `data/story/part1/index.js`. If something of it also happens in the tavern, add it to the list in
+   `data/story/tavern/extras.js` instead. `right-time.js` is a good example.
 3. Run the first check below.
 
 ## Putting in a picture for the tavern
@@ -68,7 +70,7 @@ What you start with is in `core/TestStart.js`.
 
 The round arrow in the top bar is the **rewind**: a list of the conversations that you have had. Click on one, and you are back
 there, with everything as it was. The key B goes back one conversation. In the test it can also jump to any evening, any person
-and step, anything that somebody is doing, any talk between two people, the visitors, Imdall, and the last drink. In the real game you can turn the rewind on in Settings.
+and step, anything that somebody is doing, any talk between two people, the visitors, the four side quests, Imdall, and the last drink. In the real game you can turn the rewind on in Settings.
 
 ## Checks (they need Node.js)
 

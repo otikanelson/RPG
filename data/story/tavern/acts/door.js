@@ -1,6 +1,9 @@
 /** By the front door: Wren and the boots, Isolde who goes home early, and the two hour callers on their way out. */
 import { know } from '../../../../systems/Talking.js';
 
+/** As long as nobody knows what time it is. */
+const guessing = (g) => !['ten', 'together'].includes(g.flag('rightTime'));
+
 export const AT_THE_DOOR = [
     {
         id: 'boots', who: ['Wren'], room: 'door', spot: 'wall', parts: ['early'], weight: 4,
@@ -70,7 +73,26 @@ export const AT_THE_DOOR = [
             Dunstan: { text: 'Carry the big bell for Dunstan', tell: [`It is like carrying a calf. Pell has gone ahead with the lantern, and Dunstan walks next to the bell, to keep it company.`, `You take the bell. You know by now where to hold it, so that it keeps its mouth shut.`] }
         },
         nights: [
+            {   // after The Right Time (part1/missions/right-time.js)
+                when: (g) => g.flag('rightTime') === 'ten',
+                look: `There is a candle in Pell's lantern with thin red lines on it. "Isolde has lent it to us," says Pell. "It is coming up to nine. We both say so."\n\n"But I say it FIRST tonight!" says Dunstan. "HE was first last night!"`,
+                choices: [
+                    { text: 'Say it at the same time', tell: `They look at each other. You can see that it has never come up. "At the same TIME?" says Dunstan.\n\n"We would have to practice," says Pell. He takes out his pencil.` },
+                    { text: 'Who was closer, in the end?', tell: `"I was," say both of them.` }
+                ],
+                again: `"One," says Pell. "Two. On three." They both say it on two.`
+            },
             {
+                when: (g) => g.flag('rightTime') === 'together',
+                look: `Pell has got one of Isolde's candles in his lantern, and he is counting the lines under his breath. Then he holds up his fingers, close to his chest, as if they were cold. Dunstan looks at them. "NINE!" shouts Dunstan. They haven't gone out yet. In the big room three people get up and put on their coats.`,
+                choices: [
+                    { text: '(Nod to Pell)', tell: `Pell does something to his gloves. "He has always been the louder one," says Pell. "I am only saving my throat."` },
+                    { text: '(Wave to Dunstan)', cheer: 4, tell: `Dunstan waves back with the bell. It is a mistake, indoors. Somewhere upstairs a baby starts to cry, and somebody else starts to sing to it, and it takes a while before it is quiet again.` }
+                ],
+                again: `Dunstan is doing up Pell's top button for him. Pell is holding the candle, so that he can see it.`
+            },
+            {
+                when: guessing,
                 look: [
                     `There is a great deal of coat in the doorway. Pell has got a small bell, and a lantern, and a list. Dunstan has got a bell as big as a bucket, and somebody else's hat.`,
                     `"It is about nine," says Pell.\n\n"It is ELEVEN!" says Dunstan.\n\n"Then we will do both," says Pell, "like last night."`
@@ -83,6 +105,7 @@ export const AT_THE_DOOR = [
                 again: `They have got as far as the step. "After you," says Pell. "No, after YOU," says Dunstan. They get stuck.`
             },
             {
+                when: guessing,
                 look: `They have both got their coats on, and they are not going out. Dunstan has put the lantern down on the step, and the two of them are looking at the rain. It is coming down so hard that it is jumping back up.`,
                 choices: [
                     { text: 'It will stop in a minute', tell: `"That is what you said last night," says Dunstan.\n\n<<"No, I didn't.">>\n\n"SOMEBODY did," says Dunstan. "And he was wrong, too."` },

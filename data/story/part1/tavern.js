@@ -88,6 +88,7 @@ export const TAVERN_IN_PART_1 = {
     show: "Erasmus",
     music: false,
     ambience: ["fire"],
+    card: "journal",
     texts: (g) => [
       {
         sound: "pen",
@@ -144,6 +145,11 @@ export const TAVERN_IN_PART_1 = {
         when: (g) => g.flag("ninth") && !g.flag("askedSword"),
       },
       {
+        text: "Does nobody else find all of this strange?",
+        next: "ErasmusStrange",
+        when: (g) => g.flag("askedWeather") && !g.flag("askedStrange"),
+      },
+      {
         text: "I'll take that journal",
         next: "ErasmusJournal",
         when: (g) => !g.has("journal"),
@@ -171,6 +177,27 @@ export const TAVERN_IN_PART_1 = {
         ambience: ["fire", "wind"],
         content:
           '"There are people who believe that they were somebody\'s [[children]]," says Erasmus.\n\n<<"Whose?">>\n\n"I said that there are people who believe it," says Erasmus. He opens his book again, and he finds his place. It is some time before he turns the page.',
+      },
+    ],
+    next: "ErasmusAsk",
+  },
+
+  ErasmusStrange: {
+    at: "DROWNED_LANTERN",
+    show: "Erasmus",
+    music: false,
+    ambience: ["fire", "creak"],
+    do: { flags: { askedStrange: true } },
+    texts: [
+      {
+        show: "ErasmusSkeptical",
+        content:
+          '"Everybody does," says Erasmus. "[[Once.]]" He takes off his glasses, and he cleans them on his sleeve, and he puts them on again.',
+      },
+      {
+        show: "ErasmusWarning",
+        content:
+          '"I have got a book about that somewhere," he says. He looks along the pile, and he puts his finger on one of them. There is a strip of paper in it, close to the end. He looks at it for a while. "I was going to tell you what it says," says Erasmus.',
       },
     ],
     next: "ErasmusAsk",
