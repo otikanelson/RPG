@@ -35,57 +35,57 @@ export const SHADOW_BEAST_DATA = {
         "There is nothing left on the stones. You stand there for a while with your weapon in your hand, feeling as if you had walked in on something."
     ],
     
-    // Monster attack dialogues (when monster attacks player)
-    attacks: {
-        sword: {
-            lunge: "The shadow beast stretches impossibly, its form elongating as it launches a strike toward you with claws of pure darkness.",
-            slash: "The creature's limbs become razor-sharp blades of shadow, whirling toward you in a deadly arc.",
-            engulf: "The beast's form expands, threatening to surround and consume you in its inky darkness.",
-            phase: "The shadow beast seems to dissolve, only to reform instantly beside you, striking from your blind spot."
-        },
-        axe: {
-            lunge: "The shadow creature darts forward, its form compressing into a spear-like projection aimed at your chest as you grip your axe tighter.",
-            slash: "Tendrils of darkness whip toward you, threatening to disarm you as you ready your axe to counter.",
-            engulf: "The shadow beast expands like a tide of darkness, forcing you to swing your axe in wide arcs to keep it at bay.",
-            phase: "The creature dissolves into the floor, reappearing behind you as you pivot your axe to defend."
-        },
-        dagger: {
-            lunge: "The shadow beast extends impossibly as your dagger glints in the dim light, its form becoming a lance of pure darkness.",
-            slash: "Bladed shadows slice through the air toward you, testing the limits of your dagger's reach and your reflexes.",
-            engulf: "The creature becomes a swirling vortex of darkness, forcing you to dance around its edges with your dagger at the ready.",
-            phase: "The beast seems to evaporate, rematerializing within striking distance as you prepare your dagger."
-        }
-    },
-    
-    // Monster defense dialogues (when monster defends against player attacks)
-    defends: {
-        sword: {
-            dissipate: "Your sword passes through the beast as it temporarily loses cohesion, its form becoming mist-like before resolidifying.",
-            absorb: "The shadow beast seems to absorb the impact of your sword, the darkness swallowing the energy of your strike.",
-            counter: "As your sword connects, tendrils of darkness wrap around the blade, threatening to pull it from your grasp.",
-            reflect: "The creature's surface hardens momentarily, deflecting your sword strike in an unexpected direction."
-        },
-        axe: {
-            dissipate: "Your axe swings through temporarily insubstantial shadow, the beast's form splitting and reforming around your weapon.",
-            absorb: "The creature's mass seems to accept the blow of your axe, the darkness deforming but quickly recovering.",
-            counter: "The shadow beast flows around your axe strike, using your momentum to position itself for a counterattack.",
-            reflect: "Your axe meets unexpected resistance as the shadow briefly crystallizes, deflecting your powerful blow."
-        },
-        dagger: {
-            dissipate: "Your precise strike misses as the beast's form becomes smoke-like, your dagger finding no substance to cut.",
-            absorb: "The shadow simply accepts your dagger's penetration, closing around it like water around a stone.",
-            counter: "As your dagger strikes, the shadow beast's form wraps around your arm, threatening to pull you off balance.",
-            reflect: "The creature's surface becomes mirror-like where your dagger strikes, turning your precision against you."
-        }
-    },
-    
-    // Monster magic dialogues
+    attacks: { any: {
+        lunge: [
+            'One arm gets longer. It gets thinner as well, until it is hardly more than a line in the air, and the end of the line is moving towards your chest.',
+            'It pulls all of itself into one long finger. The rest of it is almost gone. The finger is pointing at your heart, and it is very steady.'
+        ],
+        slash: [
+            'Both of its arms go up, and they grow together into one blade, as long as a door. It holds the blade over its head for a moment. Even a shadow can be heavy.',
+            'It stands up as tall as the houses. All the darkness in it runs up into its fists, and the fists are above you now, and they stop going up.'
+        ],
+        engulf: [
+            'It opens out like a cloak. One side of it goes around you on the left, and the other side goes around you on the right, and they are looking for each other.',
+            'The dark comes in along the ground, from every side at once. There is still a bit of light where you are standing. It is getting smaller.'
+        ],
+        phase: [
+            'It falls flat on the road, and then the shadow begins to go around you in a circle, quite fast. Arms are coming up out of all of it.',
+            'It is gone. There is a ring of darkness on the stones, with you in the middle, and the edge of it has started to swing.'
+        ]
+    } },
+    defends: { any: {
+        dissipate: [
+            'It falls apart into smoke, and comes back a step further to the left. Then it does it again, to the right. It is never whole for longer than a blink.',
+            'It is there, and it isn\'t, and it is there again, somewhere else. If you raise your arm first, it will have moved by the time that it comes down.'
+        ],
+        absorb: [
+            'Holes open in it, and close, and open in other places. You can see the road through them. Wherever you look, that is where the hole is.',
+            'It runs like water in a tilted dish, from one side of itself to the other. There is always some of it in front of you. It is never the same part for long.'
+        ],
+        counter: [
+            'It folds one long arm across itself, bent like a roof. A swing will only slide down it. Behind the elbow, in a place about as wide as a coin, you can see something red.',
+            'It turns its side to you, all slopes and edges, with nothing flat to hit. There is one thin crack between its arm and its ribs, and the crack stays where it is.'
+        ],
+        reflect: [
+            'The darkness sets, like ice on a bucket. It stands quite still behind it. You tap it with the point of your weapon, and it doesn\'t leave a mark.',
+            'It goes hard all over, and it shines, and you can see your own face in it. There is no crack in it anywhere. It would have to be broken like a window.'
+        ]
+    } },
     magics: {
-        selfBuff: "The shadow beast draws power from the surrounding darkness, its form growing larger and more substantial.",
-        attackBuff: "A cold aura emanates from the creature as it taps into deeper shadow magic, its eyes burning with increased malevolence.",
-        playerDebuff: "Tendrils of shadow reach out to touch you, their cold contact seeming to drain your energy and slow your movements."
+        selfBuff: [
+            'It has turned away from you, towards the darkest corner, and it is drinking. The wounds are closing. It is not a quick drinker.',
+            'All the small shadows in the road begin to crawl towards it. It has put its arms down to let them climb up. They are not all there yet.'
+        ],
+        attackBuff: [
+            'It breathes in, and it goes on breathing in. The red in its eyes is getting brighter. It has forgotten about its hands.',
+            'It stands with its head back, and it gets a little taller, and a little taller. It isn\'t finished. It isn\'t looking at you.'
+        ],
+        playerDebuff: [
+            'It has put one hand down on YOUR shadow. You feel it in your knees. It has to bend down to do it, and it has to stay bent down.',
+            'Something cold is climbing up your legs, slowly. It is coming out of its open hands, and it needs both of them.'
+        ]
     },
-    
+
     // Player attacking dialogues (successful attacks against monster)
     playerAttacks: {
         sword: {
@@ -174,30 +174,21 @@ export const SHADOW_BEAST_DATA = {
         }
     },
     
-    // Flavor text for different battle situations
+    // Your turn, and it is doing nothing to stop you.
+    opens: [
+        'It leans on its knuckles and turns its head from side to side, as if it had lost you. Its chest is wide open.',
+        'It has caught its own arm in a crack between the stones, and it is trying to pull it out. For the moment, that is all it is doing.',
+        'It is looking at your shadow, and not at you. It puts out a hand, slowly, to see if it will do the same.'
+    ],
     flavorText: {
         lowHealth: [
-            "The shadow beast's form becomes more erratic, wisps of darkness trailing from its wounds.",
-            "The creature's red eyes dim slightly, but the malevolence within them only intensifies.",
-            "Parts of the beast's shadowy form struggle to maintain cohesion, revealing glimpses of something darker within."
-        ],
-        fullHealth: [
-            "The shadow beast moves with predatory confidence, its form solid and menacing.",
-            "The creature's eyes burn with cruel intelligence as it circles you.",
-            "The beast's shadowy form ripples with barely contained power."
+            'Bits of it are blowing away down the road. It is reaching after them with both hands.'
         ],
         playerLowHealth: [
-            "The shadow beast senses your weakness, its movements becoming more aggressive.",
-            "A sound like cruel laughter echoes from the creature as it presses its advantage.",
-            "The beast's form swells with confidence, darkness expanding around it."
-        ],
-        stalemate: [
-            "You and the shadow beast circle each other warily, each looking for an opening.",
-            "The creature's form shifts defensively, respecting your skill even as it seeks a weakness.",
-            "An uneasy moment of stillness falls over the battle, both combatants catching their breath."
+            'You are bleeding. It has stopped, with its arms hanging down, to look at how long your shadow has got.'
         ]
     },
-    
+
     // Taunts and battle cries
     taunts: [
         "The shadow beast releases a chilling shriek that seems to pull at your very soul.",
@@ -254,13 +245,18 @@ export const LAMPLIGHTER_DATA = {
     sound: 'pole',
     arrives: ["Something is coming along the road towards you, very slowly. It walks a little way, and it stops, and it reaches up as high as it can. Then it walks a little way further, and it stops again."],
     introText: "It is the same darkness that you have seen before, with the same eyes in it. But this one is carrying a long pole with a hook at the end, and a little lantern hangs from the hook. The lantern is out. It holds the pole very carefully, like something that belongs to its employer.",
+    opens: [
+        'It lifts the pole up as high as it will go, to a place where there is nothing. It waits there, with its head back.',
+        'It is trying to go around you. It has the pole in both hands, and it is only looking at the road.',
+        'It says something that could be the name of a street. Then it listens, as if somebody might tell it the way.'
+    ],
     taunts: [
         "It lifts the pole up as high as it will go, to a place where there is nothing, and waits, and lowers it again.",
         "It makes a sound that could be the name of a street.",
         "It takes a step to one side. You understand that it is trying to go around you."
     ],
     flavorText: {
-        lowHealth: ["It has begun to hurry. It keeps looking back along the road."],
+        lowHealth: ["It keeps looking back along the road, at all the lamps that it has not lit. It has lowered the pole."],
         fullHealth: ["It does not seem to be angry. It seems to be late."],
         playerLowHealth: ["It bends down to look at you, the way you would look at a wick, to see if there is any more in it."],
         stalemate: ["It moves the pole from one hand to the other."]

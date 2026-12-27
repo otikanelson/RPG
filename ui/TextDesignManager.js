@@ -160,8 +160,8 @@ class TextManager {
                 this.setHint('SPACE to continue');
             }
             // In a fight the last lines say what is coming, so never leave them below the edge.
+            this.makeRoom();
             if (layout === 'battle') this.scroller.scrollTop = this.scroller.scrollHeight;
-            else this.makeRoom();
         });
     }
 

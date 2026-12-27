@@ -199,6 +199,7 @@ export const VISUAL_ASSETS = {
         ELIZA_GRIEF: '70%', ELIZA_STANDING: '22%', TAVERN_BAR: '70%', TAVERN_FIRE: '60%', EMPTY_CHAIR: '18%', HERBS: '70%', COINS: '62%', AMULET: '72%', RAGNOR_STEPS: '60%'
     },
     MONSTERS: {
+        CELLAR_RAT: poses('CellarRat'),
         SHADOW_BEAST: poses('ShadowBeast'),
         SHADOW_BEAST_BURNT: poses('ShadowBeastBurnt'),
         SHADOW_BEAST_SMOKE: poses('ShadowBeastSmoke'),

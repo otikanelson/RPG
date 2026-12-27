@@ -2,7 +2,11 @@
 @media (max-width: 900px) {
     body { overflow: auto; }
     /* In a fight the picture tells you what is coming, so it needs room, below the health bar. */
-    .stage:has(#monsterStats.open) { flex-basis: 262px; min-height: 0; }
+    .stage:has(#monsterStats.open) { flex-basis: min(262px, 31dvh); min-height: 0; }
+    /* When the words need more room (the first fight, or a small phone), the picture gets smaller. */
+    .long-text .stage:has(#monsterStats.open) { flex-basis: max(104px, calc(min(262px, 31dvh) - var(--text-more))); }
+    .in-battle .dialogueBtns button { min-height: 0; padding: 6px 4px; }
+    .in-battle .battle-turn { margin-right: 6px; padding: 2px 8px; }
     .stage:has(#monsterStats.open) .stage-art { top: 40px; }
     .in-battle #text { font-size: 15px; line-height: 1.4; }
     .float-text { font-size: 30px; }

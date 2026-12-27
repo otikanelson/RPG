@@ -1,0 +1,44 @@
+/* ============================================
+   ACTION FIGHT - rings, and A S D F and Space (ui/ActionFight.js)
+   ============================================ */
+.action-fight { display: none; position: fixed; inset: 0; z-index: 2200; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 10px max(10px, calc(50vw - 480px)); background: #07040d; color: #f1eaf6; font-family: Seagram, serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.action-fight.open { display: flex; }
+.action-row { display: flex; align-items: center; gap: 12px; font-size: 19px; }
+.action-row span { min-width: 120px; }
+.action-bar { position: relative; flex: 1; height: 16px; overflow: hidden; border: 1px solid #000; border-radius: 8px; background: #150e1c; }
+.action-bar i { position: absolute; inset: 0; transform-origin: left; transition: transform 0.15s; }
+.action-bar .late { background: #c9a56a; transition: transform 0.8s 0.25s; }
+.action-row.foe .now { background: linear-gradient(#d3342c, #7d120f); }
+.action-row.me .now { background: linear-gradient(#35c435, #0c7a0c); }
+
+.action-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 2px solid hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(66% * var(--theme-sat)) 21%); border-radius: 10px; background: #000; }
+.action-stage img { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; image-rendering: pixelated; transition: transform 0.12s; }
+.action-stage canvas, .action-flash { position: absolute; inset: 0; width: 100%; height: 100%; }
+.action-flash { opacity: 0; pointer-events: none; }
+.action-say { position: absolute; inset: 14px 8px auto; font-size: clamp(20px, 4.5vw, 28px); text-align: center; text-shadow: 0 2px 4px #000, 0 0 14px #000, 0 0 14px #000; pointer-events: none; }
+.action-say b { color: #f6c204; font-weight: normal; }
+.action-say b.red { color: #ff5a4a; }
+.action-combo { position: absolute; top: 58px; right: 14px; color: #f6c204; font-size: 32px; opacity: 0; text-shadow: 0 2px 4px #000; pointer-events: none; }
+.action-number { position: absolute; font-size: 28px; text-shadow: 0 2px 3px #000; pointer-events: none; animation: actionNumber 0.8s forwards; }
+@keyframes actionNumber { to { transform: translateY(-70px); opacity: 0; } }
+
+.action-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.action-fight button { padding: 12px 4px; border: 1px solid hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(50% * var(--theme-sat)) 48%); border-radius: 10px; background: linear-gradient(hsl(calc(212 + 53 * var(--theme-spread) + var(--theme-shift)) calc(69% * var(--theme-sat)) 21%), hsl(calc(212 + 53 * var(--theme-spread) + var(--theme-shift)) calc(74% * var(--theme-sat)) 9%)); color: #f1eaf6; font: inherit; font-size: clamp(17px, 4.4vw, 21px); cursor: pointer; touch-action: manipulation; }
+.action-fight button small { display: block; margin-top: 3px; font: 12px Arial, sans-serif; opacity: 0.75; }
+.action-fight button:active, .action-fight button.on { background: hsl(calc(212 + 53 * var(--theme-spread) + var(--theme-shift)) calc(55% * var(--theme-sat)) 41%); }
+.action-buttons [data-do=rift] { position: relative; grid-column: 1 / -1; padding: 8px; overflow: hidden; }
+.action-buttons [data-do=rift] i { position: absolute; inset: 0; background: #7b3ff2; opacity: 0.55; transform: scaleX(0); transform-origin: left; }
+.action-buttons [data-do=rift] b, .action-buttons [data-do=rift] small { position: relative; font-weight: normal; }
+.action-buttons [data-do=rift].full { border-color: #fff; box-shadow: 0 0 18px #9b5de5; }
+
+/* Before it starts. Nobody is hurry-reading: it only begins when you press Fight. */
+.action-card { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; background: rgba(5, 2, 10, 0.9); font-size: 19px; line-height: 1.35; }
+.action-fight.starting .action-card { display: flex; }
+.action-card h2 { margin: 0; color: #f6c204; font-size: 32px; font-weight: normal; }
+.action-card ul { display: grid; gap: 12px; max-width: 500px; margin: 0; padding: 0; list-style: none; }
+.action-card li { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 14px; margin: 0; padding: 0; }
+.action-card li b { color: #fff; font-weight: normal; }
+.action-card li span { color: #d3c9e0; }
+.action-card label { font-size: 17px; cursor: pointer; }
+.action-card input { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+.action-card .action-start { padding: 12px 44px; border-color: #fff; }

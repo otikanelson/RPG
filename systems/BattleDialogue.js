@@ -11,11 +11,12 @@ import { BLOOD_BEAST_DATA } from '../data/monsters/bloodBeast.js';
 import { HELL_HOUNDS_DATA, HELL_HOUNDS_PALE_DATA } from '../data/monsters/hellHounds.js';
 import { RIFT_TROLL_DATA } from '../data/monsters/riftTroll.js';
 
+import { CELLAR_RAT_DATA } from '../data/monsters/cellarRat.js';
 import * as ROAD_MONSTERS from '../data/monsters/roadMonsters.js';
 
 /** Every monster in the game. Add new ones here. The key is the name, unless the monster has its own key. */
 export const MONSTERS = Object.fromEntries([
-    SHADOW_BEAST_DATA, SLIME_BEAST_DATA, HELL_HOUNDS_DATA,
+    CELLAR_RAT_DATA, SHADOW_BEAST_DATA, SLIME_BEAST_DATA, HELL_HOUNDS_DATA,
     BLOOD_BEAST_DATA, RIFT_TROLL_DATA, SHARD_WARDEN_DATA,
     HELL_HOUNDS_PALE_DATA, DISSOLVED_GIANT_DATA, DISSOLVED_HEAP_DATA,
     SHADOW_BEAST_BURNT_DATA, SHADOW_BEAST_SMOKE_DATA, LAMPLIGHTER_DATA, ...Object.values(ROAD_MONSTERS)
@@ -86,8 +87,8 @@ export const allyLine = (name, moment) => {
     return moment === 'strike' ? pick(lines.strikes) : lines[moment];
 };
 
-/** What it looks like when it is doing nothing to stop you. Older monsters only have taunts. */
-export const openLine = (monster) => fresh(monster.opens || monster.taunts);
+/** What it looks like when it is doing nothing to stop you. The Warden also says something. */
+export const openLine = (monster) => [fresh(monster.opens || monster.taunts), monster.talks && fresh(monster.taunts)].filter(Boolean).join('\n');
 export const flavorLine = (monster, mood) => pick(monster.flavorText?.[mood]);
 export const defeatLine = (monster) => pick(monster.defeatDialogue);
 export const victoryLine = (monster) => pick(monster.victoryDialogue);

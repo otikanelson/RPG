@@ -19,6 +19,7 @@
 @import url('styles/responsive.css');
 @import url('styles/battle.css');
 @import url('styles/battle-prep.css');
+@import url('styles/action-fight.css');
 @import url('styles/notices.css');
 @import url('styles/tavern.css');
 @import url('styles/small-screens.css');  /* stays last: it corrects the files above on phones */
@@ -40,6 +41,7 @@
    - rewind.css: The rewind window, for testing
    - tavern.css: Rooms that you can walk through, the candle, darts and Long Face
    - battle.css: Battle buttons, status, hit effects, monster poses
+   - action-fight.css: The fight with rings, and A S D F and Space
    - battle-prep.css: The window before a battle, and the equipment window
    - notices.css: Popups, save slots, and the small messages in the corner
    - small-screens.css: Phones, and people who turn animations off

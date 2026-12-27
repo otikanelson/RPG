@@ -1,12 +1,11 @@
 /**
  * BattlePreparation.js - the "Prepare for Battle" window: weapon, armor and stance.
  * A sensible stance is already picked, so the player can also just press Ready.
- * "How to fight" is a window of its own: ui/FightGuide.js.
+ * "How to fight" only has the basics. The real lesson is the fight with the Cellar Rat: systems/TutorialFight.js.
  */
 import gameLogic from '../core/GameLogic.js';
 import { getItem, itemArt } from '../data/ItemRegistry.js';
-import { STANCES, WEAPON_STANCE, ACTIONS } from './BattleCalculations.js';
-import fightGuide from '../ui/FightGuide.js';
+import { STANCES, WEAPON_STANCE, ACTIONS, TYPE_NAMES, MAX_FOCUS } from './BattleCalculations.js';
 
 class BattlePreparation {
     init() {
@@ -14,11 +13,12 @@ class BattlePreparation {
         this.modal.className = 'battle-prep-modal';
         this.modal.innerHTML = `
             <div class="modal-content" role="dialog" aria-modal="true" aria-label="Prepare for Battle">
-                <div class="modal-header"><h2>Prepare for Battle</h2><button class="guide-open" type="button">How to fight</button></div>
+                <div class="modal-header"><h2>Prepare for Battle</h2></div>
                 <div class="modal-tabs">
                     <button class="tab-btn" data-tab="weapons">Weapon</button>
                     <button class="tab-btn" data-tab="armor">Armor</button>
                     <button class="tab-btn" data-tab="stance">Stance</button>
+                    <button class="tab-btn" data-tab="guide">How to fight</button>
                 </div>
                 <div class="prep-body"></div>
                 <div class="modal-footer">
@@ -29,7 +29,6 @@ class BattlePreparation {
         document.body.appendChild(this.modal);
         this.body = this.modal.querySelector('.prep-body');
         this.modal.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => { this.tab = b.dataset.tab; this.render(); }));
-        this.modal.querySelector('.guide-open').addEventListener('click', () => fightGuide.open());
         this.modal.querySelector('.ready-btn').addEventListener('click', () => this.finish());
         this.body.addEventListener('click', (e) => this.onPick(e.target.closest('.item-card')));
         this.body.addEventListener('keydown', (e) => {
@@ -46,7 +45,6 @@ class BattlePreparation {
         this.modal.classList.add('open');
         this.render();
         this.modal.querySelector('.ready-btn').focus();
-        if (gameLogic.tally.fights === 0) fightGuide.open();      // the first fight of the game
         return new Promise((resolve) => { this.resolve = resolve; });
     }
 
@@ -88,13 +86,29 @@ class BattlePreparation {
             <p class="match-${tone}">${label} with ${gameLogic.weapon.name}</p></div>`;
     }
 
+    /** Only the basics, to look something up. */
+    guide() {
+        const pair = (type) => {
+            const [name] = Object.entries(ACTIONS).find(([, a]) => a.beats === type);
+            return `<tr><td>${TYPE_NAMES[type].split(' ')[0]}</td><td>${name}</td></tr>`;
+        };
+        const table = (title, types) => `<table><caption>${title}</caption>${types.map(pair).join('')}</table>`;
+        return `<div class="prep-guide">
+            <p>Read what it does. Then give the right answer.</p>
+            <div>${table('It attacks', ['heavy', 'precise', 'sweeping'])}${table('It guards', ['hardened', 'angled', 'shifting'])}</div>
+            <p><strong>Magic, or no guard:</strong> strike it.</p>
+            <p><strong>Not in your stance?</strong> Change Stance.</p>
+            <p><strong>${MAX_FOCUS} Focus:</strong> your strongest attack.</p></div>`;
+    }
+
     render() {
         const { inventory } = gameLogic;
         this.modal.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === this.tab));
         const views = {
             weapons: () => `<div class="items-grid">${inventory.weapons.map((id) => this.itemCard(id, inventory.equippedWeapon === id)).join('')}</div>`,
             armor: () => `<div class="items-grid">${inventory.armor.map((id) => this.itemCard(id, Object.values(inventory.equippedArmor).includes(id))).join('')}</div>`,
-            stance: () => `<div class="items-grid stance-grid">${Object.keys(STANCES).map((k) => this.stanceCard(k)).join('')}</div>`
+            stance: () => `<div class="items-grid stance-grid">${Object.keys(STANCES).map((k) => this.stanceCard(k)).join('')}</div>`,
+            guide: () => this.guide()
         };
         this.body.innerHTML = views[this.tab]();
         this.modal.querySelector('.prep-summary').textContent = `${gameLogic.weapon.name}, ${STANCES[this.stance].name} stance, defense ${gameLogic.defense}`;

@@ -12,6 +12,7 @@ import { ROAD_SCENES } from "../road.js";
 import { BOOKSHOP_SCENES } from "./bookshop.js";
 import { IMDALL_SCENES } from "./imdall.js";
 import { HESTA_SCENES } from "./hesta.js";
+import { CELLAR_RAT_SCENES } from "./cellar-rat.js";
 import { SHOP_ARRIVAL_SCENES } from "./shop-arrival.js";
 import { SUPPER_SCENES } from "./supper.js";
 import { SHOP_SCENES } from "./shop.js";
@@ -39,6 +40,7 @@ export const STORY = {
   ...BOOKSHOP_SCENES,
   ...IMDALL_SCENES,
   ...HESTA_SCENES,
+  ...CELLAR_RAT_SCENES,
   ...SHOP_ARRIVAL_SCENES,
   ...SUPPER_SCENES,
   ...SHOP_SCENES,

@@ -30,7 +30,10 @@ export class Fight {
         this.ally = options.ally || null;
 
         const level = DIFFICULTIES[options.difficulty] || DIFFICULTIES.hard;
-        const maxHealth = Math.round(data.stats.health * level.health);
+        // A great monster has a second life (ui/ActionFight.js), so the first one is shorter.
+        const maxHealth = Math.round(data.stats.health * level.health * (data.action?.second ? 0.7 : 1));
+        this.hardness = level.power;
+        this.acted = !data.action?.burst || !(options.burst || this.calc.chance(data.action.chance));
         this.monster = {
             ...data.stats, name: data.name, maxHealth,
             health: Math.round(maxHealth * (options.startHealth ?? 1)),
@@ -64,6 +67,9 @@ export class Fight {
         if (this.player.stats.health <= 0) return 'lose';
         return null;
     }
+
+    /** Strong monsters sometimes lose their patience, once in a fight: then come ten seconds without words. */
+    timeForAction() { return !this.acted && this.round > 1 && this.monster.health < this.monster.maxHealth * 0.6; }
 
     // ---------- step 1 ----------
     begin() {
@@ -369,7 +375,7 @@ export class Fight {
         m.power += 2;
         m.guard *= 0.7;
         out.effects.push({ sound: 'rift', target: 'monster', phase: true });
-        out.lines.push('The crack runs down the bell from top to bottom, and the light comes pouring out of it. The chains fall off its arms, all of them, one after another. It is not guarding itself any more. It is only trying to stop you. [[The Warden is unbound: +2 power, fewer guards]]');
+        out.lines.push('The crack runs down the bell from top to bottom, and the light comes pouring out of it. The chains tear loose from the pillars, all of them, one after another. It is not guarding itself any more. It is only trying to stop you. [[The Warden is unbound: +2 power, fewer guards]]');
         if (this.ally) {
             m.heals = 9; m.exposed = true;
             out.effects.push({ ally: this.ally, sound: 'steel' });
