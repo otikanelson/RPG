@@ -2,26 +2,10 @@
    BATTLE - battle bar, buttons, status, hit effects, monster poses
    ============================================ */
 
-/* ========== TOP BAR BUTTONS ========== */
-.nav-btn {
-    display: flex;
-    padding: 2px;
-    border: none;
-    background: none;
-    cursor: pointer;
-}
-
-.nav-btn svg { fill: hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(27% * var(--theme-sat)) 83.9%); }
-.nav-btn.nav-achievements svg { fill: var(--warning-yellow); }
-
 /* The game font has no "×" sign, so close buttons borrow one that does. */
 .equipment-modal-close, .map-modal-close, .shop-close-x, .sidebar-close { font-family: Arial, sans-serif; }
 
-
 .item-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 30px; }
-
-/* The picture starts under the health bar, so the bar never hides a face. */
-.stage:has(#monsterStats.open) .stage-art { top: 56px; }
 
 /* Somebody fighting beside you: a slash of their face across the picture, and gone. */
 .ally-strike {
@@ -45,46 +29,29 @@
 }
 @keyframes allyPan { from { transform: scale(1.18) translateX(-3%); } to { transform: scale(1.05) translateX(1%); } }
 
-/* ========== BATTLE BUTTONS ========== */
-.dialogueBtns .tone-item { background: linear-gradient(135deg, #0d3b1e 0%, #06200f 100%); }
-.dialogueBtns .tone-stance { background: linear-gradient(135deg, #3d2a08 0%, #211604 100%); }
-.dialogueBtns .tone-rift { background: linear-gradient(135deg, hsl(calc(212 + 55 * var(--theme-spread) + var(--theme-shift)) calc(70% * var(--theme-sat)) 25.9%) 0%, hsl(calc(212 + 54 * var(--theme-spread) + var(--theme-shift)) calc(75% * var(--theme-sat)) 12.5%) 100%); }
-.dialogueBtns .tone-rift:not(:disabled) { border-color: hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 76.7%); animation: riftReady 1.6s ease-in-out infinite; }
+/* ========== THE MOVES ========== */
+.dialogueBtns[data-layout="battle"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.dialogueBtns[data-layout="battle"] button { align-items: center; justify-content: center; min-height: 58px; padding: 5px 8px 6px; border: 1px solid rgba(230, 220, 203, 0.2); text-align: center; }
+.dialogueBtns[data-layout="battle"] button::before { top: 3px; left: 7px; font-size: 13px; }
+.dialogueBtns[data-layout="battle"] button:is(:hover, :focus-visible):not(:disabled) { border-color: var(--glow); background: rgba(240, 180, 101, 0.08); }
+.dialogueBtns .tone-item span { color: #a9c98a; }
+.dialogueBtns .tone-stance span { color: #dcb173; }
+.dialogueBtns .tone-rift span { color: var(--own-light); }
+.dialogueBtns .tone-rift:not(:disabled) { border-color: var(--own-light) !important; animation: riftReady 1.6s ease-in-out infinite; }
 
 @keyframes riftReady {
-    0%, 100% { box-shadow: 0 0 6px hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 76.7% / 0.5); }
-    50% { box-shadow: 0 0 20px hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 76.7% / 1); }
+    50% { box-shadow: inset 0 0 18px var(--own-light); }
 }
 
-/* ========== BATTLE STATUS ========== */
-.battle-status {
-    display: none;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 4px 16px;
-    color: hsl(calc(212 + 1 * var(--theme-spread) + var(--theme-shift)) calc(27% * var(--theme-sat)) 83.9%);
-    font-size: 15px;
-}
-
+/* ========== WHOSE TURN, WHICH ROUND ========== */
+.battle-status { display: none; flex-shrink: 0; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; color: var(--dim); font-size: 15.5px; }
 .in-battle .battle-status { display: flex; }
 .in-battle .story-foot { display: none; }
 
-
-
 .battle-focus-label { display: flex; align-items: center; gap: 8px; }
-#battleFocus { display: flex; gap: 6px; }
-
-#battleFocus i {
-    width: 12px;
-    height: 12px;
-    transform: rotate(45deg);
-    border: 2px solid rgba(255, 255, 255, 0.6);
-    transition: background 0.3s ease, box-shadow 0.3s ease;
-}
-
-#battleFocus i.full { background: hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 76.7%); border-color: #fff; box-shadow: 0 0 10px hsl(calc(212 + 50 * var(--theme-spread) + var(--theme-shift)) calc(100% * var(--theme-sat)) 76.7%); }
+#battleFocus { display: flex; gap: 7px; }
+#battleFocus i { width: 11px; height: 11px; transform: rotate(45deg); border: 1px solid var(--dim); transition: background 0.3s ease, border-color 0.3s ease; }
+#battleFocus i.full { background: var(--own-light); border-color: var(--own-light); }
 
 /* ========== HIT EFFECTS ========== */
 .stage-art.hit { animation: hitShake 0.3s ease; }
@@ -159,10 +126,10 @@
 }
 
 
-.player-health .float-text { top: -34px; }
+.player-health .float-text { top: -40px; }
 
 /* The die that decides who starts. It rolls in the corner of the text and fades away. */
-.diceRoll { position: absolute; bottom: 20px; right: 20px; z-index: 10; pointer-events: none; }
+.diceRoll { position: absolute; bottom: 22px; right: 24px; z-index: 10; pointer-events: none; }
 #dice {
     display: block;
     width: 120px;
@@ -170,20 +137,20 @@
     border-radius: 12px;
     opacity: 0;
     transition: opacity 0.4s ease;
-    filter: drop-shadow(0 0 18px hsl(calc(212 + 56 * var(--theme-spread) + var(--theme-shift)) calc(88% * var(--theme-sat)) 55% / 0.8));
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
 }
 #dice.visible { opacity: 1; }
-@media (max-width: 900px) { .diceRoll { bottom: 8px; right: 8px; } #dice { width: 84px; height: 84px; } }
+@media (max-width: 900px) and (orientation: portrait), (max-height: 460px) { .diceRoll { bottom: 8px; right: 8px; } #dice { width: 84px; height: 84px; } }
 
 /* Whose turn it is, above the moves */
-.battle-turn { flex-shrink: 0; margin-right: 12px; padding: 4px 12px; border-radius: 4px; color: #fff; font-weight: normal; }
-.battle-turn.mine { background: #1f6b32; }
-.battle-turn.theirs { background: #8a1f1f; }
+.battle-turn { flex-shrink: 0; margin-right: 12px; padding-bottom: 1px; border-bottom: 1px solid; font-size: 1.12em; font-weight: normal; }
+.battle-turn.mine { color: #a9c98a; }
+.battle-turn.theirs { color: #e2604a; }
 
 /* The first fight: what you are learning, under the story, and the button that you need */
-.fight-lesson { margin-top: 16px; padding: 10px 14px; border-left: 3px solid #f6c204; background: rgba(246, 194, 4, 0.09); color: #f3e8c4; font-size: 0.94em; line-height: 1.45; white-space: normal; }
+.fight-lesson { margin-top: 12px; padding: 4px 0 4px 14px; border-left: 1px solid var(--glow); color: #b8ad9c; font-size: 0.94em; line-height: 1.45; white-space: normal; }
 .fight-lesson p { margin: 0 0 6px; }
 .fight-lesson p:last-child { margin: 0; }
-.fight-lesson b { color: #f6c204; font-weight: normal; }
-.dialogueBtns .shines { border-color: #f6c204; animation: shines 1.4s ease-in-out infinite; }
-@keyframes shines { 0%, 100% { box-shadow: 0 0 4px #f6c204; } 50% { box-shadow: 0 0 18px #f6c204; } }
+.fight-lesson b { color: var(--glow); font-weight: normal; }
+.dialogueBtns .shines { border-color: var(--glow) !important; animation: shines 1.4s ease-in-out infinite; }
+@keyframes shines { 50% { background: rgba(240, 180, 101, 0.2); box-shadow: 0 0 14px rgba(240, 180, 101, 0.45); } }

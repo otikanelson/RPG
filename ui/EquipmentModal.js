@@ -85,9 +85,9 @@ class EquipmentModal {
 
     card(id, equipped, note = '') {
         const item = getItem(id);
-        const stat = item.type === 'weapon' ? `⚔ ${item.damage}`
-            : item.type === 'armor' ? (item.defense ? `🛡 ${item.defense}` : `💨 ${Math.round(item.evasion * 100)}%`)
-            : item.effect?.type === 'heal' ? `❤ +${item.effect.value}` : item.effect ? `⚔ +${item.effect.value}` : '';
+        const stat = item.type === 'weapon' ? `Damage ${item.damage}`
+            : item.type === 'armor' ? (item.defense ? `Defense ${item.defense}` : `Dodge +${Math.round(item.evasion * 100)}%`)
+            : item.effect?.type === 'heal' ? `Heals ${item.effect.value}` : item.effect ? `Damage +${item.effect.value}` : '';
         return `<div class="equipment-item ${equipped ? 'equipped' : ''}" data-item="${id}" draggable="true" role="button" tabindex="0" title="${item.description}">
             ${itemArt(item, 'equipment-item-img')}<div class="equipment-item-name">${item.name}</div>
             <div class="equipment-item-stats">${stat}${note ? ` <span>${note}</span>` : ''}</div></div>`;
@@ -101,7 +101,7 @@ class EquipmentModal {
 
         $('weaponsGrid').innerHTML = inv.weapons.map((id) => this.card(id, id === inv.equippedWeapon)).join('');
         $('armorGrid').innerHTML = inv.armor.map((id) => this.card(id, worn.includes(id))).join('') || empty('No armor yet');
-        $('consumablesGrid').innerHTML = potions.map((id) => this.card(id, false, `x${inv.consumables[id]}`)).join('') || empty('No consumables');
+        $('consumablesGrid').innerHTML = potions.map((id) => this.card(id, false, `x${inv.consumables[id]}`)).join('') || empty('No potions');
         $('questGrid').innerHTML = inv.quest.map((id) => this.card(id, false)).join('') || empty('Nothing yet');
         $('equippedWeaponZone').innerHTML = this.card(inv.equippedWeapon, true);
         $('equippedArmorZone').innerHTML = Object.entries(SLOTS).map(([slot, label]) => (inv.equippedArmor[slot]

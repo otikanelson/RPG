@@ -1,64 +1,21 @@
-/* ========== POPUPS AND NOTICES ========== */
-.popup { max-width: min(440px, 90vw); }
-.popup p { color: hsl(calc(212 + 47 * var(--theme-spread) + var(--theme-shift)) calc(25% * var(--theme-sat)) 25.5%); font-size: 15px; line-height: 1.5; margin-bottom: 14px; }
-#achievementList { max-height: 45vh; overflow-y: auto; color: hsl(calc(212 + 47 * var(--theme-spread) + var(--theme-shift)) calc(25% * var(--theme-sat)) 25.5%); }
-#saveSlots { color: hsl(calc(212 + 47 * var(--theme-spread) + var(--theme-shift)) calc(25% * var(--theme-sat)) 25.5%); }
-
-.save-slot {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 100%;
-    margin-bottom: 8px;
-    padding: 10px 14px;
-    border: 2px solid var(--secondary-purple);
-    border-radius: var(--radius-sm);
-    background: #fff;
-    color: hsl(calc(212 + 47 * var(--theme-spread) + var(--theme-shift)) calc(25% * var(--theme-sat)) 25.5%);
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-}
-
-.save-slot:hover { background: hsl(calc(212 + 49 * var(--theme-spread) + var(--theme-shift)) calc(74% * var(--theme-sat)) 93.9%); }
-
-.notification-stack {
-    position: fixed;
-    top: 66px;
-    right: 14px;
-    z-index: 3000;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    pointer-events: none;
-}
-
-.notification {
-    padding: 8px 14px;
-    border-radius: 6px;
-    background: #14532d;
-    color: #fff;
-    font-size: 14px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-    animation: noticeIn 0.3s ease-out;
-}
-
-.notification.gold { background: #5b4303; color: #ffe69a; }
-.notification.error { background: #7f1d1d; }
-
+/* ============================================
+   SMALL MESSAGES in the corner, and the help cards
+   ============================================ */
+.notification-stack { position: fixed; top: 7px; right: max(16px, 2vw); z-index: 3000; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+.notification { margin-bottom: 6px; padding: 7px 14px 8px; border-left: 2px solid var(--gold); background: #100b08; box-shadow: 0 0 0 1px rgba(230, 220, 203, 0.12), 0 5px 14px #000; color: var(--light); font-size: 16px; line-height: 1.3; animation: noticeIn 0.3s ease-out; }
+.notification.gold { color: #ffd98c; }
+.notification.error { border-color: #c33d2e; color: #ffc4b4; }
 @keyframes noticeIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ========== START PAGE ========== */
 #continueButton[hidden] { display: none; }
 
 /* ========== HELP CARDS (ui/Tutorial.js) ========== */
-.help-card { position: fixed; inset: 0; z-index: 2600; display: grid; place-items: center; padding: 16px; background: rgba(4, 2, 10, 0.45); animation: helpIn 0.25s ease; }
-.help-card-box { width: min(360px, 100%); padding: 18px 22px 16px; border: 1px solid #ffcf8a; border-radius: 14px; background: linear-gradient(180deg, rgba(38, 22, 16, 0.98), rgba(16, 9, 14, 0.98)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7); color: #f3e6cf; text-align: center; }
-.help-card-box h3 { margin: 0 0 8px; color: #ffcf8a; font-size: 19px; font-weight: 600; }
-.help-card-box p { margin: 0 0 6px; font-size: 16px; line-height: 1.4; }
-.help-card-box button { margin-top: 8px; padding: 7px 26px; border: 1px solid #ffcf8a; border-radius: 18px; background: rgba(255, 207, 138, 0.12); color: #ffe6b0; font: inherit; font-size: 15px; cursor: pointer; }
-.help-card-box button:hover, .help-card-box button:focus-visible { background: rgba(255, 207, 138, 0.28); outline: none; }
+.help-card { position: fixed; inset: 0; z-index: 2600; display: grid; place-items: center; padding: 16px; background: rgba(6, 3, 2, 0.5); animation: helpIn 0.25s ease; }
+.help-card-box { width: min(410px, 100%); padding: 28px 34px 26px; text-align: center; }
+.help-card-box h3 { margin: 0 0 8px; color: var(--red-ink); font-size: 22px; font-weight: normal; }
+.help-card-box p { margin: 0 0 6px; font-size: 17.5px; line-height: 1.4; }
+.help-card-box button { margin-top: 8px; padding-inline: 28px; }
 .help-again { margin-top: 14px; text-align: left; }
 .help-again[hidden] { display: none; }
 .help-again summary { cursor: pointer; }

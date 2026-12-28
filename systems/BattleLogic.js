@@ -327,14 +327,11 @@ class BattleManager {
     renderHud() {
         const { monster, intent, focus, stance, round, weakened, force } = this.fight;
         const percent = (monster.health / monster.maxHealth) * 100;
-        const hue = percent * 1.2;
         $('monsterName').textContent = monster.name;
         $('monsterHealth').textContent = `${monster.health} / ${monster.maxHealth}`;
         $('monsterLevel').textContent = monster.level;
         const bar = this.hud.querySelector('.monsterHealthBar');
         bar.style.width = `${percent}%`;
-        bar.style.background = `linear-gradient(to bottom, hsl(${hue}, 90%, 55%) 0%, hsl(${hue}, 90%, 45%) 50%, hsl(${hue}, 90%, 35%) 100%)`;
-
 
         const notes = [`Round ${Math.max(1, round)}`, `${STANCES[stance].name} stance`];
         if (weakened) notes.push('Weakened');

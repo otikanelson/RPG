@@ -76,7 +76,7 @@ class SettingsManager {
         $('.menubtn').addEventListener('click', () => { window.location.href = 'start.html'; });
         $$('.closeBtn').forEach((b) => b.addEventListener('click', () => this.closePopups()));
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.popup, .settings')) this.closePopups();
+            if (!e.target.closest('.popup, .navBar')) this.closePopups();
         });
     }
 
@@ -103,7 +103,7 @@ class SettingsManager {
         const list = gameStorage.achievements();
         box.replaceChildren(...list.map((a) => {
             const row = document.createElement('p');
-            row.innerHTML = `🏆 <strong>${a.name}</strong><br>${a.text}`;
+            row.innerHTML = `<strong>${a.name}</strong><br>${a.text}`;
             return row;
         }));
         if (!list.length) box.textContent = 'You have no achievements yet';

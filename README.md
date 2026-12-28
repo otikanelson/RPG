@@ -92,3 +92,4 @@ Open `battle-test.html` to fight any monster alone.
 - `node tools/export-script.mjs` writes the whole story into one file, for proofreading.
 - `node tools/export-tavern.mjs` does the same for the tavern. `node tools/export-tavern.mjs Pell Dunstan` writes only those two.
 - `python3 tools/draw-map.py Assets/Images/UI/MapBeggerit.webp` draws the paper map again. Places, streets and Tobin's notes are lists inside it.
+- `python3 tools/draw-paper.py Assets/Images/UI` draws what the windows are made of: the page, the slate and the leather.

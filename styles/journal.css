@@ -3,17 +3,11 @@
    ============================================ */
 
 #popup5.popup {
-    width: min(600px, 92vw);
+    width: min(660px, 94vw);
     max-width: none;
-    box-sizing: border-box;
-    padding: 24px 28px;
-    border: 6px solid #3a2415;
-    border-radius: 8px;
-    background: #e2d3b3 radial-gradient(circle at 30% 20%, rgba(255, 244, 214, 0.55), rgba(120, 84, 44, 0.28));
-    color: #2b1c10;
+    border: 8px solid #3a2415;
+    border-radius: 6px;
 }
-
-#popup5 h2 { margin: 0 0 10px; color: #3a2415; text-shadow: none; }
 
 #journalPages {
     max-height: 60vh;
@@ -24,37 +18,24 @@
     text-align: left;
 }
 
-#journalPages h3 { margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(58, 36, 21, 0.4); font-size: 19px; color: #6d2716; }
+#journalPages h3 { margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(58, 36, 21, 0.4); font-size: 20px; font-weight: normal; color: var(--red-ink); }
 #journalPages ul { display: block; margin: 0; padding: 0; list-style: none; }
 #journalPages li { display: block; margin: 0 0 10px; }
-#journalPages li.new::before { content: 'New'; margin-right: 8px; padding: 1px 7px; border-radius: 3px; background: #6d2716; color: #f3e6c8; font-size: 13px; }
+#journalPages li.new::before { content: 'New'; margin-right: 8px; padding: 1px 7px; border-radius: 3px; background: var(--red-ink); color: #f3e6c8; font-size: 13px; }
 
 /* Erasmus writes on a slant */
-#journalPages .journal-first { margin: 0; color: #5c4a35; font-style: italic; }
+#journalPages .journal-first { margin: 0; color: var(--ink-soft); font-style: italic; }
 
 /* Two notes can be put together: touch one, and then another */
 #journalPages .journal-note { padding: 1px 3px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; }
 #journalPages .journal-note:hover { background: rgba(109, 39, 22, 0.12); }
-#journalPages .journal-note.picked { background: rgba(109, 39, 22, 0.24); box-shadow: 0 2px 0 #6d2716; }
-#popup5 #journalThought { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid #6d2716; background: rgba(255, 246, 222, 0.55); color: #4a2a17; font-size: 17px; font-style: italic; text-align: left; }
+#journalPages .journal-note.picked { background: rgba(109, 39, 22, 0.24); box-shadow: 0 2px 0 var(--red-ink); }
+#popup5 #journalThought { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--red-ink); background: rgba(255, 246, 222, 0.22); color: var(--ink); font-size: 17px; font-style: italic; text-align: left; }
 #popup5 #journalThought[hidden] { display: none; }
 #journalPages .journal-link { font-style: italic; }
 #journalPages .journal-trust strong { margin-right: 10px; }
-#journalPages .trust-marks { margin-right: 10px; color: #6d2716; letter-spacing: 2px; }
-
-.nav-journal { position: relative; }
-.nav-journal[hidden] { display: none; }
-.nav-journal.has-news::after { content: ''; position: absolute; top: 0; right: 0; width: 9px; height: 9px; border-radius: 50%; background: #f6c204; }
+#journalPages .trust-marks { margin-right: 10px; color: var(--red-ink); letter-spacing: 2px; }
 
 @media (max-width: 900px) {
-    #popup5.popup { padding: 16px; }
     #journalPages { font-size: 15px; }
-}
-
-/* One more button has to fit in the top bar of a phone */
-@media (max-width: 480px) {
-    .navBar .settings, .navBar .options { gap: 0; margin: 3px 0; padding: 6px; }
-    .navBar .nav-btn { margin: 0; padding: 4px; }
-    .navBar .nav-btn svg, .navBar .nav-btn .map-icon { width: 20px; height: 20px; }
-    .navBar .gameTitle p { font-size: 14px; text-align: center; }
 }

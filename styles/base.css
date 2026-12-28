@@ -32,6 +32,21 @@
     --secondary-purple-dark: hsl(calc(212 + 49 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) 27.8%);
     --warning-yellow: #f6c204;
     
+    /* The game screen: light words on black. The color theme is what the player says, and the numbers of the choices. */
+    --light: #e6dccb;
+    --dim: #8f8475;
+    --glow: #f0b465;
+    --own-light: hsl(calc(212 + 3 * var(--theme-spread) + var(--theme-shift)) calc(62% * var(--theme-sat)) 77%);
+
+    /* The windows: ink on paper, brass on leather, chalk on slate */
+    --ink: #22140c;
+    --ink-soft: #5b412a;
+    --ink-line: rgba(34, 20, 12, 0.34);
+    --red-ink: #7c1a12;
+    --cream: #ecd9b4;
+    --gold: #cfa968;
+    --chalk: #e6e3d8;
+
     --text-light: #EdddE0;
     --bg-darker: rgba(10, 10, 10, 0.87);
     --bg-overlay: rgba(0, 0, 0, 0.5);
@@ -113,16 +128,8 @@ body::-webkit-scrollbar {
 
 /* ========== ACCESSIBILITY ========== */
 
-*:focus {
-    outline: 2px solid var(--primary-blue);
-    outline-offset: 2px;
-}
-
-button:focus,
-a:focus {
-    outline: 3px solid var(--primary-blue);
-    outline-offset: 2px;
-}
+:focus { outline: none; }
+:focus-visible { outline: 1px solid var(--glow); outline-offset: 3px; }
 
 button:disabled {
     opacity: 0.5;
@@ -135,3 +142,61 @@ button:disabled {
         display: none;
     }
 }
+
+/* ========== WHAT THE WINDOWS ARE MADE OF ==========
+   Only the map is a torn sheet. Settings, saves, the journal and the help cards are a clean page. The shop is a slate
+   in a wooden frame. Your bag, and what you take into a fight, are a leather roll with stitches. tools/draw-paper.py draws them. */
+.popup, .help-card-box {
+    background: url('../Assets/Images/UI/Paper.webp') center / 100% 100%;
+    outline: 1px solid var(--ink-line);
+    outline-offset: -11px;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 16px 34px rgba(0, 0, 0, 0.75);
+    color: var(--ink);
+}
+
+.equipment-modal-content, .battle-prep-modal .modal-content {
+    background: linear-gradient(rgba(24, 12, 6, 0.1), rgba(24, 12, 6, 0.45)), url('../Assets/Images/UI/Leather.webp') 0 0 / 170px, #4a2c19;
+    background-blend-mode: normal, soft-light, normal;
+    outline: 2px dashed rgba(208, 162, 100, 0.42);
+    outline-offset: -11px;
+    border-radius: 12px 9px 13px 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.18), inset 0 0 50px rgba(0, 0, 0, 0.5), 0 16px 34px rgba(0, 0, 0, 0.8);
+    color: var(--cream);
+}
+
+.shop-modal-container {
+    border: 12px solid;
+    border-color: #55351d #3f2614 #301c0e #492d18;
+    border-radius: 3px;
+    background: url('../Assets/Images/UI/Slate.webp') center / cover;
+    box-shadow: inset 0 2px 9px rgba(0, 0, 0, 0.9), 0 0 0 1px #120a05, 0 16px 34px rgba(0, 0, 0, 0.8);
+    color: var(--chalk);
+}
+
+/* Buttons: ink on paper, and brass on leather */
+.closeBtn, .savebtn, .help-card-box button {
+    padding: 8px 18px 9px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    background: rgba(34, 20, 12, 0.88);
+    color: var(--cream);
+    font-size: 16px;
+    line-height: 1.15;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+:is(.closeBtn, .savebtn, .help-card-box button):is(:hover, :focus-visible) { background: var(--red-ink); outline: none; }
+
+.ready-btn, .unequip-all-btn {
+    padding: 8px 20px 9px;
+    border: 1px solid #2a1608;
+    border-radius: 4px;
+    background: linear-gradient(#d2a75c, #a57632 55%, #865a20);
+    box-shadow: inset 0 1px 0 rgba(255, 238, 196, 0.6), 0 2px 5px rgba(0, 0, 0, 0.6);
+    color: #221104;
+    font-size: 16px;
+    line-height: 1.15;
+    cursor: pointer;
+}
+:is(.ready-btn, .unequip-all-btn):is(:hover, :focus-visible) { outline: none; filter: brightness(1.16); }

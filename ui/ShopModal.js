@@ -17,14 +17,14 @@ class ShopModal {
                     <button class="shop-close-x" aria-label="Leave the shop window">&times;</button>
                 </div>
                 <div class="shop-navigation-tabs">
-                    <button class="shop-tab active" data-tab="all">All Items</button>
-                    <button class="shop-tab" data-tab="weapon">Weapons ⚔️</button>
-                    <button class="shop-tab" data-tab="armor">Armor 🛡️</button>
-                    <button class="shop-tab" data-tab="consumable">Potions 🧪</button>
+                    <button class="shop-tab active" data-tab="all">Everything</button>
+                    <button class="shop-tab" data-tab="weapon">Weapons</button>
+                    <button class="shop-tab" data-tab="armor">Armor</button>
+                    <button class="shop-tab" data-tab="consumable">Potions</button>
                 </div>
                 <div class="shop-items-grid"></div>
                 <div class="shop-footer-bar">
-                    <div class="player-gold-display">Your Wallet: <span id="shopPlayerGold"></span> Gold</div>
+                    <div class="player-gold-display">You have <span id="shopPlayerGold"></span> gold</div>
                     <div class="shop-feedback" role="status"></div>
                 </div>
             </div>`;
@@ -83,7 +83,7 @@ class ShopModal {
                 const refused = gameLogic.withheld(i.id);
                 const price = gameLogic.price(i.id);
                 const grudge = !owned && !refused && price > i.cost ? ` <em class="shop-grudge">It was ${i.cost} gold. ${gameLogic.seller(i.id)} has put the price up for you.</em>` : '';
-                const label = owned ? 'Owned' : i.missing?.(gameLogic) ? 'None left' : refused ? '🔒 Refused' : `Buy for ${price}g`;
+                const label = owned ? 'Owned' : i.missing?.(gameLogic) ? 'None left' : refused ? 'Refused' : `Buy for ${price}g`;
                 const have = i.type === 'consumable' && gameLogic.count(i.id) ? ` (you have ${gameLogic.count(i.id)})` : '';
                 return `<div class="shop-item-card${refused ? ' refused' : ''}">${itemArt(i, 'shop-item-img')}
                     <div class="shop-item-details"><div class="shop-item-title">${i.name}${have}</div>

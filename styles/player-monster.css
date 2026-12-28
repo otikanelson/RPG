@@ -1,39 +1,29 @@
 /* ============================================
-   ENEMY BAR - sits on top of the picture during a battle
+   THE MONSTER - its name and its health, over the top of the painting
    ============================================ */
-#monsterStats {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 5;
-    display: none;
-    padding: 12px 16px 34px;
-    background: linear-gradient(to bottom, rgba(90, 0, 0, 0.95) 0%, rgba(90, 0, 0, 0.75) 60%, transparent 100%);
-    color: #fff;
-    font-size: 16px;
-    text-shadow: 1px 1px 3px #000;
-}
-
+#monsterStats { position: absolute; inset: 0 0 auto; z-index: 5; display: none; padding: 15px 52px 40px 26px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.7) 55%, transparent); color: #d9cfbf; font-size: 17px; text-shadow: 0 1px 4px #000; }
 #monsterStats.open { display: block; animation: fadeIn 0.4s ease; }
-.monster-line { display: flex; align-items: baseline; gap: 12px; }
-#monsterName { font-family: 'EnglishTowne', serif; font-size: 27px; }
+.monster-line { display: flex; align-items: baseline; gap: 13px; }
+.monster-line strong { font-weight: normal; }
+#monsterName { color: var(--light); font-family: EnglishTowne, Seagram, serif; font-size: 30px; line-height: 1.1; }
 #monsterHealth { margin-left: auto; }
+.monster-track { height: 6px; margin-top: 7px; background: rgba(230, 220, 203, 0.16); }
+.monsterHealthBar { height: 100%; background: #a5281c; transition: width 0.5s ease; }
 
-.monster-track {
-    height: 16px;
-    margin: 6px 0 10px;
-    overflow: hidden;
-    border: 2px solid rgba(0, 0, 0, 0.9);
-    border-radius: 8px;
-    background: #0c0606;
-}
-
-.monsterHealthBar { height: 100%; border-radius: 6px; transition: width 0.5s ease, background 0.3s ease; }
-
-/* The enemy bar already names the enemy, so its caption steps aside. */
+/* The painting starts a little lower, so that the name never hides a face. The name is already there, so it is not at the foot. */
+.stage:has(#monsterStats.open) .stage-art { top: 52px; }
 .in-battle .stage-caption { display: none; }
 
-@media (max-width: 900px) {
-    #monsterStats { padding: 8px 12px 24px; font-size: 14px; }
+@media (min-width: 1600px) and (min-height: 850px) {
+    #monsterStats { padding: 28px 80px 60px 50px; font-size: 22px; }
+    #monsterName { font-size: 42px; }
+    .monster-track { height: 8px; }
+    .stage:has(#monsterStats.open) .stage-art { top: 78px; }
+}
+
+@media (max-width: 900px) and (orientation: portrait), (max-height: 460px) and (orientation: landscape) {
+    #monsterStats { padding: 4px 16px 20px; font-size: 13.5px; }
     #monsterName { font-size: 20px; }
-    .monster-track { height: 12px; margin: 4px 0 7px; }
+    .monster-track { height: 5px; margin-top: 4px; }
+    .stage:has(#monsterStats.open) .stage-art { top: 30px; }
 }

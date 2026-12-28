@@ -1,17 +1,17 @@
 /* ========== SMALL SCREENS ========== */
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait) {
     body { overflow: auto; }
     /* In a fight the picture tells you what is coming, so it needs room, below the health bar. */
     .stage:has(#monsterStats.open) { flex-basis: min(262px, 31dvh); min-height: 0; }
     /* When the words need more room (the first fight, or a small phone), the picture gets smaller. */
     .long-text .stage:has(#monsterStats.open) { flex-basis: max(104px, calc(min(262px, 31dvh) - var(--text-more))); }
-    .in-battle .dialogueBtns button { min-height: 0; padding: 6px 4px; }
-    .in-battle .battle-turn { margin-right: 6px; padding: 2px 8px; }
-    .stage:has(#monsterStats.open) .stage-art { top: 40px; }
+    .in-battle .dialogueBtns[data-layout="battle"] { gap: 6px; }
+    .in-battle .dialogueBtns[data-layout="battle"] button { min-height: 0; padding: 6px 4px; }
+    .dialogueBtns[data-layout="battle"] button::before { display: none; }
+    .in-battle .battle-turn { margin-right: 6px; }
     .in-battle #text { font-size: 15px; line-height: 1.4; }
     .float-text { font-size: 30px; }
     .float-text--big { font-size: 42px; }
-    .equipment-modal-body { flex-direction: column; overflow: visible; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -20,4 +20,18 @@
         animation-iteration-count: 1 !important;
     }
     #Game.player-hit::after { box-shadow: inset 0 0 0 4px rgba(220, 20, 20, 0.8); }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+    .popup { padding: 20px 28px; }
+    .popup h2 { margin-bottom: 8px; padding-bottom: 3px; font-size: 24px; }
+    #journalPages, #rewindList, #achievementList { max-height: calc(97dvh - 150px); }
+    #popup5 #journalPages { max-height: none; }
+    .in-battle .dialogueBtns[data-layout="battle"] { gap: 5px; }
+    .in-battle .dialogueBtns[data-layout="battle"] button { min-height: 0; padding: 2px 3px 3px; font-size: 13px; }
+    .in-battle .dialogueBtns[data-layout="battle"] small { font-size: 10px; line-height: 1.1; }
+    .dialogueBtns[data-layout="battle"] button::before { display: none; }
+    .battle-status { font-size: 12px; }
+    .float-text { font-size: 28px; }
+    .float-text--big { font-size: 38px; }
 }

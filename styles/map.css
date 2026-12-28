@@ -100,11 +100,10 @@
     gap: 9px;
     margin: 0 10px 5dvh -26px;
     padding: 20px 20px 18px;
-    background: linear-gradient(168deg, #c2a77c, #a98c62 70%, #94784f);
+    background: url('../Assets/Images/UI/Paper.webp') center / 100% 100%;
     color: var(--ink);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7), inset 0 0 30px rgba(74, 44, 18, 0.45);
-    clip-path: polygon(0 1%, 22% 0, 55% 1.2%, 100% 0, 99% 38%, 100% 72%, 98.6% 99%, 60% 100%, 28% 98.8%, 1% 100%, 1.4% 60%, 0 30%);
-    transform: rotate(0.8deg);
+    border-radius: 2px;
 }
 
 .map-slip strong { padding-right: 26px; font-size: clamp(21px, 1.5vw, 27px); font-weight: normal; line-height: 1.15; }
@@ -149,7 +148,7 @@
 @media (max-aspect-ratio: 1/1) {
     .map-table { --map-high: clamp(300px, 58dvh, 100vw); grid-template-columns: 100vw; align-items: start; }
     .map-paper { --map-high: max(58vw, min(58dvh, 560px)); }
-    .map-slip { margin: -16px 14px 12px; transform: rotate(-0.4deg); gap: 7px; padding: 16px 18px 15px; }
+    .map-slip { margin: -16px 14px 12px; gap: 7px; padding: 16px 18px 15px; }
 }
 
 /* A phone lying on its side */

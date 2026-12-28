@@ -13,8 +13,8 @@
  *   Items        weapons and potions
  *   Tavern       everything in the Drowned Lantern, by its own list: data/story/tavern/pictures.js
  *   UI           icons
- * Five files stay loose in Assets/Images because the HTML pages and BattleLogic.js
- * link to them directly: dice-roll.mp4, goldImg.png, quest.png, sound.png and the tab icon.
+ * Four files stay loose in Assets/Images because the HTML pages and BattleLogic.js
+ * link to them directly: dice-roll.mp4, goldImg.png, sound.png and the tab icon.
  */
 import { NAMES as TAVERN_PICTURES, tavernPicture } from '../data/story/tavern/pictures.js';
 

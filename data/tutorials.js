@@ -7,7 +7,7 @@
  * The quiet questions that change the difficulty never get one.
  */
 export const TUTORIALS = {
-    journal: { title: 'The journal', lines: ['Important things are written down in here by themselves.', 'Press J, or the book at the top, to open it.'] },
+    journal: { title: 'The journal', lines: ['Important things are written down in here by themselves.', 'Press J, or the word Journal at the top, to open it.'] },
     note: { title: 'You learned something', lines: ['It is in the journal now.', 'Different people know different things.'] },
     pair: { title: 'Two notes', lines: ['Two notes can belong together.', 'Press one of them, and then the other one.'] },
     thought: { title: 'What you think', lines: ['You decide what to think of people.', 'Nobody will tell you if you are right.'] },
