@@ -1,5 +1,5 @@
 /* ============================================
-   SPLASH SCREEN - black, one instruction, then the Start button
+   SPLASH SCREEN - dark, one instruction, then the Start button
    ============================================ */
 
 #splashScreen {
@@ -12,7 +12,7 @@
     gap: 56px;
     padding: 24px;
     box-sizing: border-box;
-    background: #000;
+    background: var(--darkness);
     z-index: 10001;
     transition: opacity 1s ease-out;
 }

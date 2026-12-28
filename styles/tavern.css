@@ -7,7 +7,7 @@
 .text.more-below { mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent); }
 .in-battle .text.more-below { mask-image: none; }
 .in-room #characterInfo { bottom: 58px; }
-.in-room .stage-card::after { background: linear-gradient(to left, #000, transparent 9%), linear-gradient(to top, #000, transparent 9%), linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 20%); }
+.in-room .stage-art { mask-image: linear-gradient(to left, transparent, #000 9%), linear-gradient(to top, transparent, #000 9%), linear-gradient(to bottom, rgba(0, 0, 0, 0.25), #000 20%); }
 .in-room .stage-art img { object-position: center 95%; }
 
 /* The name of the room is in the corner. The picture belongs to the people. */
@@ -54,7 +54,7 @@
     width: max-content;
     max-width: clamp(96px, 21cqw, 190px);
     padding: 4px 10px 5px;
-    background: rgba(0, 0, 0, 0.78);
+    background: var(--veil);
     color: #f3dcb0;
     font-size: 16px;
     line-height: 1.2;
@@ -63,10 +63,10 @@
 }
 .room-label strong { font-weight: normal; }
 .room-label small { color: #c9b596; font-size: 13px; }
-.room-label.lit, .room-person:focus-visible + .room-label { background: rgba(0, 0, 0, 0.95); color: var(--glow); }
+.room-label.lit, .room-person:focus-visible + .room-label { background: var(--dark); color: var(--glow); }
 
 /* ========== DOORS ========== */
-.in-room .room-doors { position: absolute; inset: auto 0 0; z-index: 3; display: flex; height: 58px; padding: 2px 30px 8px 16px; background: #000; }
+.in-room .room-doors { position: absolute; inset: auto 0 0; z-index: 3; display: flex; height: 58px; padding: 2px 30px 8px 16px; }
 .room-door {
     position: relative;
     display: grid;
@@ -88,7 +88,7 @@
 }
 .room-door:first-child { border-left: none; }
 .room-door svg { grid-row: span 2; width: 18px; fill: #6d5c49; }
-.room-door svg circle { fill: #000; }
+.room-door svg circle { fill: var(--dark); }
 .room-door strong { overflow: hidden; font-weight: normal; text-overflow: ellipsis; white-space: nowrap; }
 .room-door strong:last-child { grid-row: span 2; }
 .room-door small { overflow: hidden; color: var(--dim); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
@@ -96,7 +96,7 @@
 .room-door:hover svg, .room-door:focus-visible svg { fill: var(--glow); }
 
 /* How it works, the first time. */
-.room-tip { position: absolute; top: 64px; left: 50%; z-index: 8; width: max-content; max-width: 92%; padding: 6px 18px; background: rgba(0, 0, 0, 0.85); color: var(--glow); font-size: 16px; transform: translateX(-50%); pointer-events: none; animation: tipGlow 1.8s ease-in-out infinite; }
+.room-tip { position: absolute; top: 64px; left: 50%; z-index: 8; width: max-content; max-width: 92%; padding: 6px 18px; background: var(--veil); color: var(--glow); font-size: 16px; transform: translateX(-50%); pointer-events: none; animation: tipGlow 1.8s ease-in-out infinite; }
 .room-tip[hidden] { display: none; }
 @keyframes tipGlow { 50% { color: #fff6dc; } }
 .in-battle .room-tip, .in-battle .room-doors, .in-battle .room-people { display: none !important; }
@@ -121,7 +121,7 @@
 .stage-cast img.unlit { filter: brightness(0.5); }
 
 /* ========== DARTS ========== */
-.darts-board { position: absolute; inset: 0; overflow: hidden; z-index: 7; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #2a1a14, #07040a 75%); }
+.darts-board { position: absolute; inset: 0; overflow: hidden; z-index: 7; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #2a1a14, var(--dark) 75%); }
 .darts-painting { position: relative; height: min(96%, 118cqw); aspect-ratio: 4 / 5; box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 4px #1b110b; }
 .darts-painting > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .darts-ring { position: absolute; border: 3px solid #ffe6b0; border-radius: 50%; background: rgba(255, 214, 140, 0.16); box-shadow: 0 0 12px rgba(255, 200, 110, 0.9); transform: translate(-50%, -50%); aspect-ratio: 1; }

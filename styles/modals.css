@@ -29,7 +29,7 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(0, 0, 0, 0.62);
+    background: rgba(0, 0, 0, 0.42);      /* not too dark: you can see the color change behind Settings */
     animation: fadeIn 0.25s ease;
 }
 

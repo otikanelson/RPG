@@ -1,6 +1,6 @@
 /* ============================================
-   THE GAME SCREEN - black. Nothing is in a box.
-   Left: the painting (.stage), as high as the screen. It fades into the black.
+   THE GAME SCREEN - almost black, with a little of the color theme (--darkness in base.css). Nothing is in a box.
+   Left: the painting (.stage), as high as the screen. It fades into the dark.
    Right: a few words at the top (.navBar), the story and the choices (.storySection), and what you have (.player-bar).
    ============================================ */
 #gamePage {
@@ -11,7 +11,7 @@
     width: 100vw;
     height: 100dvh;
     overflow: hidden;
-    background: #000;
+    background: var(--darkness);
     color: var(--light);
     opacity: 0;
     transition: opacity 1s ease-in-out, grid-template-columns 0.45s ease;

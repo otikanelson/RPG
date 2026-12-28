@@ -1,7 +1,7 @@
 /* ============================================
    ACTION FIGHT - rings, and A S D F and Space (ui/ActionFight.js)
    ============================================ */
-.action-fight { display: none; position: fixed; inset: 0; z-index: 2200; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 10px max(10px, calc(50vw - 480px)); background: #000; color: var(--light); font-family: Seagram, serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.action-fight { display: none; position: fixed; inset: 0; z-index: 2200; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 10px max(10px, calc(50vw - 480px)); background: var(--darkness); color: var(--light); font-family: Seagram, serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .action-fight.open { display: flex; }
 .action-row { display: flex; align-items: center; gap: 12px; font-size: 19px; }
 .action-row span { min-width: 120px; }
@@ -10,7 +10,7 @@
 .action-bar .late { background: #c3a87e; transition: transform 0.8s 0.25s; }
 .action-row .now { background: #a5281c; }
 
-.action-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; }
+.action-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--dark); }
 .action-stage img { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; image-rendering: pixelated; transition: transform 0.12s; }
 .action-stage canvas, .action-flash { position: absolute; inset: 0; width: 100%; height: 100%; }
 .action-flash { opacity: 0; pointer-events: none; }
@@ -22,7 +22,7 @@
 @keyframes actionNumber { to { transform: translateY(-70px); opacity: 0; } }
 
 .action-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.action-fight button { padding: 11px 4px; border: 1px solid rgba(230, 220, 203, 0.3); background: #0b0806; color: var(--light); font: inherit; font-size: clamp(17px, 4.4vw, 21px); cursor: pointer; touch-action: manipulation; }
+.action-fight button { padding: 11px 4px; border: 1px solid rgba(230, 220, 203, 0.3); background: var(--veil); color: var(--light); font: inherit; font-size: clamp(17px, 4.4vw, 21px); cursor: pointer; touch-action: manipulation; }
 .action-fight button small { display: block; margin-top: 3px; font: 12px Arial, sans-serif; color: var(--dim); }
 .action-fight button:active, .action-fight button.on { border-color: var(--glow); background: #2a190b; color: var(--glow); }
 .action-buttons [data-do=rift] { position: relative; grid-column: 1 / -1; padding: 8px; overflow: hidden; }
@@ -31,7 +31,7 @@
 .action-buttons [data-do=rift].full { box-shadow: 0 0 18px #ffb84d; filter: brightness(1.2); }
 
 /* Before it starts. Nobody is hurry-reading: it only begins when you press Fight. */
-.action-card { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; background: rgba(8, 4, 2, 0.9); font-size: 19px; line-height: 1.35; }
+.action-card { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; background: var(--veil); font-size: 19px; line-height: 1.35; }
 .action-fight.starting .action-card { display: flex; }
 .action-card h2 { margin: 0; color: #f6c204; font-size: 32px; font-weight: normal; }
 .action-card ul { display: grid; gap: 12px; max-width: 500px; margin: 0; padding: 0; list-style: none; }

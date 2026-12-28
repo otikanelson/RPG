@@ -2,7 +2,7 @@
    SMALL MESSAGES in the corner, and the help cards
    ============================================ */
 .notification-stack { position: fixed; top: 7px; right: max(16px, 2vw); z-index: 3000; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
-.notification { margin-bottom: 6px; padding: 7px 14px 8px; border-left: 2px solid var(--gold); background: #100b08; box-shadow: 0 0 0 1px rgba(230, 220, 203, 0.12), 0 5px 14px #000; color: var(--light); font-size: 16px; line-height: 1.3; animation: noticeIn 0.3s ease-out; }
+.notification { margin-bottom: 6px; padding: 7px 14px 8px; border-left: 2px solid var(--gold); background: var(--dark); box-shadow: 0 0 0 1px rgba(230, 220, 203, 0.12), 0 5px 14px #000; color: var(--light); font-size: 16px; line-height: 1.3; animation: noticeIn 0.3s ease-out; }
 .notification.gold { color: #ffd98c; }
 .notification.error { border-color: #c33d2e; color: #ffc4b4; }
 @keyframes noticeIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }

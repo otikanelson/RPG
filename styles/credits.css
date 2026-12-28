@@ -1,7 +1,7 @@
 /* ========== THE CREDITS (ui/Credits.js, words: data/credits.js) ========== */
-.credits { position: fixed; inset: 0; z-index: 4000; background: #050308; color: #e9dcc6; animation: creditsIn 1.2s ease; }
+.credits { position: fixed; inset: 0; z-index: 4000; background: var(--dark); color: #e9dcc6; animation: creditsIn 1.2s ease; }
 .credits-picture { position: absolute; inset: 0; background: center 30% / cover no-repeat; opacity: 0.14; filter: saturate(0.6); transition: opacity 3s ease; }
-.credits::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #050308 0%, rgba(5, 3, 8, 0) 22%, rgba(5, 3, 8, 0) 74%, #050308 100%); }
+.credits::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, var(--dark) 0%, transparent 22%, transparent 74%, var(--dark) 100%); }
 .credits-scroll { position: absolute; inset: 0; overflow-y: auto; padding: 0 20px; text-align: center; scrollbar-width: none; outline: none; }
 .credits-scroll::-webkit-scrollbar { display: none; }
 

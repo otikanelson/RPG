@@ -1,5 +1,6 @@
 /**
- * Theme.js - the colour of the frames, buttons and titles. The player picks it in Settings.
+ * Theme.js - the colour of the dark behind everything (--darkness in styles/base.css), and of what you say.
+ * The player picks it in Settings.
  *
  * The style files hold every blue and purple as "original colour + --theme-shift degrees", so one
  * number turns the whole game. Pictures, gold, health and warnings keep their own colours.

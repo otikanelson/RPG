@@ -1,16 +1,16 @@
 /* ============================================
    START PAGE - the main menu (screens/start.html)
    One screen with the wide picture of the current part, and the menu in its corner.
-   Below it everything is black, and the paintings come out of it, on the left and on the right.
+   Below it everything is dark (--darkness in base.css), and the paintings come out of it, on the left and on the right.
    ============================================ */
 #startPage {
     --lamp: #dd7a1c;
     --side: clamp(24px, 5.4vw, 110px);
     height: 100dvh;
     overflow: hidden auto;
-    background: #000;
+    background: var(--darkness);
     color: var(--light);
-    scrollbar-color: rgba(230, 220, 203, 0.25) #000;
+    scrollbar-color: rgba(230, 220, 203, 0.25) transparent;
     scrollbar-width: thin;
     visibility: hidden;
     opacity: 0;
@@ -18,18 +18,18 @@
 }
 
 #startPage.visible { visibility: visible; opacity: 1; }
-#startPage :is(.start-hero, #startParts) button { border: none; background: none; color: inherit; font-size: inherit; line-height: inherit; text-align: left; cursor: pointer; }
+:where(#startPage) :where(.start-hero, #startParts) button { border: none; background: none; color: inherit; font-size: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 
 /* ========== THE FIRST SCREEN ========== */
 .start-hero { position: relative; display: flex; align-items: flex-end; height: 100dvh; min-height: 440px; overflow: hidden; }
-#startPicture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+#startPicture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, 0.5) 16%, #000 42%); }
 
-/* Dark in the corner of the menu, and black at the foot */
+/* Dark in the corner of the menu */
 .start-hero::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, #000, rgba(0, 0, 0, 0.5) 16%, transparent 42%), radial-gradient(ellipse 62% 92% at 0 74%, rgba(0, 0, 0, 0.93), rgba(0, 0, 0, 0.66) 48%, transparent);
+    background: radial-gradient(ellipse 62% 92% at 0 74%, hsl(calc(212 + 20 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) 4% / 0.93), hsl(calc(212 + 20 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) 4% / 0.66) 48%, transparent);
 }
 
 /* Keep the pixels sharp when the screen is bigger than the picture */
@@ -54,16 +54,14 @@
 
 /* ========== BELOW IT: a painting, and a few words next to it ========== */
 .start-scene { position: relative; display: grid; grid-template-columns: 54% 1fr; align-items: center; height: min(86dvh, 62vw); min-height: 400px; margin-top: 7dvh; }
-.start-scene > img { position: absolute; top: 0; left: 0; width: 56%; height: 100%; object-fit: cover; object-position: 50% 28%; opacity: 0; transition: opacity 1.8s ease; }
+.start-scene > img { position: absolute; top: 0; left: 0; width: 56%; height: 100%; object-fit: cover; object-position: 50% 28%; mask-image: linear-gradient(to left, transparent, #000 38%), linear-gradient(to top, transparent, #000 24%), linear-gradient(to bottom, transparent, #000 24%); mask-composite: intersect; opacity: 0; transition: opacity 1.8s ease; }
 .start-scene.seen > img { opacity: 1; }
-.start-scene::after { content: ''; position: absolute; top: -1px; bottom: -1px; left: 0; width: 56.2%; pointer-events: none; background: linear-gradient(to left, #000, transparent 38%), linear-gradient(to top, #000, transparent 24%), linear-gradient(to bottom, #000, transparent 24%); }
 .start-scene > div { position: relative; z-index: 1; grid-column: 2; padding: 0 var(--side) 0 44px; }
 .start-scene p { max-width: 27em; color: #a99d8d; font-size: clamp(17px, 1.42vw, 24px); line-height: 1.55; }
 .start-scene .start-big { margin-bottom: 0.65em; color: var(--light); font-size: clamp(25px, 2.5vw, 44px); line-height: 1.28; text-wrap: balance; }
 
 .start-scene.turned { grid-template-columns: 1fr 54%; }
-.start-scene.turned > img { left: auto; right: 0; }
-.start-scene.turned::after { left: auto; right: 0; background: linear-gradient(to right, #000, transparent 38%), linear-gradient(to top, #000, transparent 24%), linear-gradient(to bottom, #000, transparent 24%); }
+.start-scene.turned > img { left: auto; right: 0; mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 24%), linear-gradient(to bottom, transparent, #000 24%); }
 .start-scene.turned > div { grid-column: 1; padding: 0 20px 0 var(--side); }
 .start-scene.map > img { object-position: 78% 60%; filter: brightness(0.8); }
 
@@ -86,13 +84,12 @@
     .start-menu button::before { left: -20px; }
     .start-menu button:is(:hover, :focus-visible)::before { width: 13px; }
     .start-menu small { display: block; margin: 0; }
-    .start-hero::after { background: linear-gradient(to top, #000 4%, rgba(0, 0, 0, 0.8) 42%, transparent 78%); }
-    #startPicture { object-position: 60% 45%; }
+    .start-hero::after { background: none; }
+    #startPicture { object-position: 60% 45%; mask-image: linear-gradient(to top, transparent 4%, rgba(0, 0, 0, 0.2) 42%, #000 78%); }
     #startPage .start-down { font-size: 0; padding-bottom: 52px; width: 30px; }
 
     .start-scene, .start-scene.turned { display: block; height: auto; min-height: 0; margin-top: 44px; }
-    .start-scene > img, .start-scene.turned > img { position: static; display: block; width: 100%; height: 84vw; max-height: 60dvh; }
-    .start-scene::after, .start-scene.turned::after { inset: 0; width: 100%; height: min(84vw, 60dvh); background: linear-gradient(to top, #000, transparent 42%), linear-gradient(to bottom, #000, transparent 20%); }
+    .start-scene > img, .start-scene.turned > img { position: static; display: block; width: 100%; height: 84vw; max-height: 60dvh; mask-image: linear-gradient(to top, transparent, #000 42%), linear-gradient(to bottom, transparent, #000 20%); }
     .start-scene > div, .start-scene.turned > div { margin-top: -26px; padding: 0 var(--side); }
 }
 
@@ -127,7 +124,7 @@ ul li {
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
     opacity: 0;
     visibility: hidden;
@@ -144,7 +141,7 @@ ul li {
     height: 100dvh;
     padding: 34px 30px;
     overflow-y: auto;
-    background: #050403;
+    background: var(--darkness);
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
     color: var(--light);
     visibility: hidden;

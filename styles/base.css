@@ -32,7 +32,19 @@
     --secondary-purple-dark: hsl(calc(212 + 49 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) 27.8%);
     --warning-yellow: #f6c204;
     
-    /* The game screen: light words on black. The color theme is what the player says, and the numbers of the choices. */
+    /* The dark behind everything. It is almost black, and a little of the color theme comes up from the corners.
+       --darkness is the background of a whole screen. --veil is for small dark labels on a picture.
+       --deep makes yellow and green a little darker, because they look brighter to us than violet does. */
+    --deep: calc(0.9 - 0.12 * cos((var(--theme-shift) + 117) * 1deg));
+    --dark: hsl(calc(212 + 20 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) calc(3.6% * var(--deep)));
+    --veil: hsl(calc(212 + 20 * var(--theme-spread) + var(--theme-shift)) calc(46% * var(--theme-sat)) calc(5% * var(--deep)) / 0.84);
+    --darkness:
+        radial-gradient(ellipse 112% 128% at 104% 110%, hsl(calc(212 + 0 * var(--theme-spread) + var(--theme-shift)) calc(62% * var(--theme-sat)) calc(24% * var(--deep))), hsl(calc(212 + 6 * var(--theme-spread) + var(--theme-shift)) calc(60% * var(--theme-sat)) calc(17% * var(--deep)) / 0.88) 26%, hsl(calc(212 + 12 * var(--theme-spread) + var(--theme-shift)) calc(56% * var(--theme-sat)) calc(10.5% * var(--deep)) / 0.62) 54%, transparent 88%),
+        radial-gradient(ellipse 80% 74% at 60% -18%, hsl(calc(212 + 24 * var(--theme-spread) + var(--theme-shift)) calc(52% * var(--theme-sat)) calc(14% * var(--deep))), hsl(calc(212 + 24 * var(--theme-spread) + var(--theme-shift)) calc(50% * var(--theme-sat)) calc(9% * var(--deep)) / 0.55) 46%, transparent 84%),
+        radial-gradient(ellipse 72% 84% at -8% 106%, hsl(calc(212 + 24 * var(--theme-spread) + var(--theme-shift)) calc(54% * var(--theme-sat)) calc(16% * var(--deep))), hsl(calc(212 + 24 * var(--theme-spread) + var(--theme-shift)) calc(50% * var(--theme-sat)) calc(9% * var(--deep)) / 0.55) 44%, transparent 82%),
+        var(--dark);
+
+    /* The game screen: light words on the dark. What the player says, and the numbers of the choices, have the color theme too. */
     --light: #e6dccb;
     --dim: #8f8475;
     --glow: #f0b465;
@@ -83,7 +95,7 @@
 body {
     overflow: hidden;
     scrollbar-width: none;
-    background: #000;
+    background: var(--dark);
     margin: 0;
     padding: 0;
 }
