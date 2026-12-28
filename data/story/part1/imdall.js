@@ -152,14 +152,14 @@ export const IMDALL_SCENES = {
         voice: "V'ial Imdall",
         note: "hole",
         content:
-          '"But this one tore a hole in the sky on its way past, and the hole is not closing." He points with the pipe. Over the rooftops the clouds are the color of a bruise, and there is a long crack in them with a light behind it. Underneath, in one narrow place, the ash is falling [[upwards]]. "While that is open, things will keep coming through it."',
+          '"But this has been coming by a lot. It tore a hole in the sky on its way past a while ago, and the hole is not closing." He points with the pipe. Over the rooftops the clouds are the color of a bruise, and there is a long crack in them with a light behind it. Underneath, in one narrow place, the ash is falling [[upwards]]. "While that is open, things will keep coming through it."',
       },
       {
         voice: "V'ial Imdall",
         art: "STREET_SNOW_RIFT",
         note: "shards",
         content:
-          '"Three [[Arcane Shards]] will shut it. The first is in the bazaar, on the other side of town. You will know it when you see it."',
+          '"Three [[Arcane Shards]] fell from it, and those three [[Arcane Shards]] will shut it. They feel around here somewhere." He looks around the circle he drew in the ash and points. "One is in the bazaar, on the other side of town. You will know it when you see it."',
       },
       '<<"And then I go home?">>\n\n"[[Home]]," says Imdall, very warmly, as if it were a place where he had once been on holiday. "Yes. Well. When you\'ve found all three shards, I will help you with the rift which pulled you away from home." He notices a thread on your sleeve. He picks it off, and holds it up to the light, and looks at it from both ends. "There," he says. "That was bothering me."',
     ],

@@ -317,7 +317,7 @@ export const HESTA_SCENES = {
         art: "STREET_RUINS",
         ambience: ["wind", "drone"],
         content:
-          "The square is very big without them. A shop sign is swinging, a door is open, and on one of the doorsteps there is a pair of boots that somebody put out to be cleaned.",
+          "You turn around. The square is very big without the ruins. A shop sign is swinging, a door is open, and on one of the doorsteps there is a pair of boots that somebody put out to be cleaned.",
       },
       {
         art: "STREET_RUINS",
