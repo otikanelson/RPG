@@ -31,13 +31,14 @@ export const CREDITS = [
     {
         lamp: 'Music',
         rows: [
-            { who: 'WOW Sound', what: 'In the battles: "Cinematic Orchestral Fantasy Music"' },
-            { who: '"Epic Gaming Music, Intense Focus"', what: 'On the road', need: 'the name of the channel or the composer. This title was still written inside the file' }
+            { who: 'Pixabay', what: 'All the music, royalty free', need: 'the name of the person who made each track. It is on the page of the track at pixabay.com' }
         ]
     },
     {
         lamp: 'Sounds',
         rows: [
+            { who: 'soundreality, on Pixabay', what: 'The rain' },
+            { who: 'Pixabay', what: 'The fires', need: 'the names of the people who recorded them' },
             { who: 'Alan McKinney', what: 'The click of a button' },
             { who: '', what: 'The dice', need: 'where the sound of the dice is from (Assets/Audio/dice-roll.mp3)' },
             { who: 'Your own computer', what: 'All the others. It makes them while you play' }

@@ -6,21 +6,27 @@
  * background sounds) under the same name. Nothing else has to change.
  */
 export const MUSIC = {
-    explore: 'Assets/Audio/exploration-theme.mp3',
-    battle: 'Assets/Audio/battle-theme.mp3'
+    explore: 'Assets/Audio/creppy-bg.mp3',                  // the story and the roads
+    dread:   'Assets/Audio/intense-creepy-bg.mp3',          // takes the place of explore wherever a scene has 'drone'
+    battle:  'Assets/Audio/low-intense-battle.mp3',         // every ordinary fight
+    boss:    'Assets/Audio/high-intense-battle.mp3',        // the Shard Warden
+    chapel:  'Assets/Audio/chapel-battle.mp3'               // the Blood Beast, in the Old Chapel
     // title:   'Assets/Audio/title-theme.mp3',       the start page
     // tavern:  'Assets/Audio/tavern-theme.mp3',      the Drowned Lantern, except on the first visit, when nobody is there
-    // boss:    'Assets/Audio/boss-theme.mp3',        the Blood Beast and the Shard Warden
     // credits: 'Assets/Audio/credits-theme.mp3'      the credits
 };
 /** What is played while one of those has no file yet. Not in this list: nothing at all. */
-export const MUSIC_INSTEAD = { boss: 'battle', credits: 'explore' };
+export const MUSIC_INSTEAD = { boss: 'battle', chapel: 'battle', dread: 'explore', credits: 'explore' };
 export const SFX_FILES = {
     click: 'Assets/Audio/button-click.mp3',
     dice: 'Assets/Audio/dice-roll.mp3'
 };
 /** Background sounds with a real recording: name -> file. Anything not listed is made in the browser. */
-export const AMBIENCE_FILES = {};
+export const AMBIENCE_FILES = {
+    fire:  'Assets/Audio/fire-crackling.mp3',               // fireplaces
+    blaze: 'Assets/Audio/fire.mp3',                         // the town on fire: used when a scene has both 'fire' and 'wind'
+    rain:  'Assets/Audio/soundreality-rain-sound-550289.mp3'
+};
 
 // [wave, start Hz, end Hz, seconds, delay, loudness, seconds to swell up (optional)]
 export const SFX_SYNTH = {

@@ -37,21 +37,39 @@ class GameAudio {
 
     /** name: one of MUSIC in data/sounds.js, or null for no music */
     playMusic(name) {
+        this.asked = name;                                  // what the story wants
+        if (name === 'explore' && this.dread) name = 'dread';
         if (!MUSIC[name]) name = MUSIC_INSTEAD[name] || null;
         this.wanted = name;
-        if (!name) { Object.values(this.tracks).forEach((t) => t.pause()); return; }
+        if (!name) { Object.values(this.tracks).forEach((t) => this.fade(t, 0)); return; }
         if (!this.unlocked || !MUSIC[name]) return;
-        for (const [key, track] of Object.entries(this.tracks)) if (key !== name) track.pause();
+        for (const [key, track] of Object.entries(this.tracks)) if (key !== name) this.fade(track, 0);
         if (!this.tracks[name]) {
             this.tracks[name] = new Audio(asset(MUSIC[name]));
             this.tracks[name].loop = true;
         }
         const track = this.tracks[name];
-        track.volume = this.volume.music;
         if (track.paused) {
-            if (name === 'battle' || name === 'boss') track.currentTime = 0;
+            if (name === 'battle' || name === 'boss' || name === 'chapel') track.currentTime = 0;
+            track.volume = 0;
             track.play().catch(() => {});
         }
+        this.fade(track, 1);
+    }
+
+    /** Brings a track up (1) or down and off (0) over about a second. */
+    fade(track, to) {
+        clearInterval(track.fading);
+        if (to === 0 && track.paused) return;
+        track.fading = setInterval(() => {
+            const goal = to * this.volume.music;
+            const step = Math.max(0.01, this.volume.music / 20);
+            const left = goal - track.volume;
+            track.volume = Math.abs(left) <= step ? goal : track.volume + Math.sign(left) * step;
+            if (track.volume !== goal) return;
+            clearInterval(track.fading);
+            if (to === 0) track.pause();
+        }, 60);
     }
 
     play(name) {
@@ -79,7 +97,16 @@ class GameAudio {
     setAmbience(names) {
         const cut = names.includes('cut');          // stop at once, as if somebody had shut a door
         names = names.filter((name) => name !== 'cut');
-        this.wantedAmbience = names;
+        // Fire out in the wind is the town burning, not somebody's fireplace.
+        if (names.includes('wind')) names = names.map((name) => (name === 'fire' ? 'blaze' : name));
+        // 'drone' means that something is wrong: the darker music says it, so the made-up drone stays off.
+        const dread = names.includes('drone');
+        names = names.filter((name) => name !== 'drone');
+        this.wantedAmbience = dread ? [...names, 'drone'] : names;
+        if (dread !== this.dread) {
+            this.dread = dread;
+            if (this.asked === 'explore') this.playMusic('explore');
+        }
         if (!this.unlocked) return;
         const ctx = names.length || Object.keys(this.ambience).length ? this.context() : null;
         if (!ctx) return;
