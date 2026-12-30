@@ -39,13 +39,14 @@ export const GROUPS = [
     {
         id: 'Bishop', needs: ['Dunstan'], least: 3, when: (g) => !g.flag('bishop'),       // after that: part1/missions/bishop.js
         lines: [
-            [null, `Somebody says the word "hat". That is all that it takes. People put down their mugs, and a man goes to shut the door, so that the story can't get out.`],
-            ['Corbet', `"So he comes to my father's bridge," says Corbet, "and he is in a HURRY. And my father says, that's a penny."`, 'laugh'],
+            [null, `The benches by the fire are full, and there is a lot of talking. Then somebody says the word "hat". That is all that it takes. People put down their mugs, and a man goes to shut the door, so that the story can't get out.`],
+            [null, `They all know this story. It is about the night that the Bishop came to the bridge. They tell it together, each one with his own piece, and they squeeze up so that you can hear.`],
+            ['Corbet', `Corbet gets to his feet first, and holds his broom across the room, like the bar of a toll. "So he comes to my father's bridge," says Corbet, "and he is in a HURRY. And my father says, that's a penny."`, 'laugh'],
             ['Garrick', `"And he says, do you know who I AM?" says Garrick. He does the voice. The windows shake.`, 'laugh'],
             ['Pell', `"It was a quarter past four," says Pell. "People leave that out."`],
             ['Nan', `"He had just had his dinner. It was fish," says Nan. "I am only saying."`],
             ['Dunstan', `"HAT FIRST!" shouts Dunstan. He can't wait any longer. "By the FISH steps! And my GRAN holds out an oar to him!"`, 'laugh', 'bishop'],
-            [null, `"MADAM," says the whole room, all together, "DO YOU KNOW WHO I AM?"`],
+            [null, `Every mouth in the room opens. Even the child under the table is ready. "MADAM," says the whole room, all together, "DO YOU KNOW WHO I AM?"`],
             ['Dunstan', `Then it goes completely quiet, and everybody looks at Dunstan. He takes his time. He is so happy that it is almost hard to look at. "And she THOUGHT about it," says Dunstan. "And she took the oar BACK."`, 'laugh']
         ],
         choices: [
@@ -56,6 +57,7 @@ export const GROUPS = [
     {
         id: 'Pig', needs: ['Garrick'], least: 3,
         lines: [
+            [null, `You hear it from across the room: a fist on wood, and then another. The people by the fire have split into two sides, and they are leaning at each other. It is an argument about pigs.`],
             ['Garrick', `It has got very serious by the fire. Garrick is standing on a bench. "I will ask it ONCE more," he says. "Can a pig have an UNCLE?"`],
             ['Corbet', `"I have met one," says Corbet. "He was retired."`],
             ['Pell', `"Every pig has got a mother," says Pell, "and a mother can have a brother. It is only arithmetic."`],
@@ -72,6 +74,7 @@ export const GROUPS = [
     {
         id: 'First', needs: [], least: 4,
         lines: [
+            [null, `It is quiet by the fire for once. People sit close together with their boots off, looking into the flames. They are talking about the ones in the market, who are standing still until the clock goes again.`],
             [null, `Nobody knows who began it. "When they wake up," somebody is saying to the fire. "In there. When it all starts again. What are you going to do first?"`],
             ['Pell', `"Tell them what day it is," says Pell. He has got it written down. There is a question mark behind it.`],
             ['Nan', `"Soup," says Nan. "Four hundred bowls, and then the ones who want more. I have counted the spoons. We will have to take turns."`, 'soft'],
@@ -92,7 +95,8 @@ export const GROUPS = [
     {
         id: 'Weather', needs: [], least: 4,
         lines: [
-            [null, `"You call THAT a wind?" a man is saying. It has turned into a competition, and you get the last place on the bench.`],
+            [null, `The wind has got up outside. It bangs the shutters and pushes smoke back down the chimney. A man by the fire snorts.`],
+            [null, `"You call THAT a wind?" he is saying. It has turned into a competition: who has had the worst time of it. They take turns, and each story has to beat the one before. Somebody pulls you down into the last place on the bench, which means that you get a turn too.`],
             ['Garrick', `"It took my ROOF," says Garrick. "It took it three streets away, and it put it on another house. And it FITTED."`],
             ['Maud', `"I had the river in bed with me," says Maud. "The whole river. It was warmer than my sister."`],
             ['Corbet', `"I was holding on to the bridge with both arms," says Corbet, "and a cow went past. About as high as my face. She LOOKED at me."`, 'laugh'],
@@ -100,7 +104,8 @@ export const GROUPS = [
             ['Nan', `"I lost a whole wall," says Nan. "I went on cooking. People could see in. I sold twice as much."`],
             ['Hesta', `"Forty buckets in a quarter of an hour," says Hesta. People nod. That is a good one.`],
             [null, `Then it is the turn of a woman at the end of the bench. You don't know her. "I went back for the lamp," she says. It isn't that kind of story, and nobody laughs. She looks around at all of them. "It was a good lamp," she says.`],
-            [null, `"It was," says somebody. They all move up, and she gets the place next to the fire. It is quiet for a while. "It DID fit, though," says a voice. "The roof." They are all very grateful to him.`]
+            [null, `The whole bench is quiet. Then they see her face. "It was," says somebody. They all move up, and she gets the place next to the fire. It is quiet for a while. "It DID fit, though," says a voice. "The roof." They are all very grateful to him.`],
+            [null, `And then every head on the bench turns to you. It is the last turn. They want your worst one.`]
         ],
         choices: [
             { text: 'I once waited two hours for a bus in the rain', cheer: 9, tell: `"What is a bus?" says somebody.\n\n<<"It's a sort of cart. It takes you home. It didn't come.">>\n\nThey turn it over in their heads. "TWO hours?" says a man. "And it never came at ALL?" Somebody gives you his drink. They all agree that it is the worst one that they have heard tonight.` },
@@ -110,14 +115,15 @@ export const GROUPS = [
     {
         id: 'Work', needs: [], least: 4,
         lines: [
-            [null, `They have got tired of guessing how heavy the cat is. Now it is you. "Stand up," says somebody. "Turn around. Show us your hands. What do you DO, at home?"`],
+            [null, `The people round the fire have nothing left to do tonight, and they have been playing at guessing. They have got tired of guessing how heavy the cat is. Now it is you. "Stand up," says somebody. "Turn around. Show us your hands. What do you DO, at home?"`],
             ['Garrick', `"He carries things," says Garrick. "Not very BIG ones."`],
             ['Nan', `"He sits," says Nan. "Look at that back. Somebody has kept him indoors."`],
             ['Maud', `"He's a perch," says Maud.\n\n"That isn't WORK," says somebody.\n\n"Have you ever tried it?" says Maud.`],
             ['Emmerich', `"He has stood behind something," says Sir Emmerich. "A counter, possibly. He looks at a door before it opens."`],
             ['Hesta', `"He says sorry before he has done anything," says Hesta. "I would say that people shout at him."`],
             ['Pell', `"He writes labels," says Pell. Everybody looks at him. "He picks things up, and he turns them over, to look for the name," says Pell. "I noticed it the first night."\n\n((How did he do THAT?))`],
-            ['Osk', (g, here) => (here('Pell') ? null : `"He waits for people who don't come," says Osk. He goes on wiping.\n\n((How did he do THAT?))`)]
+            ['Osk', (g, here) => (here('Pell') ? null : `"He waits for people who don't come," says Osk. He goes on wiping.\n\n((How did he do THAT?))`)],
+            [null, `They have all had a guess. The bench waits, to hear who was right.`]
         ],
         choices: [
             { text: "I look after things that people have lost", cheer: 6, tell: `They like it very much. "And do they come and get them?" says somebody.\n\n<<"Hardly ever.">>\n\nThere is a small silence, and then five people feel in their pockets at the same time, to see if everything is still there.` },
@@ -131,6 +137,7 @@ export const GROUPS = [
             ['Osk', `Osk turns around to the slate, and he puts his finger under the first of the small gray drawings. "Hobb," he says. "Two small ones, and a pie."`],
             [null, `"He'll pay," says the whole room.`],
             ['Osk', `"The one with the ladder," says Osk. "One dark. And a window."\n\n"He'll pay," says the whole room.`],
+            [null, `These are the people who were in the market when the ground shook. They drank here, and they still owe for it. The room promises for them, one by one.`],
             [null, `It goes on like that, all the way along. Osk doesn't hurry, and he doesn't leave anybody out. There are more than twenty of them. After each one he waits until they have said it.`],
             ['Osk', `At the end he stands there for a moment with the cloth in his hand. "Good," says Osk. He rings the bell again, and everybody sits down, and for a while they all talk a bit too loudly.`, 'soft']
         ],

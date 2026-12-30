@@ -207,7 +207,7 @@ export const SHOP_ARRIVAL_SCENES = {
       {
         show: "RagnorSmirk",
         content:
-          "\"Potions, if you mean to get hurt. Leather, if you mean to get hurt less. And for thirty gold I'll sell you something better than that knife, because I'm the one who has to look at it.\"",
+          "Ragnor spreads his hands over the things on the shelves, and goes along them without looking. \"Potions, if you mean to get hurt. Leather, if you mean to get hurt less. And for thirty gold I'll sell you something better than that knife, because I'm the one who has to look at it.\"",
       },
       '"You\'ll be asking about the bazaar next," he says. He is not smiling now. "Everybody did, for the first week."',
     ],
@@ -247,12 +247,12 @@ export const SHOP_ARRIVAL_SCENES = {
       {
         show: "ElizaGrief",
         content:
-          '"You are in [[Beggerit]], and this is my father\'s store," says Eliza. "What is left. There were lanterns across every street. My brother and I used to count them on our way home."',
+          'Eliza sits down on an upturned crate, so that she can see you properly, and Ragnor goes on working behind her. "You are in [[Beggerit]], and this is my father\'s store," says Eliza. "What is left. There were lanterns across every street. My brother and I used to count them on our way home."',
       },
       {
         show: "MerchantRagnor",
         content:
-          '"First it was the [[ground]]," says Ragnor. "A month back. It shook for about as long as it takes to say so. It didn\'t even get a name. We had only just swept up."',
+          'Ragnor does not stop stacking. He talks over his shoulder. "First it was the [[ground]]," says Ragnor. "A month back. It shook for about as long as it takes to say so. It didn\'t even get a name. We had only just swept up."',
       },
       {
         show: "MerchantRagnor",

@@ -49,7 +49,7 @@ export const BISHOP = {
             ...GRAVE, cast: ['housekeeper'],
             do: { flags: { graveTalk: true }, xp: 10 },
             texts: [
-                { cast: ['housekeeper-straight'], content: `"I kept house for him," she says. "He never once got to the end of his dinner. Somebody would shout in the street, and he had gone, with the napkin still on." She moves one of the flowers a little to the left. "He dripped on my stairs, every morning, for fourteen years."` },
+                { cast: ['housekeeper-straight'], content: `The old woman does not get up from beside the stone. She goes on arranging her flowers, and talks with her back to you. "I kept house for him," she says. "He never once got to the end of his dinner. Somebody would shout in the street, and he had gone, with the napkin still on." She moves one of the flowers a little to the left. "He dripped on my stairs, every morning, for fourteen years."` },
                 { cast: ['housekeeper-soft'], note: 'hatOff', content: `"He took his hat off for two things," says the old woman. "To sleep, and to swim."` },
                 { cast: ['housekeeper-straight'], content: `She looks at the stone, with the hat on it. "And then he went and drowned himself over a penny," she says. "And they made a song about it. Forty-five years, I have been ashamed of him. I was never ashamed of him for one day before that."` }
             ],

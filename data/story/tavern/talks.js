@@ -12,6 +12,7 @@
  * Where they stand is in the list at the end of this file.
  */
 import { MORE_TALKS } from './talks-more.js';
+import { TALK_SCENES } from './talk-scenes.js';
 
 const FIRST_TALKS = [
     {
@@ -578,4 +579,4 @@ const WHERE = {
     WrenIsolde: 'stairs cupboard', WrenHesta: 'door wall', WrenErasmus: 'gallery coat', IsoldeErasmus: 'gallery table'
 };
 
-export const TALKS = [...FIRST_TALKS, ...MORE_TALKS].map((talk) => { const [room, spot] = WHERE[talk.id].split(' '); return { ...talk, room, spot }; });
+export const TALKS = [...FIRST_TALKS, ...MORE_TALKS].map((talk) => { const [room, spot] = WHERE[talk.id].split(' '); const [open, close, sound] = TALK_SCENES[talk.id]; return { ...talk, room, spot, open, close, sound }; });

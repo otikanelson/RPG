@@ -90,7 +90,7 @@ export const SYLAS_SCENES = {
     ...BAZAAR,
     show: "Sylas",
     texts: [
-      '"[[Everybody]] knows about the shard. Well, I do, and nobody else in here is saying anything. Two nights ago the sky broke, and a bit of it fell out. It went straight through the roof of the great hall. I was robbing a priest at the time. I said excuse me."',
+      'Sylas looks left and right over the heads of the frozen crowd, though none of them can hear, and then bends close to you. "[[Everybody]] knows about the shard. Well, I do, and nobody else in here is saying anything. Two nights ago the sky broke, and a bit of it fell out. It went straight through the roof of the great hall. I was robbing a priest at the time. I said excuse me."',
       {
         art: "BAZAAR_TOWER",
         voice: "Sylas",
@@ -155,7 +155,7 @@ export const SYLAS_SCENES = {
       {
         note: "locks",
         content:
-          '"Two locks on the hall. The [[Crypt Key]] is in the chapel. You can get that one. It is dark and there are stairs, and I have a bad knee, on and off. But the [[Beast Talisman]] belongs to me. I found it. I found it in somebody\'s house, in a box, under a floor."',
+          'Sylas holds up two fingers and walks you a little way along the stalls, ducking under the outstretched arm of a woman who is in the middle of paying for bread. "Two locks on the hall. The [[Crypt Key]] is in the chapel. You can get that one. It is dark and there are stairs, and I have a bad knee, on and off. But the [[Beast Talisman]] belongs to me. I found it. I found it in somebody\'s house, in a box, under a floor."',
       },
       {
         content:

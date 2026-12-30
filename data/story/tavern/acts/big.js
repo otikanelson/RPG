@@ -19,7 +19,7 @@ export const IN_THE_BIG_ROOM = [
         near: { Dunstan: { text: 'Dance with him', tell: [`You go and stand in front of him. The chair is put to one side, with a bow.`, `You go around twice. He talks the whole way.`, `He has kept this one for you.`] } },
         nights: [
             {
-                look: `Somebody has pushed the tables back against the wall, and Dunstan is dancing with a chair. He is being very careful of its feet.`,
+                look: `A fiddle is going somewhere, and the floor is shaking. Somebody has pushed the tables back against the wall, and Dunstan is dancing with a chair. He is being very careful of its feet.`,
                 choices: [
                     { text: 'You dropped your partner', when: (g) => know(g, 'Dunstan').first === tonight(g).n, tell: `He turns around, and he sees the chair, lying on its side. He goes down on one knee next to it. "She has been THROUGH things," says Dunstan. He stands it up, and he kisses it on the back, and he looks at you until you have said sorry to it.`, cheer: 4 },
                     { text: 'Has she got a sister?', cheer: 4, tell: `Dunstan looks around the room for one. He comes back with a stool. "She is SHY," he says. "You have to start slowly."` },
@@ -28,7 +28,7 @@ export const IN_THE_BIG_ROOM = [
                 again: `Dunstan and the chair are doing a slow one.`
             },
             {
-                look: `"HOLD THIS!" says Dunstan, and he gives you a mug, and then another mug, and then a boot. It isn't his. He needs both of his hands. He is teaching four people a dance that goes in a circle, and three of them are going the other way.`,
+                look: `The floor is shaking with feet. Dunstan comes out of the middle of it, red and wet, and makes straight for you. "HOLD THIS!" says Dunstan, and he gives you a mug, and then another mug, and then a boot. It isn't his. He needs both of his hands. He is teaching four people a dance that goes in a circle, and three of them are going the other way.`,
                 choices: [
                     { text: '(Drink one of the mugs)', cheer: 4, tell: `"GOOD!" says Dunstan as he comes past. The next time that he comes past he has brought you another one.` },
                     { text: '(Put the boot on)', tell: `It is still warm. Somebody hops up to you, and he looks at it for some time. "I have got one just like that," he says, and he hops away again.` },
@@ -80,25 +80,26 @@ export const IN_THE_BIG_ROOM = [
         nights: [
             {
                 look: [
+                    `Hesta and Pell are sitting across from each other at a small table by the wall, with a candle, a pile of greasy cards and a sheet of paper covered in numbers. Pell holds his cards close to his chest. Hesta slaps hers down.`,
                     `Hesta is not wearing her cloak. It is over the back of her chair, to dry. Her sleeves are rolled up, and her hair has come down on one side, and both of her feet are in a bucket. There is steam coming off it.`,
-                    `"Don't say anything," says Hesta. "Do you play?"`
+                    `She sees you looking at the bucket. "Don't say anything," says Hesta. She kicks a stool out from the table for you. "Do you play?"`
                 ],
                 choices: [
-                    { text: 'What are you playing?', tell: [`"Goose," says Hesta.\n\n"It is not Goose," says Pell. "Goose has rules." He is keeping the score, in very neat columns. He is losing by two hundred and six.`, { art: 'my-cards', content: `You get five cards. Two of them are from another pack. One of them is not a card. It is a list of buckets.` }] },
-                    { text: 'Play the list of buckets', after: 0, cheer: 5, tell: [`You put it down on the table. Hesta looks at it for a long time. "That is a strong card," she says.\n\n"It is NOT a card!" says Pell.`, `"It has got twenty-one on it," says Hesta. "What have you got?"\n\nPell looks at what he has got. He has got a four.`] },
+                    { text: 'What are you playing?', tell: [`You sit down on the stool. "Goose," says Hesta. It is the name of the card game.\n\n"It is not Goose," says Pell. "Goose has rules." He is keeping the score, in very neat columns. He is losing by two hundred and six.`, { art: 'my-cards', sound: 'page', content: `Hesta licks her thumb and deals. You get five cards. Two of them are from another pack. One of them is not a card. It is a list of buckets.` }] },
+                    { text: 'Play the list of buckets', after: 0, cheer: 5, tell: [`It is your turn. They are both watching your hand. You put the list down on the table, face up, as if it were a card. Hesta looks at it for a long time. "That is a strong card," she says.\n\n"It is NOT a card!" says Pell.`, `"It has got twenty-one on it," says Hesta. "What have you got?"\n\nPell looks at what he has got. He has got a four.`] },
                     { text: "(Look at Hesta's sleeve)", after: 0, cheer: 4, tell: `There is a corner of something sticking out of it. She sees that you have seen it. She puts one finger on her lips, and with the other hand, under the table, she gives you a queen.` },
                     { text: 'Pell, what are the rules?', after: 0, tell: `"You pick one up, and you put one down," says Pell. "And then she wins."` }
                 ],
                 again: `Pell has started a new column. It is for things that are not cards.`
             },
             {
-                look: `They have got to a new sheet of paper. Pell is losing by three hundred and forty. "It is only numbers," he says. He does not look as if he believed it. Hesta has got her feet in the bucket again, and there is a card behind her ear.`,
+                look: `Hesta and Pell are still at the small table with their cards. They have got to a new sheet of paper. Pell is losing by three hundred and forty. "It is only numbers," he says. He does not look as if he believed it. Hesta has got her feet in the bucket again, and there is a card behind her ear.`,
                 choices: [
                     { text: 'There is a card behind your ear', cheer: 4, tell: `"That is for later," says Hesta.\n\n"You can't HAVE a later," says Pell. "There is no later in Goose." He looks at his paper for a while, and he draws a new line on it, for later.` },
                     {
                         text: 'Does it never bother you? All of this?', cheer: -2,
                         tell: [
-                            `"All of what?" says Hesta. She picks up a card.\n\n<<"The hole in the sky. The market. Everybody just goes on.">>`,
+                            `You have been watching them count points under a broken sky for some while, and it comes out before you can stop it. "All of what?" says Hesta. She picks up a card.\n\n<<"The hole in the sky. The market. Everybody just goes on.">>`,
                             { cast: ['pell-worried'], content: `Pell puts his pencil down, and he moves it until it is straight. "I believe that it is your turn," he says. Behind the bar Osk has stopped wiping a mug. He looks at you for a bit too long. Then he goes on wiping it.` },
                             { cast: ['hesta-kind'], content: `"My gran made a list," says Hesta to her cards. "Everything that wasn't right. She wrote it on the wall, next to the stove. And when the wall was full, she had it painted." She puts down three queens. "It was a nice yellow," says Hesta.` }
                         ]
@@ -108,7 +109,7 @@ export const IN_THE_BIG_ROOM = [
                 again: `"Three hundred and sixty," says Pell. Nobody had asked him.`
             },
             {
-                look: `Tonight they are not using cards. It is still Goose. They are playing it with spoons, because the cat is asleep on the pack.`,
+                look: `Hesta and Pell are at their table by the wall. Tonight they are not using cards. It is still Goose, their card game. They are playing it with spoons, because the cat is asleep on the pack.`,
                 choices: [
                     { text: 'Who is winning?', tell: `"I am," says Hesta.\n\n"It is not clear," says Pell. He has drawn a small picture of each spoon, and he has written its name under it.` },
                     { text: '(Lift the cat)', cheer: 4, tell: `The cat gets longer, and it stays where it is. There are three queens stuck to its stomach. "So THAT is where," says Hesta. She gives it a bit of cheese, as if it had earned it.` },
@@ -160,7 +161,7 @@ export const IN_THE_BIG_ROOM = [
         near: { Pell: { text: '(Sit down at his table)', tell: [`He looks at the bench, and he wipes it, and then he lets you.`, `He has already wiped your place.`] } },
         nights: [
             {
-                look: `Pell is wiping the table in front of him with his sleeve. When he has finished, he wipes it again in the other direction. "Mind the edge," says Pell. "I have just done the edge."`,
+                look: `Pell sits alone at a small table, very upright, while the room shouts around him. He is wiping the table in front of him with his sleeve. When he has finished, he wipes it again in the other direction. "Mind the edge," says Pell. "I have just done the edge."`,
                 choices: [
                     { text: '(Do the legs)', cheer: 4, tell: `You get down on the floor, and you wipe the legs. When you come up again, Pell is looking at you the way that other people look at a sunrise. "All FOUR?" he says.` },
                     { text: "It will only get dirty again", tell: `"Yes," says Pell. He thinks about it. "So will you," he says. "And you still wash."` }
@@ -168,7 +169,7 @@ export const IN_THE_BIG_ROOM = [
                 again: `Pell has found a crumb. He is deciding what to do about it.`
             },
             {
-                look: `Pell keeps looking at the window, and then at his hands, and then at the window. "Is it getting darker, or is it only dark?" he says. He moves his candle a little closer to him.`,
+                look: `Pell is at his table with his little book shut in front of him. The rain runs down the glass. He keeps looking at the window, and then at his hands, and then at the window. "Is it getting darker, or is it only dark?" he says. He moves his candle a little closer to him.`,
                 choices: [
                     { text: 'It is only dark', tell: `"Thank you," says Pell. "That is what I had put." He shows you his book. It says: only dark. There is a question mark behind it, and he crosses it out.` },
                     { text: 'What are you listening for?', tell: `"Nothing," says Pell. "That is what I am listening for."` }
@@ -208,7 +209,7 @@ export const IN_THE_BIG_ROOM = [
                 again: `Osk is wiping a mug. It may be the same one.`
             },
             {
-                look: `Osk is wiping a mug, and he is looking at the room, and his lips are moving. He is counting. He gets to the end. Then he looks at you, and he adds one.`,
+                look: `The bar is three planks on barrels, and it is wet from end to end. Behind it Osk is wiping a mug, and he is looking at the room, and his lips are moving. He is counting. He gets to the end. Then he looks at you, and he adds one.`,
                 choices: [
                     { text: '(Count with him)', tell: `You get to fifty-two. "Fifty-four," says Osk. He points. There is one under the table, and there is one on the way out.` },
                     {
@@ -223,7 +224,7 @@ export const IN_THE_BIG_ROOM = [
                 again: `Osk is counting again. Somebody has moved.`
             },
             {
-                look: `Osk has got two mugs in front of him that look exactly the same, and he is moving one of them a little to the left.`,
+                look: `You lean on the bar. On the other side of it Osk has got two mugs in front of him that look exactly the same, and he is moving one of them a little to the left.`,
                 choices: [
                     { text: 'What is wrong with that one?', tell: `"It is the baker's," says Osk. "He holds on to it when he is telling it something. So it has to be one that can take it."` },
                     { text: 'Can I wipe one?', tell: `He looks at your hands, on both sides. Then he gives you a mug, and a cloth, and about as much room as a cat needs. You wipe it. He holds it up to the light. "Hm," says Osk, and he wipes it again. But he puts it with the clean ones.` }
@@ -238,7 +239,7 @@ export const IN_THE_BIG_ROOM = [
         near: { Osk: { text: 'Hold the chalk for him', tell: [`He gives you the chalk while he looks for the cloth. You hold it with two fingers, as if it were alive.`, `He holds out the chalk without turning around.`] } },
         nights: [
             {
-                look: `Osk has turned his back on the room, and he is writing on the slate. It makes a small dry noise. People get quieter when they hear it, and they look into their mugs, to see how much they have had.`,
+                look: `It is late, and the noise has sunk to a murmur. Osk has turned his back on the room, and he is writing on the slate. It makes a small dry noise. People get quieter when they hear it, and they look into their mugs, to see how much they have had.`,
                 choices: [
                     { text: 'I want to pay what I owe', when: (g) => owed(g) > 0 && g.stats.gold > 0, go: 'TavernPay' },
                     { text: 'What is that one?', tell: `"A hen," says Osk.\n\n<<"Is it?">>\n\nHe looks at it from the side. "It was going to be Garrick," he says.` },
@@ -263,7 +264,7 @@ export const IN_THE_BIG_ROOM = [
         near: { Osk: { text: '(Help him with the chairs)', tell: [`You lift, and he turns them over. They have all got something carved on the bottom. You don't ask.`, `You do the ones on the left. He has left them for you.`] } },
         nights: [
             {
-                look: `Osk is putting the chairs up on the tables. He does it very quietly, so that nobody feels that he has to go. He has left yours until last.`,
+                look: `The last candles are low. Most people have gone up to sleep, or are asleep where they sit. Osk is putting the chairs up on the tables. He does it very quietly, so that nobody feels that he has to go. He has left yours until last.`,
                 choices: [
                     { text: '(Take the other side of the room)', tell: `You do the left side, and he does the right side. In the middle there is one chair left, and you both put a hand on it. "She stays down," says Osk. It is the one that Dunstan dances with. He puts her next to the fire.` },
                     { text: 'Do you ever go to bed?', tell: `"When they stop," says Osk. He looks at the ceiling. You can hear somebody turn over.` }

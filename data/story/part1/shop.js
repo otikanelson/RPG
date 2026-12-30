@@ -149,7 +149,7 @@ export const SHOP_SCENES = {
       : [
           {
             show: "RagnorSmirk",
-            content: '"Advice is free. Good advice is on the second shelf."',
+            content: 'Ragnor does not look up from his counting. He points over his shoulder at a shelf with a pen. "Advice is free. Good advice is on the second shelf."',
           },
           'He relents. "All right. Whatever wants to kill you will show you how, first. A big swing, you [[block]]. A sharp point, you [[parry]]. Anything wide, get out of the way of it."',
           '"Same with their guards. Hard ones want a heavy hand. Slanted ones want a deep thrust. If it goes to smoke on you, be [[quick]]. And change your footing. I\'ve buried three men who only knew the one stance, and I liked two of them."',
@@ -257,7 +257,7 @@ export const SHOP_SCENES = {
       {
         sound: "page",
         content:
-          'Ragnor shuts the ledger. Then he opens it again, a good way further back, and he turns it around, so that you can read it. A knife, and a pouch, and two blankets.\n\n<<"Why two?">>\n\n"I don\'t ask," says Ragnor.',
+          'Ragnor has the ledger open on the counter, with a finger under one line. When the question comes, the finger stops. Ragnor shuts the ledger. Then he opens it again, a good way further back, and he turns it around, so that you can read it. A knife, and a pouch, and two blankets.\n\n<<"Why two?">>\n\n"I don\'t ask," says Ragnor.',
       },
       '"He came in once more, after that," he says. "He wanted to sell me the pouch back. I said, I don\'t do that. And he laughed, and he said that it had been worth a try." He is rubbing at something on the counter. There isn\'t anything there. "It\'s a good pouch," says Ragnor. "I could have given him something for it."',
     ],
@@ -292,7 +292,7 @@ export const SHOP_SCENES = {
       {
         show: "ElizaTired",
         content:
-          '"He reads them," says Eliza. "He came for the jar once, and he couldn\'t wait until he was home. He sat down there, by the fire, and he read every single one of them. He laughed at some. He was quite kind about it."',
+          'Eliza looks toward the front of the shop first. Then she takes the big jar down from its shelf, and holds it against her apron. "He reads them," says Eliza. "He came for the jar once, and he couldn\'t wait until he was home. He sat down there, by the fire, and he read every single one of them. He laughed at some. He was quite kind about it."',
       },
       {
         show: "ElizaTired",

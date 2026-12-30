@@ -10,7 +10,7 @@ export const VISITORS_AT_HOME = [
         doing: 'Reading the price list', cast: ['ragnor-prices'], leave: 'Leave him to it',
         nights: [
             {
-                look: `Ragnor is standing in front of Osk's board with his arms folded, and he is reading it from the top to the bottom. Then he reads it again, from the bottom to the top. "TWO," says Ragnor. "For SOUP."\n\n"With bread," says Osk.`,
+                look: `The list of prices is chalked on a board over the bar. Ragnor is standing in front of it in his good coat with his arms folded, and he is reading it from the top to the bottom. Then he reads it again, from the bottom to the top. "TWO," says Ragnor. "For SOUP."\n\n"With bread," says Osk.`,
                 choices: [
                     { text: 'It is very good soup', cheer: 5, tell: `"I don't doubt it," says Ragnor. "I am asking what it has got IN it." Osk tells him. He needs four words for it. "You are losing money on the turnips," says Ragnor. Osk has stopped wiping. "Go on," says Osk. You leave them alone. It would feel wrong to stand there and watch.` },
                     { text: 'What would you charge for soup?', cheer: 4, tell: `"I don't sell soup," says Ragnor. "If I did, nobody could afford it."` }

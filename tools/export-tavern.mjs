@@ -73,7 +73,7 @@ out += `\n# Two of them talking\n`;
 for (const t of TALKS) {
     if (only.length && !t.who.every(wanted)) continue;
     const lines = (l) => l.map(([, x]) => text(x)).join('>\n');
-    out += `\n## ${t.who.map((w) => PEOPLE[w].name).join(' and ')}: ${t.about}\n${lines(t.lines)}\n`;
+    out += `\n## ${t.who.map((w) => PEOPLE[w].name).join(' and ')}: ${t.about}\n${quote(t.open)}>\n${lines(t.lines)}>\n${quote(t.close)}\n`;
     out += t.sides.map((s) => `**${s.text}**\n${lines(s.lines)}`).join('\n');
     out += `\n**${t.outText || 'Stay out of it'}**\n${lines(t.out)}\n*Another night:* ${clean(t.again)}\n`;
 }

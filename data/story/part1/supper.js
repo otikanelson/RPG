@@ -54,7 +54,7 @@ export const SUPPER_SCENES = {
       {
         show: "ElizaWorried",
         content:
-          '"May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
+          'Eliza has not eaten anything. She has been rolling a crumb under her finger, and now she stops, and takes a scrap of paper and a pen out of her apron. "May I ask you something? It is not for me." She looks at her hands. "The Keeper likes us to ask the new ones. For his records."',
       },
       {
         show: "ElizaTired",
@@ -184,7 +184,7 @@ export const SUPPER_SCENES = {
       {
         show: "ElizaTired",
         content:
-          '"It was lighter," says Eliza. She thinks about it. "There were forty-one lanterns between the school and this door. Tobin counted them out loud every evening, and if he lost count we had to go back to the first one and start again."',
+          'Eliza pushes her bowl away and draws the nearest candle closer, so that the flame is between the two of you. "It was lighter," says Eliza. She thinks about it. "There were forty-one lanterns between the school and this door. Tobin counted them out loud every evening, and if he lost count we had to go back to the first one and start again."',
       },
       {
         show: "ElizaTired",
@@ -262,9 +262,9 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { heardRagnor: true } },
     texts: [
-      '"Once, if you mean the tear," says Ragnor. "A smaller one, in my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
+      'Ragnor leans back until his chair creaks. He looks at the boarded window for a while, and begins to turn his spoon over and over on the table. "Once, if you mean the tear," says Ragnor. "A smaller one, in my grandfather\'s time. The weather that caused it only took the one street, and everybody left. Sensible. Everybody but a woman called Marta Voss."',
       '"Her husband had been out at the well when it went over. And she\'d told him that she would keep his supper warm. So she stayed, and she kept it warm. A week. A month."',
-      "\"Then one night there's a knock at the door, and it's him. Same coat. Same boots. He sits down, and he eats, and he says that it's very good.\"",
+      "The spoon stops. \"Then one night there's a knock at the door, and it's him. Same coat. Same boots. He sits down, and he eats, and he says that it's very good.\"",
     ],
     choices: [
       { text: "She must have been happy", next: "VossHappy" },
@@ -292,7 +292,7 @@ export const SUPPER_SCENES = {
     show: "MerchantRagnor",
     ...SHOP_SOUND,
     texts: [
-      '"Same face. Same voice. Knew where the spoons were." He looks at you, and then he looks at something else. "But he\'d ask her things. What did we eat at the wedding? What did my mother call me? Just in passing. Like a man going through his own pockets."',
+      'Ragnor does not answer straight away. He gets up and puts the lid on the pot, and stays there with his hand on it. "Same face. Same voice. Knew where the spoons were." He looks at you, and then he looks at something else. "But he\'d ask her things. What did we eat at the wedding? What did my mother call me? Just in passing. Like a man going through his own pockets."',
     ],
     next: "VossEnd",
   },
@@ -338,7 +338,7 @@ export const SUPPER_SCENES = {
     ...SHOP_SOUND,
     do: { flags: { heardRagnor: true } },
     texts: [
-      '"There was a boy who came in here once," says Ragnor. He is not telling it to you. He is telling it to the pot. "Clean boy. Nice manners. He wanted to know what everything cost. Not to buy it. Only to know."',
+      'Ragnor sits down sideways, with his shoulder to you, and stares into what is left in the pot. "There was a boy who came in here once," says Ragnor. He is not telling it to you. He is telling it to the pot. "Clean boy. Nice manners. He wanted to know what everything cost. Not to buy it. Only to know."',
       '"The lamp. The bread. The door. So I told him, and he wrote it all down. Then he asked me what the dog cost. Then he asked me what I cost."',
     ],
     choices: [
@@ -357,7 +357,7 @@ export const SUPPER_SCENES = {
     show: "MerchantRagnor",
     ...SHOP_SOUND,
     texts: [
-      "\"I said, more than you've got. And he thanked me, and bought one candle, and he went. I have never been so glad to see somebody's back.\"",
+      "He taps the table once with one thick finger. \"I said, more than you've got. And he thanked me, and bought one candle, and he went. I have never been so glad to see somebody's back.\"",
     ],
     next: "PriceEnd",
   },
@@ -587,11 +587,11 @@ export const SUPPER_SCENES = {
       {
         voice: "The armored man",
         content:
-          '"We were on the gate," he says. "The two of us. Eleven years. When it went over, he was standing about as far away from me as you are now."',
+          'The armored man lays his cards face down. The voice inside the helmet is slow, and sounds far off. "We were on the gate," he says. "The two of us. Eleven years. When it went over, he was standing about as far away from me as you are now."',
       },
       {
         voice: "The armored man",
-        content: '"There was not very much to bury. So I dealt him in."',
+        content: 'He squares up the other pile, the one in front of the empty place. "There was not very much to bury. So I dealt him in."',
       },
     ],
     next: "CardsEnd",

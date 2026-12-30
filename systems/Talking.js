@@ -287,11 +287,13 @@ export function talkingScenes({ people, talks, news, links, acts, rooms, inside,
         const both = { name: talk.who.map((w) => people[w].name).join(' and '), about: `About ${talk.about}` };
         /** Both of them are in the picture, and the one who is talking is in the light. */
         const heads = (g, speaker) => ({ art: roomArt(g), cast: talk.who.map((w) => (w === 'Erasmus' ? 'erasmus-book' : `${w.toLowerCase()}-${people[w].faces.normal}`)), lit: talk.who.indexOf(speaker) });
-        const spoken = (g, all) => all.flatMap(([who, line]) => say(g, who, line).map((l) => ({ ...(l.show && l.show !== 'Erasmus' ? { show: l.show } : { ...heads(g, who), show: undefined }), place: both, content: l.content, ...(l.note ? { note: l.note } : {}) })));
+        const spoken = (g, all) => all.flatMap(([who, line]) => say(g, who, line).map((l) => ({ ...(l.show && l.show !== 'Erasmus' ? { show: l.show } : { ...heads(g, who), show: undefined }), place: both, content: l.content, ...(l.note ? { note: l.note } : {}), ...(l.sound ? { sound: l.sound } : {}) })));
+        /** What is going on around them: nobody is in the light. */
+        const around = (g, content, sound) => ({ ...heads(g, null), lit: undefined, place: both, content, ...(sound ? { sound } : {}) });
         scenes[`Talk${talk.id}`] = {
             ...inside,
             do: (g) => { g.folk[`talk${talk.id}`] = n(g) || 1; talk.who.forEach((w) => { know(g, w).met = true; }); burn(g); cheer(g, 3); return { xp: XP.talk }; },
-            texts: (g) => spoken(g, talk.lines),
+            texts: (g) => [around(g, talk.open, talk.sound), ...spoken(g, talk.lines), around(g, talk.close)],
             choices: () => [...talk.sides.map((s, i) => ({ text: s.text, next: `Talk${talk.id}Side${i}` })), { text: talk.outText || 'Stay out of it', next: `Talk${talk.id}Out` }]
         };
         talk.sides.forEach((side, i) => {

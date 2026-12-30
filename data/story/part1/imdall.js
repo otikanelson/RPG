@@ -205,7 +205,7 @@ export const IMDALL_SCENES = {
     art: "IMDALL_PIPE",
     do: { flags: { imdallAsked: true, askedSoul: true } },
     texts: [
-      '"Yours, for now," he says. "You could not bring your own, so you were lent one. It is a good strong one. You will get used to the feet."',
+      'Imdall takes the pipe out of his mouth and looks you over from the hair down, like a tailor. "Yours, for now," he says. "You could not bring your own, so you were lent one. It is a good strong one. You will get used to the feet."',
       {
         note: "body",
         content:
@@ -222,7 +222,7 @@ export const IMDALL_SCENES = {
     art: "IMDALL_PIPE",
     do: { flags: { imdallAsked: true, askedWhy: true } },
     texts: [
-      '"You opened the book," he says. "I do wish that I had something better to tell you. A prophecy, perhaps. People like a prophecy."',
+      'Imdall puts down his pen. He folds his hands on top of the paper, and the smoke from his pipe hangs still between you. "You opened the book," he says. "I do wish that I had something better to tell you. A prophecy, perhaps. People like a prophecy."',
       '<<"It was raining. I only went in to get dry.">>\n\n"There," says Imdall kindly. "You see? You came in out of the rain. I have known people do it for much worse reasons."',
     ],
     next: "ImdallAsk",
