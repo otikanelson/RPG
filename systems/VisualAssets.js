@@ -154,6 +154,12 @@ export const VISUAL_ASSETS = {
         HAND_BLACK: img('Scenes/HandBlack.webp'),
         IMDALL_REACH: img('Characters/ImdallReach.webp'),
         IMDALL_PIPE: img('Characters/ImdallPipe.webp'),
+        CELLAR_DOOR: img('CellarRat/CellarDoor.webp'),
+        HESTA_LISTENING: img('CellarRat/HestaListening.webp'),
+        RAT_EYES: img('CellarRat/RatEyes.webp'),
+        RAT_ON_STEPS: img('CellarRat/RatOnSteps.webp'),
+        RAT_RISES: img('CellarRat/RatRises.webp'),
+        KNIFE_DRAWN: img('CellarRat/KnifeDrawn.webp'),
         SQUARE_BURNING: img('Locations/SquareBurning.webp'),
         STREET_BURNING: img('Locations/StreetBurning.webp'),
         STREET_SNOW_ASH: img('Locations/StreetRuins.webp'),
@@ -165,7 +171,7 @@ export const VISUAL_ASSETS = {
      * because you can already see them. When you add a portrait to SCENES, add it here too.
      */
     PORTRAITS: {
-        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta',
+        ELIZA_STANDING: 'Eliza', ELIZA_GRIEF: 'Eliza', HESTA: 'Hesta', HESTA_CLOSE: 'Hesta', HESTA_LISTENING: 'Hesta',
         ARMOURED_MAN: 'The armored man', TOBIN_LOOKING: 'Tobin', TOBIN_FALLEN: 'Tobin', SYLAS_HIDDEN: 'Sylas',
         IMDALL_REACH: "V'ial Imdall", IMDALL_PIPE: "V'ial Imdall", LAMP_MAN: '?'
     },
@@ -174,7 +180,7 @@ export const VISUAL_ASSETS = {
      * (0% top, 100% bottom), for pictures whose subject is low in the frame.
      */
     FOCUS: {
-        SHARD: '45%', CHAPEL_NAVE: '40%', CHAPEL_RING: '45%',
+        SHARD: '45%', CELLAR_DOOR: '50%', HESTA_LISTENING: '30%', RAT_EYES: '45%', RAT_ON_STEPS: '55%', RAT_RISES: '30%', KNIFE_DRAWN: '55%', CHAPEL_NAVE: '40%', CHAPEL_RING: '45%',
         BAZAAR_CHILD: '88%', BAZAAR_TOWER: '18%', FROZEN_MAN: '35%', FROZEN_WOMAN: '35%', TOBIN_LOOKING: '40%', TOBIN_FALLEN: '30%',
         SYLAS_HIDDEN: '55%', WAKING: '72%', LAMP_MAN: '30%', LAMP_MATCH: '25%', SATCHEL: '55%', LETTER: '50%',
         BOOK_CLOSED: '80%', BOOK_OPEN: '42%', BOOK_GLOWING: '42%', DESK_GLOWING: '55%',
