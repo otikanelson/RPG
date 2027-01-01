@@ -145,7 +145,7 @@ export const IMDALL_SCENES = {
         ambience: ["wind", "fire"],
         voice: "V'ial Imdall",
         content:
-          '"Something called [[T\'Kr]] came through," he says. "It is not wicked. There is no more mind in it than there is in a storm. My grandmother lost a whole street to one like it. It goes by, and afterwards we sweep up."',
+          '"A weather...[[T\'Kr]] came through," he says. "It is not wicked. There is no more mind in it than there is in a storm. My grandmother lost a whole street to one like it. It goes by, and afterwards we sweep up."',
       },
       {
         art: "STREET_SNOW_RIFT",

@@ -186,7 +186,7 @@ export const HESTA_SCENES = {
         voice: "Hesta",
         note: "weather",
         content:
-          '<<"And do they always leave a hole?">>\n\n"No," says Hesta. "Not always." She looks up at it, but not for long. "It was [[T\'Kr]]." Your eyes linger on her for a minute, as if the sentence had not ended. "It is easier to swear at a thing when it has got a name."',
+          '<<"And do they always leave a hole?">>\n\n"No," says Hesta. "Not always." She looks up at it, but not for long. "[[T\'Kr]] does" Your eyes linger on her for a minute, as if the sentence had not ended. "It is easier to swear at a thing when it has got a name."',
       },
     ],
     next: "HestaAsk",

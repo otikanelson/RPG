@@ -257,7 +257,7 @@ export const SHOP_ARRIVAL_SCENES = {
       {
         show: "MerchantRagnor",
         content:
-          '"Then a Weather came through. [[T\'Kr]]," says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There was one in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms need sweeping."',
+          '"Then a Weather came through," says Ragnor. "Went over us the way a cart goes over a frog. They used to come by less often, and not as bad. There were some in my grandfather\'s time as well. People learnt to sweep up. These days even the brooms need sweeping."',
       },
       {
         show: "ElizaGrief",
